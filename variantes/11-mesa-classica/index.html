@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mesa · Quant Energia</title>
+<!-- Variante 11 · Mesa clássica. O mesmo aplicativo da 08 (Mesa: funções, telas numeradas, painéis, inspetor,
+     alertas, comando e teclas), com TODO o conteúdo dela, mas com a pele da 10E (Clássica: fundo claro, cartões
+     brancos, um acento azul, IBM Plex Sans no texto e Mono só nos números) e a navegação da 10I (Painéis: funções
+     pelo nome com o número da tecla num chip, abas da função pelo nome, cabeçalho de painel de uma linha).
+     Claro é o padrão; o escuro fica guardado em localStorage "quantia-tema" = "dark". Pele em tema.css (carregado
+     por último). Dados FICTÍCIOS reaproveitados da variante 07. Desenho em README.md.
+     Storytelling (30/11/26): no máximo quatro abas por função, cada uma lida de cima para baixo (1 resposta → 2 por quê →
+     3 o que mudou → 4 detalhe, prova recolhida em "▸ ver …") e uma aba de leitura com Fundamentos, Física, realizado e
+     Metodologia num documento só, com índice que acompanha a rolagem. Os códigos das telas antigas valem como partes
+     (#NEN-DES, "NEN FIS"). Nenhum painel da 08 saiu: ver a tabela antes × depois no README.md. -->
+<script>
+  // claro por padrão; escuro só por escolha guardada. A escolha fica em window.TEMA11 para ser reaplicada depois
+  // do terminal.js do padrão, que só conhece "light" (ver mesa.js · iniciarTema).
+  (function () { let t = "light"; try { if (localStorage.getItem("quantia-tema") === "dark") t = "dark"; } catch (e) {}
+    window.TEMA11 = t; document.documentElement.dataset.theme = t; })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../migracao-terminal/padrao/base.css">
+<link rel="stylesheet" href="../../migracao-terminal/padrao/painel.css">
+<link rel="stylesheet" href="../07-terminal-app/app.css">
+<link rel="stylesheet" href="mesa.css">
+<link rel="stylesheet" href="funcoes/band.css">
+<link rel="stylesheet" href="funcoes/risk.css">
+<link rel="stylesheet" href="funcoes/nen.css">
+<link rel="stylesheet" href="funcoes/hyd.css">
+<link rel="stylesheet" href="funcoes/mkt.css">
+<link rel="stylesheet" href="funcoes/res.css">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<div class="mesa" data-insp="aberto" data-cotacoes="off">
+  <header class="t-topo">
+    <a class="t-marca" href="../../index.html" title="Voltar à galeria do laboratório"><span class="logo" aria-hidden="true">Q</span>Quant Energia</a>
+    <nav class="m-fn" id="m-fn" aria-label="Funções"></nav>
+    <form class="t-cmd" id="m-cmd" role="search" autocomplete="off">
+      <label class="t-prompt" for="cmd" title="Comando: BAND, BAND 3, NEN COT, RISK SIM, MESA">Ir para</label>
+      <input id="cmd" name="cmd" placeholder="band 3 · nen cot · mesa" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <button type="submit">Ir</button>
+      <span class="t-cmd-msg" id="m-cmd-msg" aria-live="polite"></span>
+    </form>
+    <div class="t-acoes">
+      <button class="t-btn" type="button" id="b-insp" aria-pressed="true" title="Mostrar ou esconder o painel de alertas e detalhe (tecla I)">Alertas <span class="cont" id="cont-alertas">0</span> <kbd>I</kbd></button>
+      <button class="t-btn" type="button" id="b-tema" title="Trocar o tema (tecla T)">Tema escuro</button>
+      <button class="t-btn" type="button" id="b-ajuda" title="Atalhos de teclado (tecla ?)">Atalhos <kbd>?</kbd></button>
+    </div>
+  </header>
+  <nav class="m-telas" id="m-telas" aria-label="Telas da função"></nav>
+  <div class="t-fita" data-fita aria-label="Cotações"></div>
+  <main class="m-area" id="m-area" tabindex="-1"></main>
+  <aside class="m-insp" aria-label="Alertas e detalhe">
+    <div class="m-insp-cab">
+      <div class="m-insp-abas" role="tablist" aria-label="Conteúdo do painel lateral">
+        <button type="button" role="tab" id="insp-aba-alertas" aria-selected="true">Alertas <span class="cont" id="cont-alertas-2">0</span></button>
+        <button type="button" role="tab" id="insp-aba-detalhe" aria-selected="false">Detalhe</button>
+      </div>
+      <kbd title="Tecla para abrir e fechar">I</kbd>
+      <button type="button" class="m-insp-x" id="insp-fechar" title="Fechar (tecla I)" aria-label="Fechar o painel lateral">×</button>
+    </div>
+    <h2 class="m-insp-titulo" id="insp-titulo">Alertas</h2>
+    <div class="m-insp-corpo" id="insp-corpo"></div>
+  </aside>
+  <footer class="t-status">
+    <span>Dados fictícios</span><span class="num">Rodada 15/11/26 06:10</span>
+    <span class="t-hora"><span class="num" data-relogio></span> BRT</span>
+    <span class="t-status-dir">
+      <button type="button" id="b-fita" aria-pressed="false" title="Mostrar a fita de cotações abaixo das abas">Fita de cotações</button>
+      <button type="button" id="b-ajuda-2" title="Atalhos de teclado"><kbd>?</kbd> atalhos</button>
+    </span>
+  </footer>
+</div>
+<div class="m-ajuda" id="m-ajuda" hidden>
+  <div class="m-ajuda-caixa" role="dialog" aria-modal="true" aria-labelledby="m-ajuda-t">
+    <div class="m-ajuda-cab"><h2 id="m-ajuda-t">Atalhos de teclado</h2><button type="button" class="m-insp-x" id="m-ajuda-x" aria-label="Fechar">×</button></div>
+    <dl class="m-ajuda-l">
+      <dt><kbd>0</kbd>–<kbd>6</kbd></dt><dd>Trocar de função: 0 Mesa, 1 Bandeiras, 2 Risk Lab, 3 Pricing, 4 Hidrologia, 5 Mercado, 6 Research</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Aba anterior e seguinte da função (também <kbd>[</kbd> <kbd>]</kbd>)</dd>
+      <dt><kbd>⇧</kbd> + <kbd>1</kbd>–<kbd>9</kbd></dt><dd>Ir direto a uma aba da função</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Voltar à Mesa (ou fechar esta ajuda)</dd>
+      <dt><kbd>/</kbd></dt><dd>Comando: <code>BAND</code>, <code>BAND 3</code>, <code>NEN COT</code>, <code>NEN FIS</code>, <code>RISK DES</code>, <code>MESA</code> (o código de uma tela antiga leva à aba e à seção dela)</dd>
+      <dt><kbd>I</kbd></dt><dd>Mostrar ou esconder o painel lateral de alertas e detalhe</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Numa linha, mês ou número com foco: abre o detalhe no painel lateral; <kbd>↑</kbd> <kbd>↓</kbd> passam ao item anterior e ao seguinte do mesmo painel</dd>
+      <dt><kbd>M</kbd></dt><dd>Leitura e metodologia da função (o <b>?</b> no canto de cada painel leva à seção que explica aquele painel)</dd>
+      <dt><kbd>?</kbd></dt><dd>Esta lista</dd>
+      <dt><kbd>T</kbd></dt><dd>Tema claro ou escuro</dd>
+    </dl>
+    <p class="m-ajuda-pe"><button type="button" id="m-ajuda-met">Abrir a metodologia desta função</button></p>
+  </div>
+</div>
+<!-- padrão v2.0 -->
+<script src="../../migracao-terminal/padrao/graficos.js"></script>
+<script src="../../migracao-terminal/padrao/componentes.js"></script>
+<script src="../../migracao-terminal/padrao/terminal.js"></script>
+<!-- dados fictícios e contas da variante 07 (reaproveitados, sem cópia) -->
+<script src="../07-terminal-app/forecast_bandeiras/dados.js"></script>
+<script src="../07-terminal-app/forecast_bandeiras/relato_conta.js"></script>
+<script src="../07-terminal-app/risk_lab_dessem/dados.js"></script>
+<script src="../07-terminal-app/risk_lab_dessem/simulador_conta.js"></script>
+<script src="../07-terminal-app/pricing_descolamento/dados.js"></script>
+<script src="../07-terminal-app/pricing_descolamento/descolamento_conta.js"></script>
+<script src="../07-terminal-app/pricing_descolamento/compra_venda_conta.js"></script>
+<script src="../07-terminal-app/hydro_inflow_similarity/dados.js"></script>
+<!-- núcleo da mesa e funções (a ordem das funções define as teclas 1–6) -->
+<script src="mesa.js"></script>
+<script src="funcoes/band.js"></script>
+<script src="funcoes/risk.js"></script>
+<script src="funcoes/nen.js"></script>
+<script src="funcoes/hyd.js"></script>
+<script src="funcoes/mkt.js"></script>
+<script src="funcoes/res.js"></script>
+<script>Mesa.iniciar();</script>
+</body>
+</html>
