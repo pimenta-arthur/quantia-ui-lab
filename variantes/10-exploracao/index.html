@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exploração de UX · Quant Energia</title>
+<!-- Variante 10 · Exploração de UX. Um passo atrás: diagnóstico das páginas antigas e do terminal, princípios que valem
+     para qualquer direção e quatro direções diferentes (estrutura, navegação, paleta e fonte), com o mesmo conteúdo
+     fictício, para testar com quem usa. Protótipos de interface: não calculam nada. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>try { if (localStorage.getItem("quantia-tema") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<style>
+  :root { --bg: #f6f5f1; --sup: #ffffff; --tinta: #1c1f24; --tinta-2: #4a4f57; --tinta-3: #7b808a; --fio: #dedbd2; --acento: #1d5f78; --acento-suave: #e3eef2; color-scheme: light; }
+  :root[data-theme="dark"] { --bg: #121416; --sup: #1a1d21; --tinta: #eceae5; --tinta-2: #b9b6ae; --tinta-3: #85837d; --fio: #2c3036; --acento: #6fb3cc; --acento-suave: #1b2c33; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tinta); font: 16px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
+  .pag { padding: 28px clamp(16px, 4vw, 56px) 80px; display: grid; gap: 40px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; }
+  header a { color: var(--tinta-3); text-decoration: none; font-size: 0.9rem; }
+  .rot { font: 500 0.75rem "IBM Plex Mono", monospace; color: var(--acento); text-transform: uppercase; letter-spacing: 0.06em; }
+  h1 { margin: 4px 0 8px; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; text-wrap: balance; }
+  h2 { margin: 0 0 12px; font-size: 1.25rem; }
+  .lead { max-width: 75ch; color: var(--tinta-2); font-size: 1.08rem; margin: 0; }
+  .duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+  .caixa { background: var(--sup); border: 1px solid var(--fio); padding: 18px 20px; min-width: 0; }
+  .caixa h3 { margin: 0 0 8px; font-size: 1rem; }
+  .caixa ul, .caixa ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--tinta-2); }
+  .caixa b { color: var(--tinta); }
+  .direcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .dir { background: var(--sup); border: 1px solid var(--fio); display: grid; grid-template-rows: auto 1fr auto; text-decoration: none; color: inherit; transition: border-color .15s; }
+  .dir:hover { border-color: var(--acento); }
+  .dir .amostra { height: 10px; display: flex; }
+  .dir .amostra i { flex: 1; }
+  .dir .corpo { padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+  .dir .letra { font: 600 0.8rem "IBM Plex Mono", monospace; color: var(--acento); }
+  .dir h3 { margin: 0; font-size: 1.15rem; }
+  .dir p { margin: 0; color: var(--tinta-2); font-size: 0.95rem; }
+  .dir dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 0.85rem; }
+  .dir dt { color: var(--tinta-3); }
+  .dir dd { margin: 0; }
+  .dir .abrir { padding: 10px 18px; border-top: 1px solid var(--fio); color: var(--acento); font-weight: 600; font-size: 0.9rem; }
+  .tarefas { counter-reset: t; display: grid; gap: 8px; padding: 0; list-style: none; max-width: 90ch; }
+  .tarefas li { counter-increment: t; background: var(--sup); border: 1px solid var(--fio); padding: 10px 14px 10px 48px; position: relative; color: var(--tinta-2); }
+  .tarefas li::before { content: counter(t); position: absolute; left: 14px; top: 9px; font: 600 1rem "IBM Plex Mono", monospace; color: var(--acento); }
+  .tarefas b { color: var(--tinta); }
+  button { font: 500 0.85rem "IBM Plex Sans", sans-serif; color: var(--tinta-2); background: var(--sup); border: 1px solid var(--fio); padding: 5px 12px; cursor: pointer; }
+  footer { color: var(--tinta-3); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="pag">
+  <header>
+    <a href="../../index.html">← Galeria do laboratório</a>
+    <span><button type="button" id="tema">Tema escuro</button></span>
+  </header>
+
+  <section>
+    <span class="rot">Variante 10 · exploração de UX · dados fictícios</span>
+    <h1>Um passo atrás: como o app deve ser para quem usa</h1>
+    <p class="lead">O terminal (08) consolida tudo e aproveita a tela, mas quem não é da mesa se perde, e metodologia e fundamentos ficaram difíceis de acompanhar. As páginas antigas eram mais amigáveis, mas espremiam tudo num container de 1080 px. Aqui estão quatro direções diferentes para o pacote inteiro (estrutura, navegação, cores e fontes), com o mesmo conteúdo: Bandeiras, Descolamento e a Metodologia de Bandeiras. São protótipos de interface: os números são fixos e nada é calculado.</p>
+  </section>
+
+  <section>
+    <h2>O que aprendemos</h2>
+    <div class="duas">
+      <div class="caixa">
+        <h3>O que as páginas antigas faziam bem</h3>
+        <ul>
+          <li><b>Ordem de leitura:</b> resposta, porquê, prova, detalhe, numa página que se lê descendo.</li>
+          <li><b>Cada bloco se explica</b> antes de mostrar: título que diz o assunto e uma legenda de como ler.</li>
+          <li><b>Um passo de cada vez:</b> no Descolamento, primeiro a curva do SE, depois o resultado; o resto recolhido.</li>
+          <li><b>Poucas páginas com nome:</b> Descolamento, Compra e venda, Fundamentos, Metodologia.</li>
+          <li><b>Fundamentos e metodologia em capítulos</b>, com começo e fim claros.</li>
+        </ul>
+      </div>
+      <div class="caixa">
+        <h3>O que o terminal trouxe de bom e de ruim</h3>
+        <ul>
+          <li><b>Bom:</b> tudo num lugar só, tela inteira, atalhos numéricos, detalhe ao lado sem sair da tela, alertas, tabelas alinhadas mês a mês.</li>
+          <li><b>Ruim:</b> códigos no lugar de nomes; tudo em mono e caixa alta com o mesmo peso; nenhuma frase diz a conclusão; a explicação mora em outra tela; a pessoa precisa saber para onde ir.</li>
+          <li><b>Ruim:</b> preto com âmbar em todo lugar cansa e não hierarquiza.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Princípios que valem para qualquer direção</h2>
+    <div class="duas">
+      <div class="caixa"><ol>
+        <li><b>A resposta primeiro</b>, em uma frase, gerada dos dados.</li>
+        <li><b>Ordem de história</b> dentro da tela: resposta, porquê, o que mudou, detalhe.</li>
+        <li><b>Nomes, não códigos.</b> Código só como etiqueta discreta para quem usa.</li>
+        <li><b>Atalhos de teclado em todas as direções</b> (0 início, 1 Bandeiras, 2 Descolamento, ? metodologia, T tema).</li>
+      </ol></div>
+      <div class="caixa"><ol start="5">
+        <li><b>Largura toda</b> para os dados; <b>coluna de leitura</b> (~70 caracteres) para texto.</li>
+        <li><b>Duas fontes no máximo:</b> uma de texto, uma mono só para números alinhados.</li>
+        <li><b>Cor com função:</b> um acento, semântica de alta e baixa, cores de bandeira só para bandeira.</li>
+        <li><b>Metodologia como documento:</b> capítulos numerados e índice que acompanha a leitura.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="rot">Rodada 5 · variações da Clássica (E) e do Terminal enxuto (G), com a curva do Descolamento na página inicial</span>
+    <h2 style="margin-top:4px">Quatro opções entre a E e a G, e uma entrada de curva com um ano por linha</h2>
+    <p class="lead" style="margin-bottom:14px">Voltando às duas bases de que você gostou, cada variação mistura as duas de um jeito. Em todas, a <b>página inicial</b> ganha a entrada da curva do SE para o Pricing Descolamento: <b>uma linha por ano</b> (2027 a 2031) e os produtos em colunas na mesma linha (ano · semestres · trimestres · meses). Vale o nível mais específico informado, os derivados aparecem em cinza, e o resultado do NE e do N fica ao lado, na mesma linha. A curva do hub é a mesma da Visão do Descolamento.</p>
+    <div class="direcoes">
+      <a class="dir" href="o-classica-enxuta/index.html#inicio">
+        <span class="amostra"><i style="background:#f6f7f8"></i><i style="background:#ffffff"></i><i style="background:#1d5f86"></i><i style="background:#dde1e5"></i></span>
+        <span class="corpo"><span class="letra">O</span><h3>Clássica enxuta</h3>
+          <p>A E com a densidade da G: container mais largo, cartões menores e mais informativos. A curva é um cartão largo no topo do hub, com os níveis abrindo por botões.</p>
+          <dl><dt>Base</dt><dd>E (clássica)</dd><dt>Entrada</dt><dd>cartão largo no topo</dd><dt>Tema</dt><dd>claro</dd></dl></span>
+        <span class="abrir">Abrir a variação O ›</span>
+      </a>
+      <a class="dir" href="p-classica-lateral/index.html#inicio">
+        <span class="amostra"><i style="background:#f6f7f8"></i><i style="background:#ffffff"></i><i style="background:#1d5f86"></i><i style="background:#e3eef5"></i></span>
+        <span class="corpo"><span class="letra">P</span><h3>Clássica com painel lateral</h3>
+          <p>A E com uma bancada de entrada sempre à mão: um painel lateral "Curva do SE", presente em todas as páginas, em que cada ano se expande em semestres, trimestres e meses.</p>
+          <dl><dt>Base</dt><dd>E (clássica)</dd><dt>Entrada</dt><dd>painel lateral fixo (tecla C)</dd><dt>Tema</dt><dd>claro</dd></dl></span>
+        <span class="abrir">Abrir a variação P ›</span>
+      </a>
+      <a class="dir" href="q-enxuto-claro/index.html#inicio">
+        <span class="amostra"><i style="background:#f6f7f8"></i><i style="background:#ffffff"></i><i style="background:#1d5f86"></i><i style="background:#d9a441"></i></span>
+        <span class="corpo"><span class="letra">Q</span><h3>Terminal enxuto claro</h3>
+          <p>A organização da G com a luz e o ar da E: tela cheia, grade de painéis, janela no canto, num claro azulado. A curva é uma faixa larga com navegação de planilha pelo teclado.</p>
+          <dl><dt>Base</dt><dd>G (terminal enxuto)</dd><dt>Entrada</dt><dd>faixa larga, estilo planilha</dd><dt>Tema</dt><dd>claro (escuro alternativo)</dd></dl></span>
+        <span class="abrir">Abrir a variação Q ›</span>
+      </a>
+      <a class="dir" href="r-enxuto-curva/index.html#inicio">
+        <span class="amostra"><i style="background:#15171a"></i><i style="background:#1c1f23"></i><i style="background:#e0a043"></i><i style="background:#7ea6cf"></i></span>
+        <span class="corpo"><span class="letra">R</span><h3>Terminal enxuto com curva arrastável</h3>
+          <p>A G com a entrada mais criativa: a matriz de um ano por linha, sincronizada com um gráfico em que cada ano é um ponto que se arrasta. Os resultados do NE e do N aparecem junto.</p>
+          <dl><dt>Base</dt><dd>G (terminal enxuto)</dd><dt>Entrada</dt><dd>matriz + gráfico arrastável</dd><dt>Tema</dt><dd>grafite (claro alternativo)</dd></dl></span>
+        <span class="abrir">Abrir a variação R ›</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <span class="rot">Rodada 4 · referência (do zero, entre a Clássica e o Terminal enxuto)</span>
+    <h2 style="margin-top:4px">Quatro conceitos que não se parecem entre si</h2>
+    <p class="lead" style="margin-bottom:14px">As variações da F (H, I e J) ficaram parecidas demais e não convenceram. Esta rodada recomeça do zero, usando a E (calma, clara, cartões) e a G (densa, tela cheia, janela no canto) só como referência de sensação. Cada proposta muda a <b>estrutura</b>: onde a informação mora, como se navega e como se lê. Todas têm o hub, as seis funções, o Descolamento com 5 anos, os atalhos (0, 1–6, ← →, I, T, /) e a janela de avisos e detalhe.</p>
+    <div class="direcoes">
+      <a class="dir" href="k-planilha/index.html#inicio">
+        <span class="amostra"><i style="background:#eef0f2"></i><i style="background:#ffffff"></i><i style="background:#1d5f86"></i><i style="background:#e3e5e8"></i></span>
+        <span class="corpo"><span class="letra">K</span><h3>Planilha viva</h3>
+          <p>A familiaridade do Excel, melhor: a tabela é a interface. Barra de fórmula que explica a célula, abas de planilha na base, seleção por setas, estatísticas do intervalo e Ctrl+C que cola direto no Excel.</p>
+          <dl><dt>Estrutura</dt><dd>pasta de trabalho com abas</dd><dt>Detalhe</dt><dd>na barra de fórmula</dd><dt>Tela</dt><dd>densa, tabela manda</dd></dl></span>
+        <span class="abrir">Abrir a proposta K ›</span>
+      </a>
+      <a class="dir" href="l-expande/index.html#inicio">
+        <span class="amostra"><i style="background:#f6f7f8"></i><i style="background:#ffffff"></i><i style="background:#1d5f86"></i><i style="background:#d9a441"></i></span>
+        <span class="corpo"><span class="letra">L</span><h3>Uma página que expande</h3>
+          <p>Sem navegar: o app é uma página só. Cada função é uma linha com a resposta e um mini gráfico; abre no lugar para virar a Visão completa. Várias abertas para comparar.</p>
+          <dl><dt>Estrutura</dt><dd>linhas que expandem no lugar</dd><dt>Detalhe</dt><dd>janela do canto</dd><dt>Tela</dt><dd>as 6 linhas cabem juntas</dd></dl></span>
+        <span class="abrir">Abrir a proposta L ›</span>
+      </a>
+      <a class="dir" href="m-roteiro/index.html#inicio">
+        <span class="amostra"><i style="background:#141c24"></i><i style="background:#1f2a35"></i><i style="background:#7fb2e5"></i><i style="background:#d9a441"></i></span>
+        <span class="corpo"><span class="letra">M</span><h3>Roteiro</h3>
+          <p>O app que conduz a reunião de 15 minutos: uma etapa por vez, com a conclusão em frase, um quadro e três números, e um relógio de reunião. Uma tecla troca para a face densa "Mesa".</p>
+          <dl><dt>Estrutura</dt><dd>etapas + modo mesa</dd><dt>Detalhe</dt><dd>"Detalhe ▾" e janela</dd><dt>Tela</dt><dd>uma por vez, legível de longe</dd></dl></span>
+        <span class="abrir">Abrir a proposta M ›</span>
+      </a>
+      <a class="dir" href="n-jornal/index.html#inicio">
+        <span class="amostra"><i style="background:#f5f3ee"></i><i style="background:#1c1d20"></i><i style="background:#1d5f86"></i><i style="background:#d9a441"></i></span>
+        <span class="corpo"><span class="letra">N</span><h3>Primeira página</h3>
+          <p>A hierarquia vem da diagramação, como num jornal financeiro: manchete do dia, matérias por função, quadro de preços e boxes de dados. As notificações são o "plantão".</p>
+          <dl><dt>Estrutura</dt><dd>grade editorial em colunas</dd><dt>Detalhe</dt><dd>plantão e notas</dd><dt>Tela</dt><dd>densa, hierarquia por tamanho</dd></dl></span>
+        <span class="abrir">Abrir a proposta N ›</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <span class="rot">Rodada 3 · não seguiu (variações da F, parecidas demais)</span>
+    <h2 style="margin-top:4px">A paleta da F, a organização da G e a praticidade do terminal</h2>
+    <p class="lead" style="margin-bottom:14px">Retorno da rodada 2: a paleta e a tipografia da F (Denominador comum) agradaram, a organização da G (grade de painéis e janela no canto) também, mas sem o ar de terminal; títulos grandes só quando ajudam a entender. As três versões partem da F e seguem as mesmas regras: <b>títulos pequenos</b>, explicação sob demanda (botão ⓘ em cada painel, interruptor "Dicas" ligado só na primeira visita), <b>densidade compacta</b>, um menu <b>Aparência</b> (tema, densidade, três paletas, dicas) e uma <b>barra de comando</b> (tecla /: "band 3", "res", "nen 2029"). O que as diferencia é o que cada uma acrescenta à praticidade.</p>
+    <div class="direcoes">
+      <a class="dir" href="h-compacta/index.html#inicio">
+        <span class="amostra"><i style="background:#f1f4f6"></i><i style="background:#ffffff"></i><i style="background:#17607a"></i><i style="background:#131a20"></i></span>
+        <span class="corpo"><span class="letra">H</span><h3>Compacta</h3>
+          <p>A F afinada: a mais limpa e calma, mesmo compacta. Hub menor e mais informativo, poucos fios, cor só onde informa, frase-resposta e faixa de números no topo.</p>
+          <dl><dt>Diferencial</dt><dd>clareza e calma na densidade</dd><dt>Teclado</dt><dd>atalhos da F + barra de comando</dd><dt>Tela</dt><dd>hub numa tela; rola pouco</dd></dl></span>
+        <span class="abrir">Abrir a versão H ›</span>
+      </a>
+      <a class="dir" href="i-paineis/index.html#inicio">
+        <span class="amostra"><i style="background:#f1f4f6"></i><i style="background:#e0edf1"></i><i style="background:#17607a"></i><i style="background:#8db7c6"></i></span>
+        <span class="corpo"><span class="letra">I</span><h3>Painéis</h3>
+          <p>A organização da G com a paleta da F, e o teclado como diferencial: setas movem a célula ativa nas tabelas, Enter abre o detalhe na janela, F maximiza um painel.</p>
+          <dl><dt>Diferencial</dt><dd>navegação por teclado nas tabelas</dd><dt>Teclado</dt><dd>células, painéis, comandos de ação</dd><dt>Tela</dt><dd>cada Visão numa tela sempre que possível</dd></dl></span>
+        <span class="abrir">Abrir a versão I ›</span>
+      </a>
+      <a class="dir" href="j-lado-a-lado/index.html#res+hyd">
+        <span class="amostra"><i style="background:#f1f4f6"></i><i style="background:#ffffff"></i><i style="background:#17607a"></i><i style="background:#ffffff"></i></span>
+        <span class="corpo"><span class="letra">J</span><h3>Lado a lado</h3>
+          <p>A mesa olha duas coisas ao mesmo tempo: Research × Mercado, Hidrologia × Descolamento. Duas funções lado a lado, cada uma com as suas abas, divisor ajustável e predefinições.</p>
+          <dl><dt>Diferencial</dt><dd>espaço de trabalho com 2 painéis</dd><dt>Teclado</dt><dd>Shift+número abre à direita; \ divide</dd><dt>Tela</dt><dd>1 ou 2 funções por vez</dd></dl></span>
+        <span class="abrir">Abrir a versão J ›</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <span class="rot">Rodada 2 · o hub inteiro</span>
+    <h2 style="margin-top:4px">Três versões do hub, da página simples ao terminal</h2>
+    <p class="lead" style="margin-bottom:14px">Nenhuma direção da rodada 1 convenceu por inteiro. Nesta rodada, toda versão é o hub completo: uma página principal que consolida as seis funções (com "Personalizar"), uma página por função com as suas abas, a Visão de todas as seis, os atalhos (0 início, 1–6 funções, ← → abas, ? metodologia, T tema) e a <b>janela no canto (tecla I)</b>, que é ao mesmo tempo o detalhe do que você clicou e a caixa de avisos da mesa ao longo do dia. Muda só quanto cada uma puxa para a página simples original ou para o terminal.</p>
+    <div class="direcoes">
+      <a class="dir" href="e-classica/index.html#inicio">
+        <span class="amostra"><i style="background:#f6f7f8"></i><i style="background:#ffffff"></i><i style="background:#1d5f86"></i><i style="background:#15191d"></i></span>
+        <span class="corpo"><span class="letra">E</span><h3>Clássica</h3>
+          <p>A versão inicial, trabalhada em cima dela: mesmos tokens, mesma calma, uma seção de cada vez, container um pouco mais largo. Mostra que o hub cabe sem perder a simplicidade.</p>
+          <dl><dt>Largura</dt><dd>container central (~1320 px)</dd><dt>Cores</dt><dd>as do padrão v1.3.1, claro</dd><dt>Fontes</dt><dd>IBM Plex Sans e Plex Mono</dd></dl></span>
+        <span class="abrir">Abrir a versão E ›</span>
+      </a>
+      <a class="dir" href="f-comum/index.html#inicio">
+        <span class="amostra"><i style="background:#eef2f5"></i><i style="background:#ffffff"></i><i style="background:#1f6a80"></i><i style="background:#16202a"></i></span>
+        <span class="corpo"><span class="letra">F</span><h3>Denominador comum</h3>
+          <p>O meio do caminho: a tipografia calma da versão inicial com a largura toda e a grade de blocos do terminal. Densidade média, frase-resposta e números-chave no topo de cada Visão.</p>
+          <dl><dt>Largura</dt><dd>tela inteira</dd><dt>Cores</dt><dd>neutros azulados, acento petróleo</dd><dt>Fontes</dt><dd>IBM Plex Sans e Plex Mono</dd></dl></span>
+        <span class="abrir">Abrir a versão F ›</span>
+      </a>
+      <a class="dir" href="g-terminal/index.html#inicio">
+        <span class="amostra"><i style="background:#111315"></i><i style="background:#1f2328"></i><i style="background:#f0a33a"></i><i style="background:#c9c5bc"></i></span>
+        <span class="corpo"><span class="letra">G</span><h3>Terminal enxuto</h3>
+          <p>O terminal simplificado: tela cheia e densa, hub numa tela só, mas sem o inspetor fixo (vira a janela do canto), sem fita, sem caixa alta e com títulos em frase.</p>
+          <dl><dt>Largura</dt><dd>tela inteira, densa</dd><dt>Cores</dt><dd>grafite, âmbar contido</dd><dt>Fontes</dt><dd>IBM Plex Sans e Plex Mono</dd></dl></span>
+        <span class="abrir">Abrir a versão G ›</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <span class="rot">Rodada 1 · referência</span>
+    <h2 style="margin-top:4px">Quatro direções</h2>
+    <div class="direcoes">
+      <a class="dir" href="a-relatorio/index.html#band">
+        <span class="amostra"><i style="background:#f4f1e8"></i><i style="background:#1c2430"></i><i style="background:#1f5f6e"></i><i style="background:#c9b98f"></i></span>
+        <span class="corpo"><span class="letra">A</span><h3>Relatório vivo</h3>
+          <p>As páginas antigas em largura total. Cada seção tem uma coluna com a pergunta e o "como ler" e, ao lado, os dados. Claro, editorial.</p>
+          <dl><dt>Navegação</dt><dd>barra no topo com nomes e abas</dd><dt>Cores</dt><dd>papel quente, tinta azulada, acento petróleo</dd><dt>Fontes</dt><dd>Source Serif 4, Source Sans 3 e mono nos números</dd></dl></span>
+        <span class="abrir">Abrir a direção A ›</span>
+      </a>
+      <a class="dir" href="b-cockpit/index.html#band">
+        <span class="amostra"><i style="background:#0f141b"></i><i style="background:#1b2330"></i><i style="background:#5b7cfa"></i><i style="background:#e8edf5"></i></span>
+        <span class="corpo"><span class="letra">B</span><h3>Cockpit moderno</h3>
+          <p>Aplicativo atual: barra lateral sempre visível com funções e telas, indicadores no topo, cartões e um painel de detalhe que desliza.</p>
+          <dl><dt>Navegação</dt><dd>barra lateral, busca Ctrl+K</dd><dt>Cores</dt><dd>ardósia escura em camadas, acento índigo</dd><dt>Fontes</dt><dd>Inter e JetBrains Mono nos números</dd></dl></span>
+        <span class="abrir">Abrir a direção B ›</span>
+      </a>
+      <a class="dir" href="c-mesa/index.html#band">
+        <span class="amostra"><i style="background:#111315"></i><i style="background:#1f2328"></i><i style="background:#f0a33a"></i><i style="background:#c9c5bc"></i></span>
+        <span class="corpo"><span class="letra">C</span><h3>Mesa evoluída</h3>
+          <p>O terminal refinado: mesma casca densa e atalhos, com grafite no lugar do preto, âmbar contido, texto em fonte de página e seções em duas faixas.</p>
+          <dl><dt>Navegação</dt><dd>barra de funções com números, inspetor</dd><dt>Cores</dt><dd>grafite, âmbar com parcimônia</dd><dt>Fontes</dt><dd>IBM Plex Sans e Plex Mono só nos números</dd></dl></span>
+        <span class="abrir">Abrir a direção C ›</span>
+      </a>
+      <a class="dir" href="d-perguntas/index.html#inicio">
+        <span class="amostra"><i style="background:#f7f8fa"></i><i style="background:#16202a"></i><i style="background:#0f766e"></i><i style="background:#dfe5ec"></i></span>
+        <span class="corpo"><span class="letra">D</span><h3>Perguntas primeiro</h3>
+          <p>O app organizado pelas perguntas da mesa: a página inicial é um briefing, e cada tela encadeia resposta, porquê, o que mudou, e se e quão confiável.</p>
+          <dl><dt>Navegação</dt><dd>pílulas no topo, busca "Pergunte…"</dd><dt>Cores</dt><dd>neutro frio, um acento forte</dd><dt>Fontes</dt><dd>uma família só, números grandes</dd></dl></span>
+        <span class="abrir">Abrir a direção D ›</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Como testar com quem deu o retorno</h2>
+    <p class="lead" style="margin-bottom:12px">Mesmas tarefas em cada direção, sem explicar nada antes. Anote onde a pessoa hesita, onde clica primeiro e quanto tempo leva.</p>
+    <ol class="tarefas">
+      <li><b>Qual a bandeira mais provável de janeiro de 2027</b>, e com que chance?</li>
+      <li><b>Por que</b> dezembro ainda tem 31% de chance de amarela?</li>
+      <li><b>Mude a curva do SE de 2027</b> e diga onde aparece o descolamento do NE.</li>
+      <li><b>Ache na metodologia</b> como a chance de cada cor é calculada, e volte para a tela de Bandeiras.</li>
+      <li>Qual direção você usaria todo dia? E qual mostraria para alguém de fora da mesa?</li>
+    </ol>
+  </section>
+
+  <footer>Variante 10 · protótipos de interface com dados fictícios fixos (comum/dados.js). Nenhuma conta é feita.</footer>
+</div>
+<script>
+  const b = document.getElementById("tema");
+  const marcar = () => { b.textContent = document.documentElement.dataset.theme === "dark" ? "Tema claro" : "Tema escuro"; };
+  b.addEventListener("click", () => { const d = document.documentElement.dataset.theme === "dark"; if (d) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = "dark"; try { localStorage.setItem("quantia-tema", d ? "light" : "dark"); } catch (e) {} marcar(); });
+  marcar();
+</script>
+</body>
+</html>

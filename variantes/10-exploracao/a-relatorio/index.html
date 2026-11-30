@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* ================= tokens ================= */
+:root {
+  --papel: #f6f1e6;          /* papel quente */
+  --superficie: #fbf8f1;     /* cartões e tabelas */
+  --afundado: #eee7d8;       /* trilhos, campos */
+  --tinta: #18202c;          /* quase preto azulado */
+  --tinta-2: #475162;
+  --tinta-3: #7a808b;
+  --linha: #d8cfbc;
+  --linha-suave: #e7e0d0;
+  --acento: #0e5a61;         /* azul-petróleo profundo */
+  --acento-forte: #093f45;
+  --acento-claro: #dcebe7;
+  --acento-faixa: rgba(14, 90, 97, .13);
+  --serie-2: #8a5527;        /* segunda série (N), sépia */
+  --pos: #0e5a61;
+  --neg: #a03424;
+  --atencao-fundo: #f6e3d6;
+  --sombra: 0 1px 0 rgba(24, 32, 44, .04), 0 6px 18px -12px rgba(24, 32, 44, .25);
+  /* bandeiras: só para bandeira */
+  --b0: #3f8a4f; --b0-t: #ffffff;
+  --b1: #e2b23a; --b1-t: #2b2104;
+  --b2: #cc4a37; --b2-t: #ffffff;
+  --b3: #861c23; --b3-t: #ffffff;
+  --rot: 190px;              /* coluna de rótulo nas tabelas */
+  --faixa: 260px;            /* coluna estreita das seções */
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --papel: #13171c;
+  --superficie: #1a1f26;
+  --afundado: #0f1317;
+  --tinta: #ece6d8;          /* tinta de papel, não branco puro */
+  --tinta-2: #b3ada0;
+  --tinta-3: #858a91;
+  --linha: #2e343d;
+  --linha-suave: #232930;
+  --acento: #6db8ae;
+  --acento-forte: #9fd6cd;
+  --acento-claro: #1b3234;
+  --acento-faixa: rgba(109, 184, 174, .16);
+  --serie-2: #d6a36c;
+  --pos: #6db8ae;
+  --neg: #ec8b79;
+  --atencao-fundo: #3a2320;
+  --sombra: 0 1px 0 rgba(0, 0, 0, .3), 0 8px 22px -14px rgba(0, 0, 0, .8);
+  --b0: #4e9a5d; --b0-t: #0d1a10;
+  --b1: #d8a93a; --b1-t: #221903;
+  --b2: #d65a48; --b2-t: #1d0806;
+  --b3: #a8343c; --b3-t: #fbe9e9;
+  color-scheme: dark;
+}
+
+/* ================= base ================= */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font: 400 16px/1.55 "Source Sans 3", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+a { color: var(--acento); text-underline-offset: .18em; }
+h1, h2, h3 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; margin: 0; letter-spacing: -.005em; }
+.num, .mono, td.n, th.n, input.campo { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+/* ================= topo e navegação ================= */
+.topo {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--papel) 94%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--linha);
+}
+.topo-1 { display: flex; align-items: center; gap: 22px; padding: 10px 32px 0; }
+.marca { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: var(--tinta); white-space: nowrap; }
+.marca b { font: 700 1.28rem/1 "Source Serif 4", serif; }
+.marca span { font-size: .82rem; color: var(--tinta-3); }
+.funcoes { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.funcoes::-webkit-scrollbar { display: none; }
+.funcoes a {
+  display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  padding: 9px 12px 11px; color: var(--tinta-2); text-decoration: none; font-weight: 500;
+  border-bottom: 2px solid transparent; font-size: .97rem;
+}
+.funcoes a:hover { color: var(--tinta); }
+.funcoes a[aria-current="true"] { color: var(--tinta); border-bottom-color: var(--acento); font-weight: 600; }
+.chip {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px;
+  font: 500 .7rem/1 "IBM Plex Mono", monospace; color: var(--tinta-3);
+  border: 1px solid var(--linha); border-radius: 4px; background: var(--superficie);
+}
+.funcoes a[aria-current="true"] .chip { color: var(--acento); border-color: var(--acento); }
+.funcoes a.fora { color: var(--tinta-3); }
+.ferr { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.ficticio {
+  font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--neg); border: 1px dashed currentColor; border-radius: 999px; padding: 2px 9px;
+}
+.btn-tema {
+  font: 500 .86rem "Source Sans 3", sans-serif; color: var(--tinta-2); background: transparent;
+  border: 1px solid var(--linha); border-radius: 6px; padding: 5px 10px; cursor: pointer;
+}
+.btn-tema:hover { color: var(--tinta); border-color: var(--tinta-3); }
+.telas { display: flex; gap: 6px; padding: 8px 32px 10px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+.telas::-webkit-scrollbar { display: none; }
+.telas a {
+  white-space: nowrap; text-decoration: none; color: var(--tinta-2); font-size: .9rem;
+  padding: 4px 12px; border-radius: 999px; border: 1px solid transparent;
+}
+.telas a:hover { background: var(--afundado); }
+.telas a[aria-current="true"] { background: var(--acento-claro); color: var(--acento-forte); border-color: color-mix(in srgb, var(--acento) 35%, transparent); font-weight: 600; }
+.telas .dica { margin-left: auto; font-size: .8rem; color: var(--tinta-3); white-space: nowrap; padding-left: 16px; }
+
+/* ================= página ================= */
+main { max-width: 1520px; margin: 0 auto; padding: 0 32px 72px; }
+.abertura { padding: 44px 0 30px; display: grid; grid-template-columns: var(--faixa) minmax(0, 1fr) auto; gap: 20px 48px; border-bottom: 1px solid var(--linha); }
+.abertura .rotulo { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--acento); font-weight: 600; padding-top: 12px; }
+.abertura h1 { font-size: clamp(1.6rem, 2.4vw, 2.45rem); line-height: 1.2; font-weight: 600; max-width: 34ch; text-wrap: pretty; font-variant-numeric: lining-nums tabular-nums; }
+.abertura .resto { font: 400 1.14rem/1.5 "Source Serif 4", serif; color: var(--tinta-2); margin: 14px 0 0; max-width: 62ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 18px; font-size: .88rem; color: var(--tinta-3); }
+.meta b { color: var(--tinta-2); font-weight: 600; }
+.bnd { text-decoration: underline; text-decoration-thickness: .16em; text-underline-offset: .16em; text-decoration-skip-ink: none; }
+.bnd.b0 { text-decoration-color: var(--b0); } .bnd.b1 { text-decoration-color: var(--b1); }
+.bnd.b2 { text-decoration-color: var(--b2); } .bnd.b3 { text-decoration-color: var(--b3); }
+
+.lado-ab { align-self: end; min-width: 0; }
+.lado-ab .t { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); font-weight: 600; margin-bottom: 8px; }
+.tira { display: grid; grid-template-columns: repeat(7, 56px); gap: 4px; }
+.tira a { text-decoration: none; color: var(--tinta); display: block; padding: 0 0 4px; border-radius: 4px; }
+.tira i { display: block; height: 30px; border-radius: 4px 4px 0 0; }
+.tira i.of { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255,255,255,.35) 5px 7px); }
+.tira span { display: block; font-size: .78rem; color: var(--tinta-2); margin-top: 4px; }
+.tira b { display: block; font: 500 .8rem "IBM Plex Mono", monospace; }
+.resumo-ab { display: grid; grid-template-columns: auto auto; gap: 4px 22px; margin: 0; border-top: 2px solid var(--acento); padding-top: 10px; }
+.resumo-ab dt { color: var(--tinta-2); font-size: .92rem; }
+.resumo-ab dd { margin: 0; text-align: right; font: 500 1.05rem "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+
+.boas { max-width: 300px; border-top: 2px solid var(--acento); padding-top: 10px; font-size: .94rem; color: var(--tinta-2); }
+.boas p { margin: 0 0 8px; }
+.boas .t { color: var(--tinta); text-transform: none; letter-spacing: 0; font: 600 1.05rem "Source Serif 4", serif; margin-bottom: 6px; }
+
+/* seção de duas faixas */
+.secao { scroll-margin-top: 110px; display: grid; grid-template-columns: var(--faixa) minmax(0, 1fr); gap: 0 48px; padding: 34px 0 36px; border-bottom: 1px solid var(--linha-suave); }
+.faixa { align-self: start; position: sticky; top: 118px; }
+.faixa .nro { font: 600 .82rem/1 "IBM Plex Mono", monospace; color: var(--acento); letter-spacing: .04em; }
+.faixa h2 { font-size: 1.42rem; line-height: 1.22; margin: 8px 0 10px; text-wrap: balance; }
+.faixa .ler { font-size: .93rem; color: var(--tinta-2); margin: 0; }
+.faixa .ler + .ler { margin-top: 6px; }
+.faixa .ler b { color: var(--tinta); font-weight: 600; }
+.corpo { min-width: 0; }
+.lead { font: 400 1.12rem/1.5 "Source Serif 4", serif; font-variant-numeric: lining-nums; margin: 0 0 16px; max-width: 70ch; }
+.lead strong { font-weight: 600; }
+.nota { font-size: .86rem; color: var(--tinta-3); margin: 10px 0 0; max-width: 80ch; }
+
+/* filtros como botões */
+.filtros { display: inline-flex; gap: 0; border: 1px solid var(--linha); border-radius: 7px; overflow: hidden; margin: 0 0 14px; background: var(--superficie); flex-wrap: wrap; }
+.filtros button {
+  font: 500 .86rem "Source Sans 3", sans-serif; color: var(--tinta-2); background: transparent;
+  border: 0; border-right: 1px solid var(--linha); padding: 6px 13px; cursor: pointer;
+}
+.filtros button:last-child { border-right: 0; }
+.filtros button[aria-pressed="true"] { background: var(--acento); color: var(--superficie); }
+:root[data-theme="dark"] .filtros button[aria-pressed="true"] { color: #0d1a1b; }
+.barra { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 2px; }
+.barra .filtros { margin-bottom: 12px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .86rem; color: var(--tinta-2); margin-bottom: 12px; }
+.legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legenda i.linha { height: 3px; border-radius: 2px; vertical-align: 3px; width: 16px; }
+.legenda i.tracej { height: 0; border-top: 2px dashed var(--neg); vertical-align: 3px; width: 16px; border-radius: 0; }
+.sw0 { background: var(--b0); } .sw1 { background: var(--b1); } .sw2 { background: var(--b2); } .sw3 { background: var(--b3); }
+
+/* tabelas com colunas fixas */
+.rolagem { position: relative; overflow-x: auto; border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); box-shadow: var(--sombra); }
+table.mt { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; min-width: calc(var(--rot) + var(--ncol, 7) * var(--colmin, 84px)); }
+table.mt col.r { width: var(--rot); }
+.mt th, .mt td { padding: 9px 12px; border-bottom: 1px solid var(--linha-suave); text-align: center; vertical-align: middle; }
+.mt tr:last-child > * { border-bottom: 0; }
+.mt thead th { font: 600 .84rem "Source Sans 3", sans-serif; color: var(--tinta-2); background: var(--superficie); border-bottom: 1px solid var(--linha); }
+.mt thead th .of { display: block; font-weight: 500; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--acento); }
+.mt th:first-child, .mt td:first-child { text-align: left; position: sticky; left: 0; background: var(--superficie); z-index: 1; }
+.mt tbody th { font: 500 .9rem/1.3 "Source Sans 3", sans-serif; color: var(--tinta); }
+.mt tbody th small { display: block; color: var(--tinta-3); font-weight: 400; font-size: .78rem; }
+.mt td.n { font-size: .9rem; }
+.mt tr.grupo th { font: 600 .74rem "Source Sans 3", sans-serif; letter-spacing: .07em; text-transform: uppercase; color: var(--acento); padding-top: 14px; background: var(--superficie); }
+.mt tr.grupo td { padding-top: 14px; }
+.mt tr.forte td.n { font-weight: 600; }
+.mt .fraco { color: var(--tinta-3); }
+.mt td.of-col, .mt th.of-col { background: color-mix(in srgb, var(--afundado) 55%, var(--superficie)); }
+.mt td.graf-cel { padding: 6px 0 2px; }
+.mt td.graf-cel svg { display: block; width: 100%; }
+.pos { color: var(--pos); } .neg { color: var(--neg); }
+
+/* barras empilhadas de probabilidade */
+.pilha { height: 170px; width: min(46px, 70%); margin: 4px auto 0; display: flex; flex-direction: column-reverse; border-radius: 5px; overflow: hidden; background: var(--afundado); }
+.pilha span { display: grid; place-items: center; font: 600 .74rem "IBM Plex Mono", monospace; }
+.pilha .s0 { background: var(--b0); color: var(--b0-t); } .pilha .s1 { background: var(--b1); color: var(--b1-t); }
+.pilha .s2 { background: var(--b2); color: var(--b2-t); } .pilha .s3 { background: var(--b3); color: var(--b3-t); }
+.mais { text-align: center !important; font-size: .86rem; line-height: 1.25; }
+.mais b { display: block; font-weight: 600; }
+.mais .num { color: var(--tinta-2); font-size: .82rem; }
+.mt td.cel-b { text-align: center; }
+.ponto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+td.calor { position: relative; }
+td.topo-cor { font-weight: 600; }
+
+/* detalhes recolhidos */
+details.rec { border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); margin-top: 0; }
+details.rec + details.rec { margin-top: 12px; }
+details.rec > summary {
+  list-style: none; cursor: pointer; padding: 13px 16px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  font-weight: 600; color: var(--acento-forte);
+}
+details.rec > summary::-webkit-details-marker { display: none; }
+details.rec > summary .seta { display: inline-block; transition: transform .15s; color: var(--acento); }
+details.rec[open] > summary .seta { transform: rotate(90deg); }
+details.rec > summary .resumo { font-weight: 400; flex-basis: auto; color: var(--tinta-2); font-size: .93rem; }
+details.rec > summary:hover { background: color-mix(in srgb, var(--acento-claro) 50%, transparent); border-radius: 10px; }
+details.rec .dentro { padding: 4px 16px 18px; }
+details.rec .rolagem { box-shadow: none; }
+
+/* números de destaque */
+.destaques { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.destaque { border-top: 2px solid var(--acento); padding: 10px 0 0; }
+.destaque .v { font: 500 1.9rem/1.1 "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+.destaque .d { font-size: .9rem; color: var(--tinta-2); margin-top: 4px; }
+
+/* página inicial */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.cartao {
+  display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--tinta);
+  background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px 15px;
+  box-shadow: var(--sombra); transition: border-color .15s, transform .15s;
+}
+.cartao:hover { border-color: var(--acento); transform: translateY(-1px); }
+.cartao .cab { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--tinta-2); font-weight: 600; }
+.cartao .cab .estado { margin-left: auto; font-weight: 400; color: var(--tinta-3); font-size: .78rem; }
+.cartao .perg { font: 600 1.18rem/1.3 "Source Serif 4", serif; }
+.cartao .sinal { font: 500 1.16rem/1.3 "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; color: var(--acento-forte); }
+.cartao .det { font-size: .9rem; color: var(--tinta-2); }
+.cartao .abrir { margin-top: auto; padding-top: 6px; font-size: .86rem; color: var(--acento); font-weight: 600; }
+.cartao.fora-c .sinal { color: var(--tinta-2); }
+.alertas { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); overflow: hidden; }
+.alertas li { display: grid; grid-template-columns: 112px 130px 1fr; gap: 4px 16px; padding: 12px 16px; border-bottom: 1px solid var(--linha-suave); align-items: baseline; }
+.alertas li:last-child { border-bottom: 0; }
+.alertas .q { font: 400 .84rem "IBM Plex Mono", monospace; color: var(--tinta-3); }
+.alertas .f { font-size: .88rem; color: var(--tinta-2); }
+.alertas .f a { color: inherit; }
+.alertas li.alto { background: color-mix(in srgb, var(--atencao-fundo) 60%, var(--superficie)); }
+.alertas li.alto .t::before { content: "Atenção · "; color: var(--neg); font-weight: 600; }
+.atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px 24px; margin: 0; }
+.atalhos div { display: flex; gap: 10px; align-items: baseline; }
+.atalhos dt { min-width: 52px; }
+.atalhos dd { margin: 0; color: var(--tinta-2); font-size: .94rem; }
+kbd { font: 500 .8rem "IBM Plex Mono", monospace; padding: 2px 6px; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 5px; background: var(--superficie); color: var(--tinta); }
+
+/* descolamento */
+input.campo {
+  display: block; margin: 0 auto; width: 100%; max-width: 92px; text-align: right; font-size: .95rem; padding: 6px 8px;
+  border: 1px solid var(--linha); border-radius: 6px; background: var(--papel); color: var(--tinta);
+}
+input.campo:focus { outline: 2px solid var(--acento); outline-offset: 0; border-color: var(--acento); }
+input.campo.derivado { font-style: italic; color: var(--tinta-2); border-style: dashed; }
+input.campo.mudou { border-color: var(--serie-2); background: color-mix(in srgb, var(--serie-2) 10%, var(--papel)); }
+.origem { font-size: .78rem; color: var(--tinta-3); }
+.faixa-txt { font-size: .84rem; color: var(--tinta-2); white-space: nowrap; }
+.nen-t { --colmin: 112px; --colmin-m: 104px; }
+.secao.compacta { padding: 24px 0 26px; }
+.cv { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.cv > div { border: 1px solid var(--linha-suave); border-radius: 8px; padding: 12px 14px; background: var(--papel); }
+.cv h3 { font-size: 1.02rem; margin-bottom: 8px; }
+.cv dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+.cv dt { color: var(--tinta-2); font-size: .9rem; }
+.cv dd { margin: 0; text-align: right; font: 500 .95rem "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+.aviso-proto { margin-top: 10px; font-size: .88rem; color: var(--serie-2); min-height: 1.3em; }
+
+/* metodologia */
+.doc { display: grid; grid-template-columns: var(--faixa) minmax(0, 1fr); gap: 0 48px; padding-top: 34px; }
+.indice { position: sticky; top: 118px; align-self: start; }
+.indice .t { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); font-weight: 600; margin-bottom: 10px; }
+.indice ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--linha); }
+.indice a { display: flex; gap: 10px; padding: 6px 0 6px 14px; margin-left: -1px; border-left: 2px solid transparent; color: var(--tinta-2); text-decoration: none; font-size: .94rem; line-height: 1.3; }
+.indice a .num { color: var(--tinta-3); font-size: .8rem; padding-top: 1px; }
+.indice a:hover { color: var(--tinta); }
+.indice a.atual { border-left-color: var(--acento); color: var(--tinta); font-weight: 600; }
+.indice a.atual .num { color: var(--acento); }
+.indice .voltar { display: inline-block; margin-top: 18px; font-size: .9rem; }
+.leitura { max-width: 70ch; font-size: 1.08rem; line-height: 1.7; }
+.leitura .kicker { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--acento); font-weight: 600; }
+.leitura h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin: 8px 0 12px; }
+.leitura .sub { font: 400 1.2rem/1.5 "Source Serif 4", serif; color: var(--tinta-2); margin: 0 0 8px; }
+.leitura section { padding: 34px 0 6px; border-top: 1px solid var(--linha-suave); margin-top: 26px; scroll-margin-top: 120px; }
+.leitura h2 { font-size: 1.55rem; line-height: 1.25; margin-bottom: 12px; display: flex; gap: 14px; align-items: baseline; }
+.leitura h2 .num { font-size: .95rem; color: var(--acento); font-weight: 500; }
+.leitura p { margin: 0 0 16px; }
+.formula { font: 500 1.02rem/1.5 "IBM Plex Mono", monospace; background: var(--superficie); border: 1px solid var(--linha); border-left: 3px solid var(--acento); border-radius: 6px; padding: 14px 18px; margin: 4px 0 18px; overflow-x: auto; }
+.leitura .lado { font-size: .95rem; color: var(--tinta-2); border-left: 2px solid var(--linha); padding-left: 14px; margin: 0 0 18px; }
+@media (min-width: 1321px) {
+  .leitura .lado { float: right; clear: right; width: 250px; margin: 4px -300px 12px 0; border-left-color: var(--acento); }
+}
+.fim-doc { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--linha); font-size: .95rem; color: var(--tinta-2); }
+
+/* fora da exploração */
+.fora-box { max-width: 62ch; margin: 64px auto; text-align: left; padding: 28px 30px; border: 1px dashed var(--linha); border-radius: 12px; background: var(--superficie); }
+.fora-box h1 { font-size: 1.7rem; margin: 6px 0 10px; }
+.fora-box p { color: var(--tinta-2); margin: 0 0 10px; }
+
+footer { max-width: 1520px; margin: 0 auto; padding: 18px 32px 40px; font-size: .84rem; color: var(--tinta-3); border-top: 1px solid var(--linha); display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+/* ================= telas estreitas ================= */
+@media (max-width: 1320px) {
+  .abertura { grid-template-columns: var(--faixa) minmax(0, 1fr); }
+  .lado-ab { grid-column: 2; }
+}
+@media (max-width: 1100px) {
+  :root { --faixa: 220px; }
+  .secao, .abertura, .doc { gap: 0 32px; }
+}
+@media (max-width: 860px) {
+  :root { --rot: 128px; }
+  .topo-1 { padding: 8px 16px 0; gap: 12px; flex-wrap: wrap; }
+  .marca span { display: none; }
+  .funcoes { order: 3; flex-basis: 100%; }
+  .ferr { margin-left: auto; }
+  .telas { padding: 6px 16px 8px; }
+  .telas .dica { display: none; }
+  main { padding: 0 16px 56px; }
+  footer { padding: 18px 16px 32px; }
+  .abertura, .secao, .doc { grid-template-columns: minmax(0, 1fr); }
+  .abertura { padding: 26px 0 22px; }
+  .abertura .rotulo { padding: 0; }
+  .lado-ab { grid-column: auto; margin-top: 22px; }
+  .tira { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .resumo-ab { max-width: 320px; }
+  .secao { padding: 26px 0 28px; }
+  .faixa { position: static; margin-bottom: 14px; }
+  .faixa h2 { font-size: 1.3rem; }
+  .indice { position: static; margin-bottom: 8px; }
+  .indice ol { display: flex; flex-wrap: wrap; border-left: 0; gap: 4px 6px; }
+  .indice a { border: 1px solid var(--linha); border-radius: 999px; padding: 3px 10px; margin: 0; font-size: .86rem; }
+  .indice a.atual { border-color: var(--acento); }
+  .alertas li { grid-template-columns: auto 1fr; }
+  .alertas .t { grid-column: 1 / -1; }
+  .mt th, .mt td { padding: 8px 9px; }
+  table.mt { min-width: calc(var(--rot) + var(--ncol, 7) * var(--colmin-m, 72px)); }
+  .leitura { font-size: 1.02rem; }
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-1">
+    <a class="marca" href="#inicio"><b>Quantia</b><span>relatório da mesa de energia</span></a>
+    <nav class="funcoes" id="funcoes" aria-label="Funções"></nav>
+    <div class="ferr">
+      <span class="ficticio" title="Todos os números desta página são inventados">Dados fictícios</span>
+      <button class="btn-tema" id="btn-tema" type="button" title="Alternar tema (T)">Tema escuro</button>
+    </div>
+  </div>
+  <nav class="telas" id="telas" aria-label="Telas da função"></nav>
+</header>
+<main id="conteudo"></main>
+<footer>
+  <span><b>Dados fictícios</b> · protótipo de exploração de UX, direção A “Relatório vivo”</span>
+  <span>Rodada de exemplo de 15/11/26</span>
+  <span>Atalhos: <kbd>0</kbd> início · <kbd>1</kbd>–<kbd>6</kbd> funções · <kbd>←</kbd> <kbd>→</kbd> telas · <kbd>?</kbd> metodologia · <kbd>T</kbd> tema</span>
+</footer>
+
+<script src="../comum/dados.js"></script>
+<script>
+(function () {
+"use strict";
+const Q = window.QX;
+const B = Q.band, N = Q.nen;
+const CORES = ["Verde", "Amarela", "Vermelha 1", "Vermelha 2"];
+
+/* ---------- formatação pt-BR ---------- */
+const fmt = (v, d = 0) => {
+  if (v == null || Number.isNaN(v)) return "—";
+  const r = Number(Math.abs(v).toFixed(d));
+  const s = r.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  return (v < 0 && r !== 0 ? "−" : "") + s;
+};
+const sn = (v, d = 0) => (Number(v.toFixed(d)) > 0 ? "+" : "") + fmt(v, d);
+const rs = (v, d = 0) => (v < 0 ? "−" : "") + "R$ " + fmt(Math.abs(v), d);
+const pct = v => fmt(v) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const bnd = i => `<span class="bnd b${i}">${CORES[i]}</span>`;
+const ordem = p => p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+
+/* ---------- funções e telas ---------- */
+const porCod = Object.fromEntries(Q.funcoes.map(f => [f.cod, f]));
+const FUN = [
+  { k: "inicio", nome: "Início", tecla: "0", telas: [["inicio", "O que importa hoje"]] },
+  { k: "band", cod: "BAND", tecla: "1", telas: [["band", "Visão de bandeiras"], ["band-fund", "Fundamentos"], ["met", "Metodologia"]] },
+  { k: "nen", cod: "NEN", tecla: "2", telas: [["nen", "Visão de descolamento"], ["nen-met", "Metodologia"]] },
+  { k: "risk", cod: "RISK", tecla: "3", telas: [["risk", "PLD do dia"], ["risk-sem", "Semana"]] },
+  { k: "hyd", cod: "HYD", tecla: "4", telas: [["hyd", "Previsão de ENA"], ["hyd-sim", "Anos parecidos"]] },
+  { k: "mkt", cod: "MKT", tecla: "5", telas: [["mkt", "Curva BBCE"], ["mkt-neg", "Negócios"]] },
+  { k: "res", cod: "RES", tecla: "6", telas: [["res", "Cenários"]] },
+];
+FUN.forEach(f => { if (f.cod) f.nome = porCod[f.cod].nome; });
+const PRONTAS = new Set(["inicio", "band", "nen", "met"]);
+const funDe = h => FUN.find(f => f.telas.some(t => t[0] === h)) || FUN[0];
+
+function montarNav(h) {
+  const atual = funDe(h);
+  const metAtivo = h === "met";
+  document.getElementById("funcoes").innerHTML = FUN.map(f => {
+    const pronta = f.telas.some(t => PRONTAS.has(t[0]));
+    const cur = f === atual && !metAtivo;
+    return `<a href="#${f.telas[0][0]}" class="${pronta ? "" : "fora"}" aria-current="${cur}">${esc(f.nome)} <span class="chip" aria-label="atalho ${f.tecla}">${f.tecla}</span></a>`;
+  }).join("") + `<a href="#met" aria-current="${metAtivo}">Metodologia <span class="chip" aria-label="atalho ?">?</span></a>`;
+  document.getElementById("telas").innerHTML = atual.telas.map(t =>
+    `<a href="#${t[0]}" aria-current="${t[0] === h}">${esc(t[1])}</a>`).join("") +
+    (atual.telas.length > 1 ? `<span class="dica"><kbd>←</kbd> <kbd>→</kbd> trocam de tela</span>` : "");
+}
+
+/* ---------- peças ---------- */
+const secao = (nro, perg, ler, corpo, id = "", cls = "") => `
+  <section class="secao ${cls}"${id ? ` id="${id}"` : ""}>
+    <div class="faixa"><div class="nro">${nro}</div><h2>${perg}</h2>${[].concat(ler).map(l => `<p class="ler">${l}</p>`).join("")}</div>
+    <div class="corpo">${corpo}</div>
+  </section>`;
+const abertura = (rotulo, h1, resto, meta, lado = "") => `
+  <header class="abertura">
+    <div class="rotulo">${rotulo}</div>
+    <div><h1>${h1}</h1>${resto ? `<p class="resto">${resto}</p>` : ""}<div class="meta">${meta}</div></div>
+    ${lado ? `<aside class="lado-ab">${lado}</aside>` : ""}
+  </header>`;
+const metaRodada = () => `<span>Rodada <b class="mono">${Q.rodada.data}</b></span><span>comparada com <b class="mono">${Q.rodada.anterior}</b></span><span>deck <b>${Q.rodada.deck}</b></span><span>chuva ECMWF de <b class="mono">${Q.rodada.ecmwf}</b></span>`;
+const rec = (titulo, resumo, dentro, aberto = false) => `
+  <details class="rec"${aberto ? " open" : ""}><summary><span class="seta">▸</span> ${titulo}<span class="resumo">${resumo}</span></summary><div class="dentro">${dentro}</div></details>`;
+const filtros = (grupo, opcoes, ativo) => `<div class="filtros" role="group" data-grupo="${grupo}">${opcoes.map(([v, r]) => `<button type="button" data-v="${v}" aria-pressed="${v === ativo}">${r}</button>`).join("")}</div>`;
+
+/* cabeçalho de meses das bandeiras, igual em todas as tabelas */
+const nM = B.meses.length;
+const colsB = `<colgroup><col class="r">${B.meses.map(() => "<col>").join("")}</colgroup>`;
+const theadB = (rot = "") => `<thead><tr><th scope="col">${rot}</th>${B.meses.map((m, i) => `<th scope="col" class="n${B.oficial[i] ? " of-col" : ""}">${m}${B.oficial[i] ? `<span class="of">oficial</span>` : ""}</th>`).join("")}</tr></thead>`;
+const tdB = (i, html, cls = "n") => `<td class="${cls}${B.oficial[i] ? " of-col" : ""}">${html}</td>`;
+
+/* ================= INÍCIO ================= */
+function vistaInicio() {
+  const iDez = B.oficial.indexOf(false);
+  const o = ordem(B.prob[iDez]);
+  const risk = porCod.RISK, alto = Q.alertas.filter(a => a.nivel === "alto");
+  const h1 = `Em 15/11/26, a bandeira de ${B.meses[iDez]} tende a ${bnd(o[0][1])} (${pct(o[0][0])}) e o PLD do SE/CO está em R$&nbsp;106,40, abaixo do DECOMP.`;
+  const resto = `${alto.length} alertas pedem atenção hoje; o principal: ${esc(alto[0].texto)}.`;
+  const cartoes = FUN.slice(1).map(f => {
+    const d = porCod[f.cod]; const pronta = PRONTAS.has(f.telas[0][0]);
+    return `<a class="cartao${pronta ? "" : " fora-c"}" href="#${f.telas[0][0]}">
+      <div class="cab"><span class="chip">${f.tecla}</span>${esc(d.nome)}<span class="estado">${pronta ? "" : "fora desta exploração"}</span></div>
+      <div class="perg">${esc(d.pergunta)}</div>
+      <div class="sinal">${esc(d.sinal).replace(/-/g, "−")}</div>
+      <div class="det">${esc(d.detalhe)}</div>
+      <div class="abrir">Abrir ${esc(d.nome)} →</div></a>`;
+  }).join("");
+  const cartoesH = `<div class="cartoes">${cartoes}</div>`;
+  const nomeF = c => { const f = FUN.find(x => x.cod === c); return `<a href="#${f.telas[0][0]}">${esc(f.nome)}</a>`; };
+  const alertas = `${filtros("alertas", [["todos", "Todos"], ["alto", "Só os de atenção"], ["normal", "Informativos"]], "todos")}
+    <ul class="alertas" id="lista-alertas">${Q.alertas.map(a => `<li class="${a.nivel}" data-nivel="${a.nivel}"><span class="q">${a.quando}</span><span class="f">${nomeF(a.f)}</span><span class="t">${esc(a.texto)}</span></li>`).join("")}</ul>`;
+  const atalhos = `<dl class="atalhos">
+    <div><dt><kbd>0</kbd></dt><dd>volta para esta página</dd></div>
+    <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>abre cada função, na ordem do menu</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>troca de tela dentro da função</dd></div>
+    <div><dt><kbd>?</kbd> ou <kbd>9</kbd></dt><dd>abre a metodologia de bandeiras</dd></div>
+    <div><dt><kbd>T</kbd></dt><dd>alterna tema claro e escuro</dd></div>
+  </dl>`;
+  const boasVindas = `<div class="boas"><div class="t">Primeira vez aqui?</div><p>Cada tela é um relatório que se lê de cima para baixo: a resposta, o porquê e o detalhe.</p><p><a href="#band">Comece pelas bandeiras</a> ou leia <a href="#met">como a previsão é feita</a> (3 min).</p></div>`;
+  return abertura("Hoje na mesa", h1, resto, metaRodada(), boasVindas) +
+    secao("01", "O que cada função responde hoje?", ["Cada cartão é uma pergunta da mesa com a resposta da rodada de hoje.", "Clique no cartão ou aperte o <b>número</b> ao lado do nome."], cartoesH, "s-1") +
+    secao("02", "O que pede atenção?", ["Avisos automáticos de hoje e de ontem, do mais recente para o mais antigo.", "Os marcados com <b>Atenção</b> mudam o que a mesa faria."], alertas, "s-2") +
+    secao("03", "Como andar pelo app?", ["O teclado leva a qualquer lugar; o menu do topo faz o mesmo com o mouse."], atalhos);
+}
+
+/* ================= BANDEIRAS ================= */
+let modoProb = "barras", grupoCen = "todos";
+function tabelaProb() {
+  if (modoProb === "barras") {
+    return `<table class="mt" style="--ncol:${nM}">${colsB}${theadB()}<tbody>
+      <tr><th scope="row">Chance de cada cor<small>altura = % das 15 séries</small></th>${B.prob.map((p, i) => tdB(i,
+        `<div class="pilha" role="img" aria-label="${p.map((v, k) => v ? CORES[k] + " " + v + "%" : "").filter(Boolean).join(", ")}">${p.map((v, k) => v ? `<span class="s${k}" style="height:${v}%" title="${CORES[k]} ${v}%">${v >= 12 ? v : ""}</span>` : "").join("")}</div>`, "cel-b")).join("")}</tr>
+      <tr><th scope="row">Mais provável</th>${B.prob.map((p, i) => { const o = ordem(p); return tdB(i, `<b>${CORES[o[0][1]]}</b><span class="num">${pct(o[0][0])}</span>`, "mais"); }).join("")}</tr>
+      <tr><th scope="row">Alternativa</th>${B.prob.map((p, i) => { const o = ordem(p); return tdB(i, o[1][0] ? `${CORES[o[1][1]]}<br><span class="num">${pct(o[1][0])}</span>` : `<span class="fraco">nenhuma</span>`, "mais"); }).join("")}</tr>
+    </tbody></table>`;
+  }
+  return `<table class="mt" style="--ncol:${nM}">${colsB}${theadB("Cor")}<tbody>
+    ${CORES.map((c, k) => `<tr><th scope="row"><span class="ponto sw${k}"></span>${c}</th>${B.prob.map((p, i) => { const top = ordem(p)[0][1] === k; return tdB(i, p[k] ? pct(p[k]) : `<span class="fraco">0%</span>`, "n" + (top ? " topo-cor" : "")); }).join("")}</tr>`).join("")}
+  </tbody></table>`;
+}
+function tabelaCen() {
+  const vars = [["ena", "ENA do SIN", "% da MLT", v => fmt(v)], ["gsf", "GSF", "geração ÷ garantia física", v => fmt(v, 2)], ["pld", "PLD do SE/CO", "R$/MWh", v => fmt(v)]];
+  const linhas = vars.filter(v => grupoCen === "todos" || grupoCen === v[0]).map(([k, nome, un, f]) =>
+    `<tr class="grupo"><th scope="rowgroup" colspan="${nM + 1}">${nome} <span class="fraco" style="text-transform:none;letter-spacing:0;font-weight:400">· ${un}</span></th></tr>` +
+    B.cenarios.map((c, ci) => `<tr${ci === 0 ? ' class="forte"' : ""}><th scope="row">${c.nome}</th>${B.meses.map((m, i) => i === 0 ? tdB(i, `<span class="fraco">oficial</span>`) : tdB(i, f(c[k][i - 1]))).join("")}</tr>`).join("")
+  ).join("");
+  return `<table class="mt" style="--ncol:${nM}">${colsB}${theadB("Cenário")}<tbody>${linhas}</tbody></table>`;
+}
+function vistaBand() {
+  const iDez = B.oficial.indexOf(false);
+  const o = ordem(B.prob[iDez]);
+  const futuros = B.meses.map((m, i) => ({ m, i, nv: 100 - B.prob[i][0] })).filter(x => !B.oficial[x.i] && x.i !== iDez);
+  const pior = futuros.reduce((a, b) => b.nv > a.nv ? b : a);
+  const h1 = `A bandeira de ${B.meses[iDez]} deve ser ${bnd(o[0][1])} (${pct(o[0][0])}); a alternativa é ${bnd(o[1][1])} (${pct(o[1][0])}).`;
+  const resto = `${B.meses[0]} já é oficial: ${CORES[ordem(B.prob[0])[0][1]]}. Depois de ${B.meses[iDez]}, o verde predomina até o fim do período úmido; o risco de bandeira mais cara volta em ${pior.m}, com ${pct(pior.nv)} de chance de não ser Verde.`;
+
+  /* 1 */
+  const s1 = `<div class="barra">${filtros("prob", [["barras", "Barras"], ["numeros", "Números"]], modoProb)}
+      <div class="legenda">${CORES.map((c, k) => `<span><i class="sw${k}"></i>${c}</span>`).join("")}</div></div>
+    <div class="rolagem" id="t-prob">${tabelaProb()}</div>
+    <p class="nota">Cada série hidrológica vale cerca de 7 p.p.; diferenças menores que isso são ruído. <a href="#met">Como a chance é calculada</a></p>`;
+
+  /* 2 */
+  const folga = B.pld.map((p, i) => B.gatilho[i] == null ? null : B.gatilho[i] - p);
+  const s2 = `<p class="lead">A bandeira piora quando o <strong>GSF fica abaixo de 0,96</strong> e o PLD passa do gatilho. Em ${B.meses[iDez]}, o PLD previsto de R$&nbsp;${B.pld[iDez]} está <strong>R$&nbsp;${folga[iDez]} abaixo</strong> do gatilho de R$&nbsp;${B.gatilho[iDez]}.</p>
+    <div class="legenda"><span><i class="linha" style="background:var(--acento)"></i>PLD previsto (esperado)</span><span><i style="background:var(--acento-faixa);border:1px solid var(--acento)"></i>entre o úmido e o seco</span><span><i class="tracej"></i>PLD gatilho</span></div>
+    <div class="rolagem"><table class="mt" style="--ncol:${nM}">${colsB}${theadB()}<tbody>
+      <tr><th scope="row">PLD × gatilho<small>R$/MWh</small></th><td colspan="${nM}" class="graf-cel graf"><svg data-graf="pld" height="210" aria-label="PLD previsto e PLD gatilho por mês"></svg></td></tr>
+      <tr class="forte"><th scope="row">PLD previsto<small>R$/MWh</small></th>${B.pld.map((v, i) => tdB(i, fmt(v))).join("")}</tr>
+      <tr><th scope="row">PLD gatilho<small>R$/MWh</small></th>${B.gatilho.map((v, i) => tdB(i, v == null ? `<span class="fraco">sem gatilho</span>` : fmt(v))).join("")}</tr>
+      <tr><th scope="row">Folga até o gatilho<small>gatilho − PLD</small></th>${folga.map((v, i) => tdB(i, v == null ? `<span class="fraco">—</span>` : `<span class="${v < 0 ? "neg" : "pos"}">${sn(v)}</span>`)).join("")}</tr>
+      <tr class="forte"><th scope="row">GSF previsto</th>${B.gsf.map((v, i) => tdB(i, `<span class="${v >= 0.96 ? "pos" : ""}">${fmt(v, 2)}</span>`)).join("")}</tr>
+    </tbody></table></div>
+    <p class="nota">Sem gatilho = GSF acima de 0,96: a bandeira é verde com qualquer preço. Na linha de GSF, esses meses aparecem em azul-petróleo.</p>
+    <h3 style="font-size:1.08rem;margin:26px 0 10px">E se chover menos, ou mais?</h3>
+    <div class="barra">${filtros("cen", [["todos", "Todas as variáveis"], ["ena", "ENA"], ["gsf", "GSF"], ["pld", "PLD"]], grupoCen)}</div>
+    <div class="rolagem" id="t-cen">${tabelaCen()}</div>
+    <p class="nota">Seco e úmido são os percentis 10 e 90 das 15 séries mais parecidas com a previsão de chuva. Nov/26 já tem bandeira oficial.</p>`;
+
+  /* 3 */
+  const iMais = B.prob.map((p, i) => ({ i, d: p[0] - B.anterior[i][0] })).filter(x => x.d !== 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const mud = iMais.slice(0, 2).map(x => `${B.meses[x.i]} ${sn(x.d)} p.p. de Verde`).join("; ");
+  const s3 = rec(`Ver o que mudou desde ${Q.rodada.anterior}`, `${mud}`, `
+    <div class="rolagem"><table class="mt" style="--ncol:${nM}">${colsB}${theadB("Chance de Verde")}<tbody>
+      <tr><th scope="row">Rodada de ${Q.rodada.anterior}</th>${B.anterior.map((p, i) => tdB(i, pct(p[0]))).join("")}</tr>
+      <tr class="forte"><th scope="row">Rodada de hoje</th>${B.prob.map((p, i) => tdB(i, pct(p[0]))).join("")}</tr>
+      <tr><th scope="row">Diferença<small>pontos percentuais</small></th>${B.prob.map((p, i) => { const d = p[0] - B.anterior[i][0]; return tdB(i, d ? `<span class="${d > 0 ? "pos" : "neg"}">${sn(d)}</span>` : `<span class="fraco">0</span>`); }).join("")}</tr>
+      <tr><th scope="row">Cor mais provável</th>${B.prob.map((p, i) => { const a = ordem(B.anterior[i])[0][1], h = ordem(p)[0][1]; return tdB(i, a === h ? `<span class="fraco">igual</span>` : `${CORES[a]} → ${CORES[h]}`); }).join("")}</tr>
+    </tbody></table></div>
+    <p class="nota">A cor mais provável não mudou em nenhum mês. A alta de ${B.prob[iDez][0] - B.anterior[iDez][0]} p.p. em ${B.meses[iDez]} equivale a uma série a mais caindo no verde.</p>`);
+
+  /* 4 */
+  const ad = CORES.map(c => B.adicional[c]);
+  const esperado = B.prob.map(p => p.reduce((s, v, k) => s + v / 100 * ad[k], 0));
+  const s4 = rec("Ver quanto a bandeira custa na conta", `${B.meses[iDez]}: ${rs(esperado[iDez], 2)} por 100 kWh, em média`, `
+    <div class="legenda">${CORES.map((c, k) => `<span><i class="sw${k}"></i>${c}: <span class="mono">${rs(ad[k], 3)}</span></span>`).join("")}<span class="fraco">adicional por 100 kWh</span></div>
+    <div class="rolagem"><table class="mt" style="--ncol:${nM}">${colsB}${theadB()}<tbody>
+      <tr><th scope="row">Adicional da cor mais provável<small>R$ por 100 kWh</small></th>${B.prob.map((p, i) => tdB(i, fmt(ad[ordem(p)[0][1]], 3))).join("")}</tr>
+      <tr class="forte"><th scope="row">Adicional esperado<small>média pelas chances</small></th>${esperado.map((v, i) => tdB(i, fmt(v, 3))).join("")}</tr>
+      <tr><th scope="row">Numa conta de 300 kWh<small>R$ no mês</small></th>${esperado.map((v, i) => tdB(i, fmt(v * 3, 2))).join("")}</tr>
+    </tbody></table></div>`);
+
+  /* 5 */
+  const D = B.desempenho;
+  const s5 = rec("Ver quão confiável é a previsão", `acertou ${D.acerto}% de ${D.meses} meses`, `
+    <div class="destaques">
+      <div class="destaque"><div class="v">${pct(D.acerto)}</div><div class="d">dos meses em que a cor mais provável foi a bandeira oficial</div></div>
+      <div class="destaque"><div class="v">${D.meses}</div><div class="d">meses reconstruídos só com a informação de cada data</div></div>
+      <div class="destaque"><div class="v">${fmt(D.erroGsf, 3)}</div><div class="d">erro médio do GSF projetado</div></div>
+    </div>
+    <p class="nota">Na prática: em cerca de 1 mês a cada 6, a bandeira oficial não é a mais provável aqui. <a href="#met">Como foi testado</a></p>`);
+
+  const tira = `<div class="t">Cor mais provável, mês a mês <span style="text-transform:none;letter-spacing:0;font-weight:400">· hachurado = oficial</span></div><div class="tira">${B.prob.map((p, i) => { const o = ordem(p)[0]; return `<a href="#band" data-rolar="s-1" title="${B.meses[i]}: ${CORES[o[1]]} ${o[0]}%${B.oficial[i] ? " (oficial)" : ""}"><i class="sw${o[1]}${B.oficial[i] ? " of" : ""}"></i><span>${B.meses[i]}</span><b>${pct(o[0])}</b></a>`; }).join("")}</div>`;
+  return abertura("Bandeiras tarifárias · nov/26 a mai/27", h1, resto, metaRodada(), tira) +
+    secao("01", "Qual a chance de cada bandeira?", ["Cada coluna é um mês; a barra mostra a parcela das séries que dá cada cor.", "Embaixo, a cor <b>mais provável</b> escrita por extenso."], s1, "s-1") +
+    secao("02", "Por que essa bandeira?", ["A cor sai de dois números: o <b>GSF</b> e o <b>PLD</b> contra o PLD gatilho.", "Folga positiva = o preço ainda pode subir sem piorar a bandeira."], s2, "s-2") +
+    secao("03", "O que mudou desde a última rodada?", ["Chance de Verde hoje contra a rodada da semana passada, mês a mês."], s3, "s-3", "compacta") +
+    secao("04", "Quanto custa na conta de luz?", ["O adicional é cobrado por 100 kWh consumidos. O esperado pondera cada cor pela sua chance."], s4, "s-4", "compacta") +
+    secao("05", "Quão confiável é?", ["Teste em meses passados, como se o modelo rodasse naquela data."], s5, "s-5", "compacta");
+}
+
+/* ================= DESCOLAMENTO ================= */
+const nP = N.produtos.length;
+const colsN = `<colgroup><col class="r">${N.produtos.map(() => "<col>").join("")}</colgroup>`;
+const theadN = (rot = "") => `<thead><tr><th scope="col">${rot}</th>${N.produtos.map(p => `<th scope="col" class="n">${p}</th>`).join("")}</tr></thead>`;
+const tdN = h => `<td class="n">${h}</td>`;
+let curvaSE = N.se.slice();
+function vistaNen() {
+  const ne = N.ne, nn = N.n, R = N.realizado;
+  const h1 = `Com o SE 2027 a R$&nbsp;${N.se[0]}, o NE deve sair ${rs(ne.justo[0], 2)} e o N ${rs(nn.justo[0], 2)} contra o SE.`;
+  const rmin = Math.min(...R.ne), rmax = Math.max(...R.ne);
+  const resto = `A faixa do NE 2027 vai de ${rs(ne.min[0])} a ${rs(ne.max[0], 2)}; o descolamento realizado desde ${R.anos[0]} ficou entre ${rs(rmin, 2)} e ${rs(rmax, 2)} por ano.`;
+
+  const s1 = `<div class="rolagem"><table class="mt" style="--ncol:${nP}">${colsN}${theadN("Produto")}<tbody>
+      <tr class="forte"><th scope="row">Preço do SE<small>R$/MWh · editável</small></th>${curvaSE.map((v, i) => `<td class="n"><label class="sr" for="se-${i}">SE ${N.produtos[i]}</label><input class="campo${N.seOrigem[i] === "derivado" ? " derivado" : ""}" id="se-${i}" data-i="${i}" inputmode="decimal" value="${fmt(v, 2)}"></td>`).join("")}</tr>
+      <tr><th scope="row">Origem</th>${N.seOrigem.map(o => tdN(`<span class="origem">${o}</span>`)).join("")}</tr>
+    </tbody></table></div>
+    <div class="aviso-proto" id="aviso-se" aria-live="polite"></div>
+    <p class="nota">Derivado = calculado a partir dos produtos informados (o 1S27 e o 2S27 saem do 2027 e da sazonalidade). Neste protótipo os campos não recalculam o resto da página.</p>`;
+
+  const linhaFaixa = (o) => o.min.map((v, i) => tdN(`<span class="faixa-txt">${fmt(v, 1)} a ${fmt(o.max[i], 1)}</span>`)).join("");
+  const s2 = `<div class="legenda"><span><i style="background:var(--acento)"></i>NE</span><span><i style="background:var(--serie-2)"></i>N</span><span class="fraco">barra = faixa mín–máx · círculo = preço justo</span></div>
+    <div class="rolagem"><table class="mt nen-t" style="--ncol:${nP}">${colsN}${theadN("Produto")}<tbody>
+      <tr><th scope="row">Descolamento<small>R$/MWh contra o SE</small></th><td colspan="${nP}" class="graf-cel graf"><svg data-graf="nen" height="230" aria-label="Faixa e preço justo do descolamento do NE e do N por produto"></svg></td></tr>
+      <tr class="grupo"><th scope="rowgroup" colspan="${nP + 1}">Nordeste</th></tr>
+      <tr class="forte"><th scope="row">Justo<small>R$/MWh</small></th>${ne.justo.map(v => tdN(fmt(v, 2))).join("")}</tr>
+      <tr><th scope="row">Faixa mín–máx</th>${linhaFaixa(ne)}</tr>
+      <tr><th scope="row">Preço implícito NE<small>SE + justo</small></th>${ne.justo.map((v, i) => tdN(fmt(N.se[i] + v, 2))).join("")}</tr>
+      <tr class="grupo"><th scope="rowgroup" colspan="${nP + 1}">Norte</th></tr>
+      <tr class="forte"><th scope="row">Justo<small>R$/MWh</small></th>${nn.justo.map(v => tdN(fmt(v, 2))).join("")}</tr>
+      <tr><th scope="row">Faixa mín–máx</th>${linhaFaixa(nn)}</tr>
+      <tr><th scope="row">Preço implícito N<small>SE + justo</small></th>${nn.justo.map((v, i) => tdN(fmt(N.se[i] + v, 2))).join("")}</tr>
+    </tbody></table></div>
+    <p class="nota">Negativo = o submercado vale menos que o SE. O 1S27 descola mais porque concentra o período úmido do NE e do N.</p>`;
+
+  const media = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const realiz = `<div class="rolagem"><table class="mt" style="--ncol:${R.anos.length + 1};--rot:150px">
+      <colgroup><col class="r">${R.anos.map(() => "<col>").join("")}<col></colgroup>
+      <thead><tr><th scope="col">R$/MWh</th>${R.anos.map(a => `<th scope="col" class="n">${a}</th>`).join("")}<th scope="col" class="n">Média</th></tr></thead><tbody>
+      <tr><th scope="row">NE − SE</th>${R.ne.map(v => tdN(fmt(v, 1))).join("")}${tdN(`<b>${fmt(media(R.ne), 1)}</b>`)}</tr>
+      <tr><th scope="row">N − SE</th>${R.n.map(v => tdN(fmt(v, 1))).join("")}${tdN(`<b>${fmt(media(R.n), 1)}</b>`)}</tr>
+    </tbody></table></div>
+    <p class="nota">O justo de 2027 (${fmt(ne.justo[0], 1)} no NE) está perto da média realizada; 2021 foi um ano atípico, com pouco excedente no NE.</p>`;
+  const choque = `<div class="rolagem"><table class="mt" style="--ncol:${nP}">${colsN}${theadN("Variação")}<tbody>
+      <tr><th scope="row">NE<small>Δ do descolamento</small></th>${N.choque.ne.map(v => tdN(`<span class="pos">${sn(v, 1)}</span>`)).join("")}</tr>
+      <tr><th scope="row">N<small>Δ do descolamento</small></th>${N.choque.n.map(v => tdN(`<span class="pos">${sn(v, 1)}</span>`)).join("")}</tr>
+    </tbody></table></div>
+    <p class="nota">Com o SE R$&nbsp;${N.choque.rs} mais caro, o descolamento fica menos negativo: o NE e o N sobem quase junto com o SE.</p>`;
+  const cv = N.compraVenda;
+  const compra = `<div class="cv">
+      <div><h3>NE 2027</h3><dl><dt>Comprar até</dt><dd>${fmt(cv.ne2027.compra, 2)}</dd><dt>Vender a partir de</dt><dd>${fmt(cv.ne2027.venda, 2)}</dd></dl></div>
+      <div><h3>N 2027</h3><dl><dt>Comprar até</dt><dd>${fmt(cv.n2027.compra, 2)}</dd><dt>Vender a partir de</dt><dd>${fmt(cv.n2027.venda, 2)}</dd></dl></div>
+    </div><p class="nota">Descolamento em R$/MWh contra o SE. Compra no justo; venda no máximo da faixa.</p>`;
+  const s3 = rec(`Ver o realizado desde ${R.anos[0]}`, `NE entre ${fmt(rmin, 1)} e ${fmt(rmax, 1)}`, realiz) +
+    rec(`Ver o choque de +R$&nbsp;${N.choque.rs} no SE`, `NE 2027 ${sn(N.choque.ne[0], 1)}`, choque) +
+    rec("Ver compra e venda 2027", `NE compra até ${fmt(cv.ne2027.compra, 2)}`, compra);
+
+  const lado = `<div class="t">2027 em R$/MWh</div><dl class="resumo-ab"><dt>SE informado</dt><dd>${fmt(N.se[0], 2)}</dd><dt>NE justo</dt><dd>${fmt(N.se[0] + ne.justo[0], 2)}</dd><dt>N justo</dt><dd>${fmt(N.se[0] + nn.justo[0], 2)}</dd></dl>`;
+  return abertura("Descolamento NE e N · 2027 a 2030", h1, resto, metaRodada(), lado) +
+    secao("01", "De qual curva do SE você parte?", ["O descolamento é sempre contra o SE. Ajuste o preço de cada produto para ver o ponto de partida.", "Campo tracejado = <b>derivado</b> dos outros."], s1) +
+    secao("02", "Quanto o NE e o N descolam do SE?", ["Cada coluna é um produto. O <b>justo</b> é o valor central; a faixa diz até onde ele vai nos cenários.", "NE e N lado a lado para comparar."], s2, "s-2") +
+    secao("03", "Como isso se compara ao passado e ao mercado?", ["Detalhes para quem vai operar: histórico, sensibilidade e referência de compra e venda."], s3, "s-3");
+}
+
+/* ================= METODOLOGIA ================= */
+function vistaMet() {
+  const extra = [
+    `<div class="formula">X = PLD gatilho × máx(0, 1 − GSF)</div><p class="lado">Exemplo: com GSF de 0,88 e gatilho de R$ 229, X = 229 × 0,12 = 27,5. Com GSF de 0,97, X = 0 e a bandeira é verde.</p>`,
+    `<p class="lado">Por que 15? É o menor número de séries que manteve o acerto histórico estável; mais séries diluem a previsão de chuva.</p>`,
+    ``, `<p class="lado">Ver o resultado na <a href="#band">Visão de Bandeiras, seção 05</a>.</p>`,
+  ];
+  const idx = Q.met.map((c, i) => `<li><a href="#cap-${i + 1}" data-cap="${i + 1}"><span class="num">${i + 1}</span>${esc(c.t)}</a></li>`).join("");
+  const caps = Q.met.map((c, i) => `<section id="cap-${i + 1}" data-cap="${i + 1}"><h2><span class="num">${i + 1}</span>${esc(c.t)}</h2>${i > 0 ? extra[i] : ""}${c.p.map((p, k) => `<p>${esc(p)}</p>${k === 1 && i === 0 ? extra[0] : ""}`).join("")}</section>`).join("");
+  return `<div class="doc">
+    <nav class="indice" aria-label="Capítulos"><div class="t">Nesta metodologia</div><ol>${idx}</ol><a class="voltar" href="#band">← Voltar à visão de bandeiras</a></nav>
+    <article class="leitura">
+      <div class="kicker">Metodologia · Bandeiras tarifárias</div>
+      <h1>Como prevemos a bandeira de cada mês</h1>
+      <p class="sub">Da regra da ANEEL ao teste em 46 meses passados, em quatro capítulos. Leitura de uns 3 minutos.</p>
+      <div class="meta"><span>Versão da rodada <b class="mono">${Q.rodada.data}</b></span><span>deck <b>${Q.rodada.deck}</b></span></div>
+      ${caps}
+      <p class="fim-doc">Fim da metodologia. <a href="#band">Voltar à Visão de Bandeiras</a> ou aperte <kbd>1</kbd>.</p>
+    </article></div>`;
+}
+
+/* ================= FORA ================= */
+function vistaFora(h) {
+  const f = funDe(h), t = f.telas.find(x => x[0] === h);
+  const d = porCod[f.cod] || {};
+  return `<div class="fora-box"><div class="rotulo" style="font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acento);font-weight:600">${esc(f.nome)} · ${esc(t[1])}</div>
+    <h1>Fora desta exploração</h1>
+    <p>Esta tela existe no app, mas não foi redesenhada nesta direção. O protótipo cobre a página inicial, a Visão de Bandeiras, a Visão de Descolamento e a Metodologia de Bandeiras.</p>
+    ${d.pergunta ? `<p>Ela responderia: <b>${esc(d.pergunta)}</b> Hoje: <span class="mono">${esc(d.sinal).replace(/-/g, "−")}</span>.</p>` : ""}
+    <p><a href="#inicio">← Voltar ao início</a> (tecla <kbd>0</kbd>)</p></div>`;
+}
+
+/* ================= gráficos SVG ================= */
+const NS = "http://www.w3.org/2000/svg";
+function el(nome, at, txt) { const e = document.createElementNS(NS, nome); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+function desenhar() {
+  document.querySelectorAll("svg[data-graf]").forEach(svg => {
+    const w = svg.parentNode.clientWidth; if (!w) return;
+    const h = +svg.getAttribute("height");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("width", w);
+    svg.replaceChildren();
+    (svg.dataset.graf === "pld" ? grafPLD : grafNEN)(svg, w, h);
+  });
+}
+function grade(svg, w, y, vals, f) {
+  vals.forEach(v => {
+    svg.append(el("line", { x1: 0, x2: w, y1: y(v), y2: y(v), stroke: "var(--linha-suave)", "stroke-width": 1 }));
+    svg.append(el("text", { x: 6, y: y(v) - 4, fill: "var(--tinta-3)", "font-size": 11, "font-family": "IBM Plex Mono, monospace" }, f(v)));
+  });
+}
+function grafPLD(svg, w, h) {
+  const top = 22, bot = 14, cw = w / nM, x = i => (i + .5) * cw, y = v => top + (1 - v / 300) * (h - top - bot);
+  grade(svg, w, y, [0, 100, 200, 300], v => fmt(v));
+  const seco = B.cenarios[1].pld, umido = B.cenarios[2].pld;
+  const pts = seco.map((v, k) => `${x(k + 1)},${y(v)}`).concat(umido.map((v, k) => `${x(k + 1)},${y(v)}`).reverse());
+  svg.append(el("polygon", { points: pts.join(" "), fill: "var(--acento-faixa)" }));
+  B.gatilho.forEach((g, i) => { if (g == null) return;
+    svg.append(el("line", { x1: x(i) - cw * .34, x2: x(i) + cw * .34, y1: y(g), y2: y(g), stroke: "var(--neg)", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+  });
+  svg.append(el("polyline", { points: B.pld.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: "var(--acento)", "stroke-width": 2.25, "stroke-linejoin": "round" }));
+  B.pld.forEach((v, i) => {
+    svg.append(el("circle", { cx: x(i), cy: y(v), r: 4, fill: "var(--superficie)", stroke: "var(--acento)", "stroke-width": 2 }));
+    svg.append(el("text", { x: x(i), y: y(v) - 9, "text-anchor": "middle", fill: "var(--tinta)", "font-size": 12, "font-weight": 600, "font-family": "IBM Plex Mono, monospace" }, fmt(v)));
+  });
+}
+function grafNEN(svg, w, h) {
+  const top = 12, bot = 14, cw = w / nP, lo = -80, x = i => (i + .5) * cw, y = v => top + (v / lo) * (h - top - bot);
+  grade(svg, w, y, [0, -20, -40, -60, -80], v => fmt(v));
+  svg.append(el("line", { x1: 0, x2: w, y1: y(0), y2: y(0), stroke: "var(--tinta-3)", "stroke-width": 1 }));
+  [[N.ne, -13, "var(--acento)"], [N.n, 13, "var(--serie-2)"]].forEach(([o, dx, cor]) => {
+    o.justo.forEach((v, i) => {
+      const cx = x(i) + dx;
+      svg.append(el("rect", { x: cx - 4, y: y(o.max[i]), width: 8, height: y(o.min[i]) - y(o.max[i]), rx: 4, fill: cor, opacity: .28 }));
+      svg.append(el("circle", { cx, cy: y(v), r: 5.5, fill: cor, stroke: "var(--superficie)", "stroke-width": 2 }));
+    });
+  });
+}
+
+/* ================= interações ================= */
+function ligar(h) {
+  document.querySelectorAll(".filtros").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    const v = b.dataset.v, gr = g.dataset.grupo;
+    if (gr === "prob") { modoProb = v; document.getElementById("t-prob").innerHTML = tabelaProb(); }
+    if (gr === "cen") { grupoCen = v; document.getElementById("t-cen").innerHTML = tabelaCen(); }
+    if (gr === "alertas") document.querySelectorAll("#lista-alertas li").forEach(li => li.hidden = v !== "todos" && li.dataset.nivel !== v);
+  }));
+  document.querySelectorAll("input.campo").forEach(inp => inp.addEventListener("input", () => {
+    const i = +inp.dataset.i, v = parseFloat(inp.value.replace(/\./g, "").replace(",", "."));
+    const ok = !Number.isNaN(v);
+    if (ok) curvaSE[i] = v;
+    inp.classList.toggle("mudou", ok && v !== N.se[i]);
+    const av = document.getElementById("aviso-se");
+    const mud = curvaSE.map((x, k) => x !== N.se[k] ? `${N.produtos[k]} ${rs(N.se[k])} → ${rs(x, 2)}` : null).filter(Boolean);
+    av.textContent = mud.length ? `Curva alterada: ${mud.join("; ")}. Sem recálculo neste protótipo.` : "";
+  }));
+  document.querySelectorAll("[data-rolar]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById(a.dataset.rolar).scrollIntoView({ behavior: "smooth" }); }));
+  if (h === "met") espiar();
+}
+let espia = null;
+function espiar() {
+  const secs = [...document.querySelectorAll(".leitura section")];
+  const links = [...document.querySelectorAll(".indice a[data-cap]")];
+  espia = () => {
+    let atual = secs[0].dataset.cap;
+    for (const s of secs) if (s.getBoundingClientRect().top < 180) atual = s.dataset.cap;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) atual = secs[secs.length - 1].dataset.cap;
+    links.forEach(a => a.classList.toggle("atual", a.dataset.cap === atual));
+  };
+  espia();
+  links.forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById("cap-" + a.dataset.cap).scrollIntoView({ behavior: "smooth", block: "start" }); }));
+}
+window.addEventListener("scroll", () => espia && espia(), { passive: true });
+
+/* ================= rotas ================= */
+let hAtual = null;
+function rota() {
+  let h = (location.hash || "#inicio").slice(1);
+  if (!FUN.some(f => f.telas.some(t => t[0] === h)) && h !== "met") h = "inicio";
+  if (h === hAtual) return;
+  hAtual = h; espia = null;
+  montarNav(h);
+  const m = document.getElementById("conteudo");
+  m.innerHTML = h === "inicio" ? vistaInicio() : h === "band" ? vistaBand() : h === "nen" ? vistaNen() : h === "met" ? vistaMet() : vistaFora(h);
+  const tit = { inicio: "Início", band: "Bandeiras", nen: "Descolamento", met: "Metodologia de bandeiras" }[h] || funDe(h).nome;
+  document.title = tit + " · Relatório vivo";
+  window.scrollTo(0, 0);
+  desenhar(); ligar(h);
+}
+window.addEventListener("hashchange", rota);
+let tR; window.addEventListener("resize", () => { clearTimeout(tR); tR = setTimeout(desenhar, 80); });
+
+/* ================= tema ================= */
+const raiz = document.documentElement;
+function tema(t) {
+  raiz.dataset.theme = t;
+  document.getElementById("btn-tema").textContent = t === "dark" ? "Tema claro" : "Tema escuro";
+}
+let salvo = null; try { salvo = localStorage.getItem("quantia-tema"); } catch (e) { }
+tema(salvo === "dark" ? "dark" : "light");
+function trocarTema() { const t = raiz.dataset.theme === "dark" ? "light" : "dark"; tema(t); try { localStorage.setItem("quantia-tema", t); } catch (e) { } desenhar(); }
+document.getElementById("btn-tema").addEventListener("click", trocarTema);
+
+/* ================= teclado ================= */
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const alvo = e.target;
+  if (alvo.closest && alvo.closest("input, textarea, select, [contenteditable]")) return;
+  const k = e.key;
+  if (k === "t" || k === "T") { trocarTema(); return; }
+  if (k === "?" || k === "9") { location.hash = "met"; return; }
+  const f = FUN.find(x => x.tecla === k);
+  if (f) { location.hash = f.telas[0][0]; return; }
+  if (k === "ArrowLeft" || k === "ArrowRight") {
+    const fun = funDe(hAtual), i = fun.telas.findIndex(t => t[0] === hAtual);
+    if (fun.telas.length < 2 || i < 0) return;
+    const j = (i + (k === "ArrowRight" ? 1 : -1) + fun.telas.length) % fun.telas.length;
+    location.hash = fun.telas[j][0]; e.preventDefault();
+  }
+});
+
+rota();
+})();
+</script>
+</body>
+</html>

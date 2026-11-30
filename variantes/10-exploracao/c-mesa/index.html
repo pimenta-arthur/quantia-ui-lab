@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mesa evoluída · Quantia</title>
+<!-- Variante 10 · Exploração de UX · direção C: "Mesa evoluída". O terminal da 08 com leitura guiada:
+     grafite + âmbar contido, Plex Sans para texto e Plex Mono só para números, Visão em duas faixas,
+     inspetor à direita, fita opcional. Dados FICTÍCIOS de ../comum/dados.js (window.QX). -->
+<script>try { if (localStorage.getItem("quantia-tema") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #111315; --surface: #181b1f; --surface-2: #1f2328; --surface-3: #262b31;
+  --rule: #2c3138; --rule-2: #3a4048;
+  --ink: #ece7de; --ink-2: #bdb6ab; --ink-3: #908a80;
+  --accent: #f0a33a; --accent-ink: #1a1307; --accent-soft: rgba(240, 163, 58, 0.13); --accent-line: rgba(240, 163, 58, 0.55);
+  --pos: #6dbf8c; --neg: #e8806f; --alto: #e8806f;
+  --vd: #5aa877; --am: #e0bd4c; --v1: #dc7a4e; --v2: #c2474d; --on-band: #101214; --on-vd: #0d1a12;
+  --ne: #5fb3a8; --n: #949fdc;
+  --f-txt: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --guia: 240px; --insp: 320px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #e6e5e1; --surface: #f4f3f0; --surface-2: #ebeae5; --surface-3: #e0ded8;
+  --rule: #d2cfc7; --rule-2: #bdb9af;
+  --ink: #1d1c1a; --ink-2: #47443e; --ink-3: #6a665e;
+  --accent: #9a5b0b; --accent-ink: #fff8ee; --accent-soft: rgba(154, 91, 11, 0.11); --accent-line: rgba(154, 91, 11, 0.5);
+  --pos: #2f7a4b; --neg: #b2442f; --alto: #b2442f;
+  --vd: #3f8c5c; --am: #d2aa2c; --v1: #c9622f; --v2: #a8333a; --on-band: #ffffff; --on-vd: #ffffff;
+  --ne: #2f8478; --n: #5b66b0;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 14px/1.45 var(--f-txt); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+.num, td.n, .mono { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- casca ---------- */
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) var(--insp);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "topo topo" "abas abas" "fita fita" "area insp" "status status"; }
+.app[data-insp="fechado"] { grid-template-columns: minmax(0, 1fr) 0; }
+.app[data-insp="fechado"] .insp { display: none; }
+
+.topo { grid-area: topo; display: flex; align-items: stretch; gap: 12px; background: var(--surface); border-bottom: 1px solid var(--rule); padding: 0 12px; min-width: 0; }
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; padding-right: 4px; }
+.marca i { width: 9px; height: 9px; background: var(--accent); border-radius: 2px; display: inline-block; }
+.fn { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.fn a { display: flex; align-items: center; gap: 7px; padding: 0 11px; text-decoration: none; color: var(--ink-2); font-size: 13px; white-space: nowrap; border-bottom: 2px solid transparent; height: 46px; }
+.fn a .k { font: 500 11px/1 var(--f-num); color: var(--ink-3); border: 1px solid var(--rule-2); border-radius: 3px; padding: 3px 5px; }
+.fn a:hover { color: var(--ink); background: var(--surface-2); }
+.fn a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+.fn a[aria-current="page"] .k { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.fn a.fora { color: var(--ink-3); }
+.fn .sep { width: 1px; background: var(--rule); margin: 12px 4px; flex: none; }
+.ctl { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ficticio { font-size: 11px; color: var(--ink-2); border: 1px dashed var(--rule-2); border-radius: 3px; padding: 2px 7px; }
+.bt { background: none; border: 1px solid var(--rule-2); border-radius: 4px; padding: 4px 9px; font-size: 12px; color: var(--ink-2); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.bt:hover { color: var(--ink); border-color: var(--ink-3); }
+.bt[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.bt kbd { font: 500 10px var(--f-num); color: var(--ink-3); }
+
+.abas { grid-area: abas; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--bg); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.abas .titulo { display: flex; align-items: baseline; gap: 8px; padding-right: 14px; margin-right: 6px; border-right: 1px solid var(--rule); white-space: nowrap; }
+.abas .titulo b { font-weight: 600; font-size: 13px; }
+.abas a { padding: 9px 10px 8px; font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
+.abas a:hover { color: var(--ink); }
+.abas a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.abas .dica { margin-left: auto; font-size: 11px; color: var(--ink-3); white-space: nowrap; padding-left: 12px; }
+.cod { font: 500 10.5px/1 var(--f-num); color: var(--ink-3); background: var(--surface-2); border: 1px solid var(--rule); border-radius: 3px; padding: 2px 5px; letter-spacing: 0.02em; white-space: nowrap; vertical-align: 2px; }
+
+.fita { grid-area: fita; display: none; overflow: hidden; background: var(--surface); border-bottom: 1px solid var(--rule); font: 12px var(--f-num); white-space: nowrap; }
+.app[data-fita="ligada"] .fita { display: block; }
+.fita-trilho { display: inline-flex; gap: 32px; padding: 6px 0; animation: correr 60s linear infinite; }
+.fita-trilho span b { color: var(--ink-3); font-weight: 500; margin-right: 6px; }
+.fita-trilho .sobe { color: var(--pos); } .fita-trilho .desce { color: var(--neg); }
+@keyframes correr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .fita-trilho { animation: none; } }
+
+.area { grid-area: area; overflow: auto; min-width: 0; }
+.area:focus { outline: none; }
+.pagina { padding: 18px 22px 40px; max-width: 1500px; }
+
+.status { grid-area: status; display: flex; gap: 18px; padding: 5px 12px; background: var(--surface); border-top: 1px solid var(--rule); font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
+.status .atalhos { margin-left: auto; }
+.status kbd { font: 500 10.5px var(--f-num); color: var(--ink-2); }
+
+/* ---------- inspetor ---------- */
+.insp { grid-area: insp; background: var(--surface); border-left: 1px solid var(--rule); overflow: auto; min-width: 0; }
+.insp-cab { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.insp-cab h2 { font-size: 13px; font-weight: 600; flex: 1; min-width: 0; }
+.insp-cab .bt { padding: 2px 7px; }
+.insp-corpo { padding: 14px; display: grid; gap: 14px; align-content: start; }
+.insp-corpo h3 { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.insp-corpo p { color: var(--ink-2); font-size: 13px; }
+.insp-dica { font-size: 12px; color: var(--ink-3); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 13px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { font-family: var(--f-num); text-align: right; font-variant-numeric: tabular-nums; }
+.alerta { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.alerta:last-child { border-bottom: 0; }
+.alerta .pt { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: var(--ink-3); grid-row: span 2; }
+.alerta.alto .pt { background: var(--alto); box-shadow: 0 0 0 3px color-mix(in srgb, var(--alto) 22%, transparent); }
+.alerta .meta { font-size: 11.5px; color: var(--ink-3); display: flex; gap: 8px; align-items: center; }
+.alerta .tx { font-size: 13px; color: var(--ink); }
+a.alerta { text-decoration: none; color: inherit; }
+a.alerta:hover .tx { text-decoration: underline; text-decoration-color: var(--accent-line); }
+
+/* ---------- resposta ---------- */
+.cab-pag { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.cab-pag h1 { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.cab-pag .rodada { font-size: 12px; color: var(--ink-3); }
+.resposta { font-size: 21px; line-height: 1.35; font-weight: 400; max-width: 62em; padding: 4px 0 18px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; text-wrap: pretty; }
+.resposta b { font-weight: 600; }
+.resposta .num { font-family: var(--f-txt); font-variant-numeric: tabular-nums; }
+
+/* ---------- seções em duas faixas ---------- */
+.sec { display: grid; grid-template-columns: var(--guia) minmax(0, 1fr); gap: 28px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.sec:last-child { border-bottom: 0; }
+.guia { display: grid; gap: 6px; align-content: start; }
+.guia .n { font: 500 12px var(--f-num); color: var(--accent); }
+.guia h2 { font-size: 15.5px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.guia h2 .cod { margin-left: 4px; }
+.guia .como { font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
+.guia .como b { color: var(--ink-2); font-weight: 500; }
+.corpo { min-width: 0; display: grid; gap: 12px; align-content: start; }
+.nota { font-size: 12.5px; color: var(--ink-2); }
+.nota b { font-weight: 600; color: var(--ink); }
+
+/* tabelas: meses/produtos sempre nas mesmas colunas */
+.rolar { overflow-x: auto; min-width: 0; }
+table.t { border-collapse: collapse; width: 100%; min-width: 720px; table-layout: fixed; }
+table.t col.rot { width: 170px; }
+table.t th, table.t td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.t th:first-child, table.t td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+table.t thead th { font-size: 12px; font-weight: 500; color: var(--ink-3); border-bottom-color: var(--rule-2); }
+table.t thead th.mes { cursor: pointer; }
+table.t thead th.mes:hover { color: var(--ink); }
+table.t td { font-family: var(--f-num); font-size: 13px; font-variant-numeric: tabular-nums; }
+table.t td:first-child { font-family: var(--f-txt); color: var(--ink-2); font-size: 12.5px; }
+table.t tr.grupo td { font-family: var(--f-txt); font-size: 11.5px; color: var(--ink-3); font-weight: 600; padding-top: 12px; border-bottom: 0; text-align: left; }
+table.t tr.forte td { font-weight: 600; color: var(--ink); }
+table.t tr.forte td:first-child { color: var(--ink); }
+table.t .of { font: 500 10px var(--f-txt); color: var(--ink-3); display: block; }
+table.t td.sem { color: var(--ink-3); }
+table.t .sel { background: var(--accent-soft) !important; }
+table.t thead th.sel { color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+td[data-mes], td[data-prod] { cursor: pointer; }
+td.alerta-c { color: var(--neg); }
+table.t tr td.verde-c { color: var(--pos); }
+table.t tr td.alerta-c { color: var(--neg); }
+.pos { color: var(--pos); } .neg { color: var(--neg); } .neutro { color: var(--ink-3); }
+
+/* probabilidade empilhada */
+.pilha { height: 92px; width: 100%; max-width: 64px; margin-left: auto; display: flex; flex-direction: column-reverse; border-radius: 3px; overflow: hidden; background: var(--surface-2); }
+.pilha i { display: grid; place-items: center; font: 600 11px var(--f-num); font-style: normal; color: var(--on-band); min-height: 0; }
+.c-vd { background: var(--vd); } .c-am { background: var(--am); } .c-v1 { background: var(--v1); } .c-v2 { background: var(--v2); }
+.pilha i.c-vd { color: var(--on-vd); } .pilha i.c-am { color: #1a1505; }
+.bola { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.mais { font-family: var(--f-txt) !important; font-weight: 500; }
+.legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); }
+.legenda span { display: inline-flex; align-items: center; }
+.delta-b { display: inline-block; height: 6px; border-radius: 2px; vertical-align: middle; margin-left: 6px; }
+
+details.rec { border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.rec + details.rec { margin-top: 0; }
+details.rec summary { cursor: pointer; padding: 10px 14px; font-size: 13.5px; font-weight: 500; display: flex; gap: 10px; align-items: baseline; list-style: none; }
+details.rec summary::-webkit-details-marker { display: none; }
+details.rec summary::before { content: "▸"; color: var(--ink-3); font-size: 11px; transition: transform .15s; }
+details.rec[open] summary::before { transform: rotate(90deg); }
+details.rec summary .res { margin-left: auto; color: var(--ink-3); font-size: 12px; font-weight: 400; text-align: right; }
+details.rec .dentro { padding: 4px 14px 14px; display: grid; gap: 10px; }
+details.rec table.t td:first-child, details.rec table.t th:first-child { background: var(--surface); }
+
+/* cartões */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.cartao { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; display: grid; gap: 3px; }
+.cartao .r { font-size: 12px; color: var(--ink-3); }
+.cartao .v { font: 500 24px/1.15 var(--f-num); }
+.cartao .d { font-size: 12px; color: var(--ink-2); }
+
+/* ---------- MESA (início) ---------- */
+.mesa-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.bloco { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px 12px; display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 6px; min-width: 0; text-decoration: none; color: inherit; min-height: 300px; }
+.bloco:hover { border-color: var(--rule-2); background: color-mix(in srgb, var(--surface) 70%, var(--surface-2)); }
+.bloco .topo-b { display: flex; align-items: center; gap: 8px; }
+.bloco .topo-b .k { font: 500 11px/1 var(--f-num); color: var(--ink-3); border: 1px solid var(--rule-2); border-radius: 3px; padding: 3px 5px; }
+.bloco .topo-b b { font-size: 13px; font-weight: 600; }
+.bloco .topo-b .cod { margin-left: auto; }
+.bloco .perg { font-size: 12.5px; color: var(--ink-3); }
+.bloco .sinal { font: 500 25px/1.15 var(--f-num); letter-spacing: -0.01em; margin-top: 4px; }
+.bloco .det { font-size: 12.5px; color: var(--ink-2); }
+.bloco .mini { align-self: end; min-height: 0; }
+.bloco .rodape-b { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 8px; margin-top: 4px; }
+.bloco.fora-b .rodape-b span:last-child { font-style: italic; }
+.mini-meses { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.mini-meses > div { display: grid; gap: 3px; justify-items: center; }
+.mini-meses .pilha { height: 54px; max-width: 30px; margin: 0; }
+.mini-meses span { font: 10.5px var(--f-num); color: var(--ink-3); }
+.mini-meses > div.dest > span { color: var(--accent); font-weight: 600; }
+.mini-lin { display: grid; gap: 7px; }
+.mini-lin .l { display: grid; grid-template-columns: 34px minmax(0, 1fr) 64px; gap: 8px; align-items: center; font-size: 11.5px; color: var(--ink-3); }
+.mini-lin .l .num { text-align: right; color: var(--ink); }
+.trilho { position: relative; height: 10px; background: var(--surface-3); border-radius: 3px; }
+.trilho .fx { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; opacity: 0.45; }
+.trilho .pt { position: absolute; top: -2px; width: 3px; height: 14px; border-radius: 1px; transform: translateX(-1px); }
+.spark { width: 100%; height: 54px; display: block; }
+.spark .ln { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.spark .ar { fill: var(--surface-3); }
+.spark .ult { fill: var(--accent); }
+
+/* ---------- descolamento ---------- */
+.inp { width: 100%; max-width: 92px; margin-left: auto; display: block; text-align: right; font: 500 14px var(--f-num); background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 4px; padding: 5px 7px; }
+.inp:hover { border-color: var(--ink-3); }
+.inp:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.inp.mudou { border-color: var(--accent-line); color: var(--accent); }
+.tag { font: 500 11px var(--f-txt); color: var(--ink-3); }
+.tag.der { font-style: italic; }
+.linha-acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.aviso-calc { font-size: 12px; color: var(--accent); }
+td .trilho { display: block; margin-left: auto; width: 100%; max-width: 120px; }
+.par { display: grid; gap: 0; }
+.chave-cor { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* ---------- metodologia ---------- */
+.doc { display: grid; grid-template-columns: 220px minmax(0, 70ch); gap: 48px; padding: 24px 28px 80px; }
+.indice { position: sticky; top: 24px; align-self: start; display: grid; gap: 2px; }
+.indice .rt { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; }
+.indice a { text-decoration: none; font-size: 13px; color: var(--ink-3); padding: 6px 10px; border-left: 2px solid var(--rule); display: grid; grid-template-columns: 22px 1fr; }
+.indice a span { font-family: var(--f-num); font-size: 12px; }
+.indice a:hover { color: var(--ink); }
+.indice a.atual { color: var(--ink); border-left-color: var(--accent); background: var(--accent-soft); }
+.indice .voltar { margin-top: 14px; border-left: 0; padding-left: 0; font-size: 12px; display: block; }
+.leitura { font-size: 16px; line-height: 1.7; }
+.leitura .abre { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+.leitura h1 { font-size: 28px; font-weight: 600; line-height: 1.2; margin-bottom: 10px; }
+.leitura .lead { font-size: 18px; color: var(--ink-2); margin-bottom: 28px; }
+.leitura section { padding-top: 26px; scroll-margin-top: 16px; }
+.leitura h2 { font-size: 20px; font-weight: 600; margin-bottom: 10px; display: flex; gap: 12px; align-items: baseline; }
+.leitura h2 span { font: 500 14px var(--f-num); color: var(--accent); }
+.leitura p { margin-bottom: 14px; color: var(--ink); text-wrap: pretty; }
+.leitura .formula { font: 500 15px var(--f-num); background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 4px; margin: 4px 0 18px; overflow-x: auto; }
+.leitura .resumo { font-size: 14px; color: var(--ink-2); background: var(--surface); border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; }
+.leitura dl { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; font-size: 15px; }
+.leitura dt { font-weight: 600; }
+.leitura dd { color: var(--ink-2); }
+
+/* ---------- fora desta exploração ---------- */
+.fora-msg { max-width: 560px; margin: 80px auto; text-align: left; display: grid; gap: 10px; padding: 0 16px; }
+.fora-msg h2 { font-size: 18px; font-weight: 600; }
+.fora-msg p { color: var(--ink-2); }
+
+/* ---------- larguras ---------- */
+@media (max-width: 1280px) {
+  .mesa-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root { --guia: 200px; }
+}
+@media (max-width: 900px) {
+  body { overflow: auto; height: auto; }
+  html { height: auto; }
+  .app, .app[data-insp="fechado"] { display: block; height: auto; }
+  .topo { flex-wrap: wrap; padding: 0 12px; gap: 0; }
+  .marca { height: 42px; }
+  .ctl { margin-left: auto; height: 42px; }
+  .ctl .ficticio { display: none; }
+  .fn { flex-basis: 100%; order: 3; border-top: 1px solid var(--rule); margin: 0 -12px; padding: 0 6px; }
+  .fn a { height: 40px; padding: 0 9px; }
+  .abas .dica { display: none; }
+  .area { overflow: visible; }
+  .pagina { padding: 14px 16px 28px; }
+  .resposta { font-size: 18px; }
+  .sec { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; }
+  .mesa-grade { grid-template-columns: minmax(0, 1fr); }
+  .bloco { min-height: 0; }
+  .insp { border-left: 0; border-top: 1px solid var(--rule); }
+  .insp-cab { position: static; }
+  .status { flex-wrap: wrap; white-space: normal; gap: 4px 14px; }
+  .status .atalhos { display: none; }
+  .doc { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
+  .indice { position: static; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .indice .rt { grid-column: 1 / -1; margin: 0; }
+  .leitura { font-size: 15.5px; }
+  .leitura dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .leitura dd { margin-bottom: 10px; }
+}
+@media (max-width: 520px) {
+  .ctl .bt span.rot { display: none; }
+  .marca .nm-m { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-insp="aberto" data-fita="desligada">
+  <header class="topo">
+    <a class="marca" href="../../../index.html" title="Voltar à galeria do laboratório"><i></i><span>Quantia<span class="nm-m"> · Mesa</span></span></a>
+    <nav class="fn" id="fn" aria-label="Funções"></nav>
+    <div class="ctl">
+      <span class="ficticio" title="Todos os números desta página são inventados">Dados fictícios</span>
+      <button class="bt" type="button" id="bt-fita" aria-pressed="false" title="Fita de cotações (tecla F)"><span class="rot">Fita</span><kbd>F</kbd></button>
+      <button class="bt" type="button" id="bt-insp" aria-pressed="true" title="Inspetor (tecla I)"><span class="rot">Inspetor</span><kbd>I</kbd></button>
+      <button class="bt" type="button" id="bt-tema" title="Tema claro ou escuro (tecla T)"><span class="rot" id="tema-rot">Tema claro</span><kbd>T</kbd></button>
+    </div>
+  </header>
+  <nav class="abas" id="abas" aria-label="Telas da função"></nav>
+  <div class="fita" aria-label="Cotações"><div class="fita-trilho" id="fita"></div></div>
+  <main class="area" id="area" tabindex="-1"></main>
+  <aside class="insp" id="insp" aria-label="Inspetor">
+    <div class="insp-cab"><h2 id="insp-titulo">Alertas</h2><button class="bt" type="button" id="insp-alertas">Alertas</button><button class="bt" type="button" id="insp-fechar" title="Fechar o inspetor (tecla I)" aria-label="Fechar o inspetor">×</button></div>
+    <div class="insp-corpo" id="insp-corpo"></div>
+  </aside>
+  <footer class="status">
+    <span><b style="color:var(--ink-2);font-weight:500">Dados fictícios</b> · protótipo de exploração</span>
+    <span id="st-rodada"></span>
+    <span class="atalhos"><kbd>0</kbd> mesa · <kbd>1</kbd>–<kbd>6</kbd> funções · <kbd>←</kbd> <kbd>→</kbd> telas · <kbd>?</kbd> metodologia · <kbd>T</kbd> tema · <kbd>I</kbd> inspetor · <kbd>F</kbd> fita</span>
+  </footer>
+</div>
+<script src="../comum/dados.js"></script>
+<script>
+(function () {
+  "use strict";
+  const Q = window.QX, B = Q.band, N = Q.nen;
+  const $ = id => document.getElementById(id);
+  const app = $("app"), area = $("area");
+
+  // ---------- formatação pt-BR ----------
+  const MENOS = "−";
+  const fmt = (v, d = 0) => (v < 0 ? MENOS : "") + Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sinal = (v, d = 0) => (v > 0 ? "+" : "") + fmt(v, d);
+  const rs = (v, d = 0) => (v < 0 ? MENOS : "") + "R$\u00a0" + Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const d1 = v => fmt(v, Number.isInteger(v) ? 0 : 1);
+  const LS = { ler(k, p) { try { const v = localStorage.getItem(k); return v == null ? p : v; } catch (e) { return p; } },
+               gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } } };
+
+  // ---------- funções e telas ----------
+  const F = Object.fromEntries(Q.funcoes.map(f => [f.cod, f]));
+  const NAV = [
+    { k: "0", id: "inicio", cod: "MESA", nome: "Mesa" },
+    { k: "1", id: "band", cod: "BAND", nome: "Bandeiras" },
+    { k: "2", id: "nen", cod: "NEN", nome: "Descolamento" },
+    { k: "3", id: "risk", cod: "RISK", nome: "PLD diário", fora: true },
+    { k: "4", id: "hyd", cod: "HYD", nome: "Hidrologia", fora: true },
+    { k: "5", id: "mkt", cod: "MKT", nome: "Mercado", fora: true },
+    { k: "6", id: "res", cod: "RES", nome: "Research", fora: true },
+  ];
+  const TELAS = {
+    inicio: [["", "Visão geral"]],
+    band: [["", "Visão"], ["cen", "Cenários"], ["his", "Histórico das rodadas"], ["rel", "Relato do DECOMP"], ["des", "Desempenho"], ["met", "Metodologia"]],
+    nen: [["", "Visão"], ["cot", "Cotação"], ["cv", "Compra e venda"], ["fun", "Fundamentos e realizado"], ["bt", "Backtest"], ["met", "Metodologia"]],
+    met: [["", "Metodologia de Bandeiras"]],
+  };
+  const COR = ["Verde", "Amarela", "Vermelha 1", "Vermelha 2"], SIG = ["vd", "am", "v1", "v2"];
+  const maisProv = p => p.indexOf(Math.max(...p));
+
+  // ---------- estado ----------
+  let rota = { v: "inicio", t: "" }, selMes = null, selProd = null;
+
+  function lerHash() {
+    const h = (location.hash || "#inicio").slice(1).toLowerCase();
+    const [v, t = ""] = h.split("/");
+    const ok = NAV.some(n => n.id === v) || v === "met";
+    return { v: ok ? v : "inicio", t };
+  }
+  function ir(v, t = "") { location.hash = "#" + v + (t ? "/" + t : ""); }
+
+  // ---------- barra de funções ----------
+  function desenharFn() {
+    const atual = rota.v;
+    $("fn").innerHTML = NAV.map((n, i) => (i === 1 ? '<span class="sep"></span>' : "") +
+      `<a href="#${n.id}" class="${n.fora ? "fora" : ""}" ${n.id === atual ? 'aria-current="page"' : ""} title="${n.id === "inicio" ? "Mesa: todas as funções" : F[n.cod].longo}${n.fora ? " (fora desta exploração)" : ""} · tecla ${n.k}"><span class="k">${n.k}</span><span class="nm-l">${n.nome}</span><span class="nm-c" hidden>${n.cod}</span></a>`).join("") +
+      `<span class="sep"></span><a href="#met" ${rota.v === "met" ? 'aria-current="page"' : ""} title="Metodologia de Bandeiras · tecla ?"><span class="k">?</span><span class="nm-l">Metodologia</span></a>`;
+  }
+  function desenharAbas() {
+    const n = NAV.find(x => x.id === rota.v);
+    const tit = rota.v === "met" ? ["Forecast Bandeiras", "BAND · MET"] : rota.v === "inicio" ? ["Mesa", "MESA"] : [F[n.cod].longo, n.cod];
+    const telas = TELAS[rota.v] || [["", "Visão"]];
+    $("abas").innerHTML = `<span class="titulo"><b>${tit[0]}</b><span class="cod">${tit[1]}</span></span>` +
+      telas.map(([t, nome]) => {
+        const href = t === "met" ? "#met" : "#" + rota.v + (t ? "/" + t : "");
+        return `<a href="${href}" ${t === rota.t ? 'aria-current="page"' : ""}>${nome}</a>`;
+      }).join("") +
+      `<span class="dica">${telas.length > 1 ? "← → troca de tela · " : ""}a Visão conta a história; as outras telas são as da mesa</span>`;
+  }
+
+  // ---------- fita ----------
+  function desenharFita() {
+    const itens = [["SE dez/26", "214,45", "▲ 0,5%", "sobe"], ["SE jan/27", "230,75", "▲ 4,0%", "sobe"], ["SE 2027", "225,00", "▲ 0,8%", "sobe"], ["PLD SE 15/11", "106,40", "▼ 35,06", "desce"],
+      ["NE 2027", "−39,90", "▲ 1,10", "sobe"], ["N 2027", "−32,80", "▲ 0,60", "sobe"], ["ENA SE dez", "85% MLT", "▲ 17 p.p.", "sobe"], ["BAND dez/26", "Verde 69%", "▲ 7 p.p.", "sobe"], ["GSF dez/26", "0,88", "▲ 0,02", "sobe"]];
+    const html = itens.map(([a, b, c, s]) => `<span><b>${a}</b>${b} <span class="${s}">${c}</span></span>`).join("");
+    $("fita").innerHTML = html + html;
+  }
+
+  // ---------- inspetor ----------
+  function inspetor(titulo, html) { $("insp-titulo").textContent = titulo; $("insp-corpo").innerHTML = html; }
+  function inspAlertas(cod) {
+    const lista = cod ? Q.alertas.filter(a => a.f === cod) : Q.alertas;
+    const outros = cod ? Q.alertas.length - lista.length : 0;
+    const altos = lista.filter(a => a.nivel === "alto").length;
+    inspetor(cod ? "Alertas de " + F[cod].nome : "Alertas",
+      `<p class="insp-dica">${lista.length} alerta${lista.length > 1 ? "s" : ""}${altos ? `, ${altos} alto${altos > 1 ? "s" : ""}` : ""} · rodada ${Q.rodada.data}${cod ? "" : ". Clique num alerta para abrir a função."}</p>
+       <div>${lista.map(a => {
+         const nav = NAV.find(n => n.cod === a.f);
+         return `<a class="alerta ${a.nivel}" href="#${nav.id}"><span class="pt"></span><span class="meta"><span class="num">${a.quando}</span><span class="cod">${a.f}</span>${a.nivel === "alto" ? '<span style="color:var(--alto)">alto</span>' : ""}</span><span class="tx">${a.texto}</span></a>`;
+       }).join("")}</div>
+       ${cod ? `<p class="insp-dica">${outros} alerta${outros === 1 ? "" : "s"} de outras funções na <a href="#inicio">Mesa</a> (tecla 0).</p>` : ""}
+       ${rota.v === "band" ? '<p class="insp-dica">Dica: clique num mês da tabela para ver o detalhe dele aqui.</p>' : ""}
+       ${rota.v === "nen" ? '<p class="insp-dica">Dica: clique num produto para ver o detalhe dele aqui.</p>' : ""}`);
+  }
+  function inspPadrao() {
+    if (rota.v === "band") inspAlertas("BAND");
+    else if (rota.v === "nen") inspAlertas("NEN");
+    else if (rota.v === "met") inspGlossario();
+    else inspAlertas();
+  }
+  function inspGlossario() {
+    inspetor("Glossário", `<p class="insp-dica">Termos usados na metodologia, em uma linha cada.</p>
+      <dl class="kv" style="grid-template-columns:auto 1fr">${GLOSS.map(([t, d]) => `<dt style="color:var(--ink);font-weight:600">${t}</dt><dd style="font-family:var(--f-txt);text-align:left;color:var(--ink-2)">${d}</dd>`).join("")}</dl>`);
+  }
+  const GLOSS = [["GSF", "Geração das hidrelétricas ÷ garantia física. Abaixo de 1, elas geram menos do que venderam."],
+    ["PLD", "Preço de liquidação das diferenças, em R$/MWh, por submercado."],
+    ["ENA", "Energia natural afluente: a água que chega aos reservatórios, em energia."],
+    ["% MLT", "ENA em relação à média de longo termo do mesmo mês."],
+    ["PMO", "Programa mensal de operação do ONS; a ANEEL usa as projeções dele."],
+    ["Gatilho", "PLD acima do qual a bandeira passa para a cor seguinte."],
+    ["P10 / P90", "Cenário seco (10% das séries mais secas) e úmido (10% mais úmidas)."]];
+
+  function inspMes(i) {
+    const p = B.prob[i], a = B.anterior[i], m = maisProv(p), j = i - 1;
+    const cen = j >= 0 ? B.cenarios : null;
+    inspetor("Bandeira de " + B.meses[i],
+      `<div><span class="cod">BAND-1 · ${B.meses[i]}</span></div>
+       <div style="display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center">
+         ${pilha(p, 92)}
+         <div><div style="font-size:12px;color:var(--ink-3)">${B.oficial[i] ? "Bandeira oficial (ANEEL)" : "Cor mais provável"}</div>
+           <div style="font-size:22px;font-weight:600"><span class="bola c-${SIG[m]}"></span>${COR[m]} <span class="num">${p[m]}%</span></div>
+           <div style="font-size:12.5px;color:var(--ink-2)">${B.oficial[i] ? "Já anunciada; não muda mais." : `Em 08/11: ${COR[maisProv(a)]} ${a[maisProv(a)]}% · ${dTxt(p[0] - a[0])} no verde`}</div></div>
+       </div>
+       <div><h3>Chance de cada cor</h3><dl class="kv" style="margin-top:6px">${COR.map((c, k) => `<dt><span class="bola c-${SIG[k]}"></span>${c}</dt><dd>${p[k]}% <span class="neutro">(${a[k]}%)</span></dd>`).join("")}</dl>
+         <p class="insp-dica" style="margin-top:4px">Entre parênteses, a rodada de 08/11.</p></div>
+       <div><h3>Por que essa cor</h3><dl class="kv" style="margin-top:6px">
+         <dt>GSF esperado</dt><dd>${fmt(B.gsf[i], 2)}</dd>
+         <dt>PLD esperado</dt><dd>${rs(B.pld[i])}</dd>
+         <dt>PLD gatilho</dt><dd>${B.gatilho[i] == null ? "—" : rs(B.gatilho[i])}</dd>
+         ${cen ? `<dt>ENA esperada</dt><dd>${cen[0].ena[j]}% MLT</dd><dt>ENA seco · úmido</dt><dd>${cen[1].ena[j]} · ${cen[2].ena[j]}%</dd><dt>PLD seco</dt><dd>${rs(cen[1].pld[j])}</dd>` : ""}
+       </dl>
+       <p style="margin-top:8px">${B.oficial[i] ? "O PMO projetou GSF de 0,79 com PLD de R$&nbsp;214: índice alto, bandeira amarela." :
+         B.gatilho[i] == null ? "Com GSF acima de 0,96 no esperado, a bandeira fica verde com qualquer preço." :
+         `A cor piora se o PLD passar de ${rs(B.gatilho[i])}. ${cen && cen[1].pld[j] > B.gatilho[i] ? `No cenário seco o PLD chega a ${rs(cen[1].pld[j])}: <b style="color:var(--neg)">passa do gatilho</b>.` : "Nem o cenário seco passa do gatilho."}`}</p></div>
+       <div><h3>Na conta de luz</h3><p>${COR[m]} soma ${B.adicional[COR[m]] ? rs(B.adicional[COR[m]], 3) + " a cada 100 kWh" : "nada"} à tarifa.</p></div>`);
+  }
+  function inspProd(i) {
+    const pr = N.produtos[i], se = seAtual[i];
+    const bloco = (nome, o, cor) => `<div><h3><span class="chave-cor" style="background:${cor}"></span>${nome} ${pr}</h3><dl class="kv" style="margin-top:6px">
+        <dt>Descolamento justo</dt><dd>${fmt(o.justo[i], 1)}</dd><dt>Faixa mín–máx</dt><dd>${d1(o.min[i])} a ${d1(o.max[i])}</dd>
+        <dt>Preço justo</dt><dd>${rs(se + o.justo[i], 2)}</dd><dt>Com SE +R$&nbsp;10</dt><dd>${sinal(N.choque[nome === "NE" ? "ne" : "n"][i], 1)}</dd></dl></div>`;
+    const cv = i === 0 ? `<div><h3>Compra e venda 2027</h3><dl class="kv" style="margin-top:6px"><dt>NE compra · venda</dt><dd>${fmt(N.compraVenda.ne2027.compra, 1)} · ${fmt(N.compraVenda.ne2027.venda, 1)}</dd><dt>N compra · venda</dt><dd>${fmt(N.compraVenda.n2027.compra, 1)} · ${fmt(N.compraVenda.n2027.venda, 1)}</dd></dl></div>` : "";
+    inspetor("Produto " + pr, `<div><span class="cod">NEN-2 · ${pr}</span></div>
+      <div class="cartao"><span class="r">SE ${pr} (${N.seOrigem[i]})</span><span class="v">${rs(se, 0)}</span><span class="d">curva de entrada, R$/MWh</span></div>
+      ${bloco("NE", N.ne, "var(--ne)")}${bloco("N", N.n, "var(--n)")}${cv}
+      <p class="insp-dica">Descolamento = preço do submercado − preço do SE. Negativo: o NE ou o N vale menos que o SE.</p>`);
+  }
+
+  // ---------- peças ----------
+  function pilha(p, h) {
+    return `<div class="pilha" style="height:${h}px">${p.map((v, k) => v ? `<i class="c-${SIG[k]}" style="height:${v}%">${v >= 18 && h > 60 ? v : ""}</i>` : "").join("")}</div>`;
+  }
+  const dTxt = v => v === 0 ? "0 p.p." : `<span class="${v > 0 ? "pos" : "neg"}">${v > 0 ? "▲" : "▼"} ${Math.abs(v)} p.p.</span>`;
+  function sec(n, titulo, cod, como, corpo) {
+    return `<section class="sec" id="s${n}"><div class="guia"><span class="n">${String(n).padStart(2, "0")}</span><h2>${titulo} <span class="cod">${cod}</span></h2><p class="como">${como}</p></div><div class="corpo">${corpo}</div></section>`;
+  }
+  function cabPag(nome) { return `<div class="cab-pag"><h1>${nome}</h1><span class="rodada">Rodada ${Q.rodada.data} · anterior ${Q.rodada.anterior} · deck ${Q.rodada.deck} · ECMWF ${Q.rodada.ecmwf}</span></div>`; }
+  const colMeses = () => `<colgroup><col class="rot">${B.meses.map(() => "<col>").join("")}</colgroup>`;
+  const thMeses = () => `<thead><tr><th></th>${B.meses.map((m, i) => `<th class="mes${selMes === i ? " sel" : ""}" data-mes="${i}">${m}${B.oficial[i] ? '<span class="of">oficial</span>' : '<span class="of">&nbsp;</span>'}</th>`).join("")}</tr></thead>`;
+  const tdMes = (i, html, cls = "") => `<td data-mes="${i}" class="${cls}${selMes === i ? " sel" : ""}">${html}</td>`;
+
+  // ================= MESA =================
+  function vInicio() {
+    const fb = F.BAND, fn = F.NEN;
+    const spark = (vals) => { const mn = Math.min(...vals), mx = Math.max(...vals), W = 300, H = 54, x = k => (k / (vals.length - 1)) * W, y = v => H - 6 - ((v - mn) / (mx - mn || 1)) * (H - 12);
+      const d = vals.map((v, k) => (k ? "L" : "M") + x(k).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+      return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="${d} L${W} ${H} L0 ${H} Z"/><path class="ln" d="${d}" vector-effect="non-scaling-stroke"/><circle class="ult" cx="${W - 3}" cy="${y(vals[vals.length - 1])}" r="3"/></svg>`; };
+    const mini = {
+      BAND: `<div class="mini-meses">${B.meses.map((m, i) => `<div class="${i === 1 ? "dest" : ""}">${pilha(B.prob[i], 54)}<span>${m.slice(0, 3)}</span></div>`).join("")}</div>`,
+      NEN: `<div class="mini-lin">${[["NE", N.ne, "var(--ne)"], ["N", N.n, "var(--n)"]].map(([r, o, c]) => `<div class="l"><span>${r} 27</span>${trilho(o.min[0], o.max[0], o.justo[0], c)}<span class="num">${fmt(o.justo[0], 1)}</span></div>`).join("")}<div class="l"><span></span><span style="display:flex;justify-content:space-between"><span class="num">${MENOS}80</span><span class="num">0</span></span><span></span></div></div>`,
+      RISK: spark([152, 148, 139, 141, 133, 128, 121, 117, 112, 109, 106.4]),
+      HYD: spark([61, 63, 66, 68, 72, 75, 78, 80, 83, 85]),
+      MKT: spark([205, 207, 206, 209, 211, 210, 212, 213.4, 214.45]),
+      RES: spark([172, 176, 174, 178, 181, 181, 186]),
+    };
+    const ordem = ["BAND", "NEN", "RISK", "HYD", "MKT", "RES"];
+    const altos = Q.alertas.filter(a => a.nivel === "alto").length;
+    return `<div class="pagina">${cabPag("Mesa · todas as funções")}
+      <p class="resposta">Dezembro deve ter <b>bandeira verde</b> (<span class="num">69%</span>), o PLD do dia está <b class="num">R$&nbsp;35</b> abaixo do DECOMP e o NE 2027 vale <b class="num">${rs(-39.9, 2)}</b> contra o SE. Há <b>${altos} alertas altos</b> no inspetor.</p>
+      <div class="mesa-grade">${ordem.map(c => { const f = F[c], n = NAV.find(x => x.cod === c);
+        return `<a class="bloco${n.fora ? " fora-b" : ""}" href="#${n.id}"><span class="topo-b"><span class="k">${n.k}</span><b>${f.nome}</b><span class="cod">${c}</span></span>
+          <span class="perg">${f.pergunta}</span><span class="sinal">${f.sinal}</span><span class="det">${f.detalhe}</span>
+          <span class="mini">${mini[c]}</span>
+          <span class="rodape-b"><span>${f.longo}</span><span>${n.fora ? "fora desta exploração" : "abrir · tecla " + n.k}</span></span></a>`; }).join("")}</div></div>`;
+  }
+  function trilho(mn, mx, j, cor, lo = -80, hi = 0) {
+    const p = v => ((v - lo) / (hi - lo)) * 100;
+    return `<span class="trilho" title="${d1(mn)} a ${d1(mx)} · justo ${fmt(j, 1)}"><span class="fx" style="left:${p(mn)}%;width:${p(mx) - p(mn)}%;background:${cor}"></span><span class="pt" style="left:${p(j)}%;background:${cor}"></span></span>`;
+  }
+
+  // ================= BANDEIRAS =================
+  function vBand() {
+    const meses = B.meses;
+    // 1 · chance de cada cor
+    const t1 = `<div class="rolar"><table class="t">${colMeses()}${thMeses()}<tbody>
+      <tr><td style="vertical-align:bottom">Chance de cada cor</td>${meses.map((m, i) => tdMes(i, pilha(B.prob[i], 92))).join("")}</tr>
+      <tr class="forte"><td>Mais provável</td>${meses.map((m, i) => { const k = maisProv(B.prob[i]); return tdMes(i, `<span class="mais"><span class="bola c-${SIG[k]}"></span>${COR[k]}</span>`); }).join("")}</tr>
+      ${COR.map((c, k) => `<tr><td><span class="bola c-${SIG[k]}"></span>${c}</td>${meses.map((m, i) => tdMes(i, B.prob[i][k] ? B.prob[i][k] + "%" : "—", B.prob[i][k] ? "" : "sem")).join("")}</tr>`).join("")}
+      </tbody></table></div>
+      <div class="legenda">${COR.map((c, k) => `<span><span class="bola c-${SIG[k]}"></span>${c}</span>`).join("")}<span>· cada série das 15 vale ≈ 7 p.p.</span></div>`;
+    // 2 · por quê
+    const cen = B.cenarios;
+    const linhaCen = (chave, fmtv, rot, marca) => cen.map((c, ci) => `<tr${ci === 0 ? ' class="forte"' : ""}><td>${c.nome}</td>${meses.map((m, i) => {
+      if (i === 0) { const v = chave === "ena" ? null : B[chave][0]; return tdMes(i, ci === 0 && v != null ? fmtv(v) + '<span class="of">PMO</span>' : "—", "sem"); }
+      const v = c[chave][i - 1]; return tdMes(i, fmtv(v), marca ? marca(v, i) : ""); }).join("")}</tr>`).join("");
+    const t2 = `<div class="rolar"><table class="t">${colMeses()}${thMeses()}<tbody>
+      <tr class="grupo"><td colspan="8">ENA do SIN · % da MLT</td></tr>${linhaCen("ena", v => v + "%")}
+      <tr class="grupo"><td colspan="8">GSF · verde em destaque quando passa de 0,96 (verde com qualquer preço)</td></tr>${linhaCen("gsf", v => fmt(v, 2), null, v => v > 0.96 ? "verde-c" : "")}
+      <tr class="grupo"><td colspan="8">PLD SE/CO · R$/MWh · em vermelho quando passa do gatilho</td></tr>${linhaCen("pld", v => fmt(v), null, (v, i) => B.gatilho[i] != null && v > B.gatilho[i] ? "alerta-c" : "")}
+      <tr class="forte"><td>PLD gatilho</td>${meses.map((m, i) => tdMes(i, B.gatilho[i] == null ? "—" : fmt(B.gatilho[i]), B.gatilho[i] == null ? "sem" : "")).join("")}</tr>
+      </tbody></table></div>
+      <p class="nota">Leitura: no esperado, só mai/27 passa do gatilho (R$&nbsp;188 contra 172). <b>No seco, dez/26 (R$&nbsp;242 contra 229) e abr–mai/27 passam</b>: é daí que vem a chance de amarela. Fev e mar não têm gatilho porque o GSF fica acima de 0,96.</p>`;
+    // 3 · o que mudou
+    const t3 = `<div class="rolar"><table class="t">${colMeses()}${thMeses()}<tbody>
+      <tr><td>Verde em ${Q.rodada.anterior}</td>${meses.map((m, i) => tdMes(i, B.anterior[i][0] + "%")).join("")}</tr>
+      <tr class="forte"><td>Verde agora</td>${meses.map((m, i) => tdMes(i, B.prob[i][0] + "%")).join("")}</tr>
+      <tr class="forte"><td>Variação</td>${meses.map((m, i) => { const d = B.prob[i][0] - B.anterior[i][0]; return tdMes(i, d ? `${dTxt(d)}` : '<span class="neutro">0</span>'); }).join("")}</tr>
+      <tr><td>Em séries (de 15)</td>${meses.map((m, i) => { const d = Math.round((B.prob[i][0] - B.anterior[i][0]) / (100 / 15)); return tdMes(i, d ? sinal(d) : "0", d ? "" : "sem"); }).join("")}</tr>
+      <tr><td>Mais provável mudou?</td>${meses.map((m, i) => tdMes(i, maisProv(B.prob[i]) === maisProv(B.anterior[i]) ? "não" : "sim", "sem")).join("")}</tr>
+      </tbody></table></div>
+      <p class="nota">O verde subiu <b>uma série (≈ 7 p.p.)</b> em cada mês ainda aberto, exceto fev/27, que já estava em 100%. Nenhum mês trocou de cor mais provável: é um sinal na mesma direção, não uma virada.</p>`;
+    // 4 · recolhidos
+    const ad = Object.entries(B.adicional);
+    const t4 = `<details class="rec"><summary>Adicional na conta por bandeira <span class="res">dez/26 verde: sem adicional</span></summary><div class="dentro">
+        <div class="rolar"><table class="t" style="min-width:480px"><colgroup><col class="rot"><col><col><col><col></colgroup><thead><tr><th></th>${ad.map(([c], k) => `<th><span class="bola c-${SIG[k]}"></span>${c}</th>`).join("")}</tr></thead>
+        <tbody><tr class="forte"><td>R$&nbsp;por 100 kWh</td>${ad.map(([, v]) => `<td>${v ? fmt(v, 3) : "0"}</td>`).join("")}</tr>
+        <tr><td>Esperado em dez/26</td>${ad.map(([, v], k) => `<td>${B.prob[1][k]}%</td>`).join("")}</tr></tbody></table></div>
+        <p class="nota">Adicional esperado em dez/26 ≈ <b class="num">${rs(B.prob[1].reduce((s, p, k) => s + p / 100 * ad[k][1], 0), 3)}</b> por 100 kWh (média ponderada pela chance de cada cor).</p></div></details>
+      <details class="rec"><summary>Desempenho do modelo <span class="res">acertou ${B.desempenho.acerto}% em ${B.desempenho.meses} meses</span></summary><div class="dentro">
+        <div class="cartoes"><div class="cartao"><span class="r">Acerto da cor mais provável</span><span class="v">${B.desempenho.acerto}%</span><span class="d">contra a bandeira oficial</span></div>
+        <div class="cartao"><span class="r">Meses testados</span><span class="v">${B.desempenho.meses}</span><span class="d">só com a informação de cada data</span></div>
+        <div class="cartao"><span class="r">Erro médio do GSF</span><span class="v">${fmt(B.desempenho.erroGsf, 3)}</span><span class="d">projetado contra realizado</span></div></div>
+        <p class="nota">Como foi testado: capítulo 4 da <a href="#met">metodologia</a> (tecla ?).</p></div></details>`;
+    return `<div class="pagina">${cabPag("Bandeiras · Visão")}
+      <p class="resposta">Dezembro deve ter <b>bandeira verde</b>: <span class="num">69%</span> de chance, ante <span class="num">62%</span> em ${Q.rodada.anterior}. Novembro já é <b>amarela</b> (oficial). O verde passa de <span class="num">90%</span> de jan a mar; o risco volta em abr e mai/27.</p>
+      ${sec(1, "Qual a chance de cada bandeira?", "BAND-1", "Uma coluna por mês. A barra soma 100%: <b>quanto maior o pedaço, mais provável a cor</b>. A linha “mais provável” diz a cor por extenso. Clique num mês para o detalhe.", t1)}
+      ${sec(2, "Por que essa chance?", "BAND-2", "Três cenários de chuva. A bandeira piora quando o <b>GSF cai</b> e o <b>PLD passa do gatilho</b>. Esperado em negrito; células coloridas são as que decidem.", t2)}
+      ${sec(3, "O que mudou desde a rodada anterior?", "BAND-3", `Chance de verde em ${Q.rodada.anterior} contra agora. Cada série vale ≈ 7 p.p.: <b>menos que isso é ruído</b>.`, t3)}
+      ${sec(4, "Detalhes", "BAND-4", "Quanto cada cor pesa na conta e quanto o modelo acerta. Recolhidos: abra se precisar.", t4)}
+    </div>`;
+  }
+
+  // ================= DESCOLAMENTO =================
+  let seAtual = N.se.slice();
+  const colProd = () => `<colgroup><col class="rot">${N.produtos.map(() => "<col>").join("")}</colgroup>`;
+  const thProd = () => `<thead><tr><th></th>${N.produtos.map((p, i) => `<th class="mes${selProd === i ? " sel" : ""}" data-prod="${i}">${p}</th>`).join("")}</tr></thead>`;
+  const tdProd = (i, html, cls = "") => `<td data-prod="${i}" class="${cls}${selProd === i ? " sel" : ""}">${html}</td>`;
+  function vNen() {
+    const P = N.produtos;
+    const mudou = seAtual.some((v, i) => v !== N.se[i]);
+    const t1 = `<div class="rolar"><table class="t">${colProd()}${thProd()}<tbody>
+      <tr class="forte"><td>SE · R$/MWh</td>${P.map((p, i) => tdProd(i, `<input class="inp${seAtual[i] !== N.se[i] ? " mudou" : ""}" data-i="${i}" inputmode="decimal" aria-label="Preço do SE ${p}" value="${fmt(seAtual[i])}">`)).join("")}</tr>
+      <tr><td>Origem</td>${P.map((p, i) => tdProd(i, `<span class="tag${N.seOrigem[i] === "derivado" ? " der" : ""}">${N.seOrigem[i]}</span>`)).join("")}</tr>
+      </tbody></table></div>
+      <div class="linha-acoes"><button class="bt" type="button" id="restaurar" ${mudou ? "" : "disabled"}>Restaurar curva de ${Q.rodada.data.slice(0, 8)}</button>
+      <span class="aviso-calc" id="aviso-calc">${mudou ? "Curva alterada. Nesta exploração o descolamento não é recalculado." : ""}</span></div>`;
+    const grupo = (nome, o, cor) => `<tr class="grupo"><td colspan="7"><span class="chave-cor" style="background:${cor}"></span>${nome === "NE" ? "Nordeste" : "Norte"} · descolamento contra o SE, R$/MWh</td></tr>
+      <tr class="forte"><td>${nome} justo</td>${P.map((p, i) => tdProd(i, fmt(o.justo[i], 1))).join("")}</tr>
+      <tr><td>Faixa mín–máx</td>${P.map((p, i) => tdProd(i, `${d1(o.min[i])} a ${d1(o.max[i])}`)).join("")}</tr>
+      <tr><td>Faixa no gráfico</td>${P.map((p, i) => tdProd(i, trilho(o.min[i], o.max[i], o.justo[i], cor))).join("")}</tr>
+      <tr><td>Preço ${nome} justo</td>${P.map((p, i) => tdProd(i, fmt(seAtual[i] + o.justo[i], 1))).join("")}</tr>`;
+    const t2 = `<div class="rolar"><table class="t">${colProd()}${thProd()}<tbody>${grupo("NE", N.ne, "var(--ne)")}${grupo("N", N.n, "var(--n)")}</tbody></table></div>
+      <div class="legenda"><span><span class="chave-cor" style="background:var(--ne)"></span>NE</span><span><span class="chave-cor" style="background:var(--n)"></span>N</span><span>Faixa: barra clara de ${MENOS}80 a 0; traço = justo</span></div>
+      <p class="nota">O NE descola mais que o N em todos os produtos, com a mesma forma: <b>1S27 é o mais fundo</b> (período úmido, NE exportando) e o descolamento encolhe até 2030.</p>`;
+    const R = N.realizado, med = (a) => a.slice(1).reduce((s, v) => s + v, 0) / (a.length - 1);
+    const t3 = `<details class="rec"><summary>Realizado desde 2021 <span class="res">média 2022–25: NE ${fmt(med(R.ne), 1)} · N ${fmt(med(R.n), 1)}</span></summary><div class="dentro">
+        <div class="rolar"><table class="t" style="min-width:560px"><colgroup><col class="rot">${R.anos.map(() => "<col>").join("")}<col></colgroup><thead><tr><th></th>${R.anos.map(a => `<th>${a}</th>`).join("")}<th>2027 previsto</th></tr></thead>
+        <tbody><tr><td><span class="chave-cor" style="background:var(--ne)"></span>NE</td>${R.ne.map(v => `<td>${fmt(v, 1)}</td>`).join("")}<td><b>${fmt(N.ne.justo[0], 1)}</b></td></tr>
+        <tr><td><span class="chave-cor" style="background:var(--n)"></span>N</td>${R.n.map(v => `<td>${fmt(v, 1)}</td>`).join("")}<td><b>${fmt(N.n.justo[0], 1)}</b></td></tr></tbody></table></div>
+        <p class="nota">2021 foi atípico (crise hídrica, todos os submercados presos ao mesmo preço). O NE 2027 previsto está mais fundo que a média realizada 2022–25.</p></div></details>
+      <details class="rec"><summary>Choque de +R$&nbsp;${N.choque.rs} no SE <span class="res">o descolamento sobe ≈ R$&nbsp;7 a 9</span></summary><div class="dentro">
+        <div class="rolar"><table class="t">${colProd()}<thead><tr><th></th>${P.map(p => `<th>${p}</th>`).join("")}</tr></thead>
+        <tbody><tr><td>Δ NE</td>${N.choque.ne.map(v => `<td>${sinal(v, 1)}</td>`).join("")}</tr><tr><td>Δ N</td>${N.choque.n.map(v => `<td>${sinal(v, 1)}</td>`).join("")}</tr></tbody></table></div>
+        <p class="nota">Com o SE R$&nbsp;10 mais caro, o NE e o N ficam menos descolados (o número fica menos negativo): o SE sobe mais do que eles.</p></div></details>
+      <details class="rec"><summary>Compra e venda 2027 <span class="res">NE ${fmt(N.compraVenda.ne2027.compra, 1)} / ${fmt(N.compraVenda.ne2027.venda, 1)} · N ${fmt(N.compraVenda.n2027.compra, 1)} / ${fmt(N.compraVenda.n2027.venda, 1)}</span></summary><div class="dentro">
+        <div class="cartoes"><div class="cartao"><span class="r">NE 2027 · compra</span><span class="v">${fmt(N.compraVenda.ne2027.compra, 1)}</span><span class="d">no justo</span></div>
+        <div class="cartao"><span class="r">NE 2027 · venda</span><span class="v">${fmt(N.compraVenda.ne2027.venda, 1)}</span><span class="d">no máximo da faixa</span></div>
+        <div class="cartao"><span class="r">N 2027 · compra</span><span class="v">${fmt(N.compraVenda.n2027.compra, 1)}</span><span class="d">no justo</span></div>
+        <div class="cartao"><span class="r">N 2027 · venda</span><span class="v">${fmt(N.compraVenda.n2027.venda, 1)}</span><span class="d">no máximo da faixa</span></div></div></div></details>`;
+    return `<div class="pagina">${cabPag("Descolamento · Visão")}
+      <p class="resposta">O <b>NE 2027</b> vale <b class="num">${rs(-39.9, 2)}</b> contra o SE (faixa ${MENOS}61 a ${MENOS}12,4) e o <b>N 2027</b>, <b class="num">${rs(-32.8, 2)}</b>. Com o SE 2027 a <span class="num">R$&nbsp;225</span>, o NE sai a <span class="num">R$&nbsp;185,10</span> e o N a <span class="num">R$&nbsp;192,20</span>.</p>
+      ${sec(1, "De qual curva do SE partimos?", "NEN-1", "O preço do SE por produto é a entrada. <b>Edite os campos claros</b>; os derivados (em itálico) saem dos anuais.", t1)}
+      ${sec(2, "Quanto o NE e o N descolam do SE?", "NEN-2", "Negativo = vale menos que o SE. <b>Justo</b> é o centro; a faixa vai do mínimo ao máximo das séries. NE e N lado a lado, mesmas colunas.", t2)}
+      ${sec(3, "Detalhes", "NEN-3", "O que já aconteceu, a sensibilidade ao SE e o preço de compra e venda. Recolhidos.", t3)}
+    </div>`;
+  }
+
+  // ================= METODOLOGIA =================
+  function vMet() {
+    const caps = Q.met.concat([{ t: "Glossário", gl: true }]);
+    const resumo = ["A cor sai de duas projeções do PMO: GSF e PLD.", "15 séries parecidas com a previsão de chuva viram 15 caminhos.", "Chance = parcela das 15 séries em cada cor.", "Acertou 83% em 46 meses de teste.", "Os termos em uma linha."];
+    return `<div class="doc"><nav class="indice" id="indice" aria-label="Capítulos"><span class="rt">Metodologia de Bandeiras</span>
+        ${caps.map((c, i) => `<a href="#met" data-cap="${i}"><span>${i + 1}</span>${c.t}</a>`).join("")}
+        <a class="voltar" href="#band">← Voltar à Visão de Bandeiras (tecla 1)</a></nav>
+      <article class="leitura"><p class="abre">Forecast Bandeiras · metodologia <span class="cod">BAND · MET</span> · dados fictícios</p>
+        <h1>Como projetamos a bandeira tarifária</h1>
+        <p class="lead">Do anúncio da ANEEL até a chance de cada cor, em ${caps.length} capítulos curtos. Cada um começa com o resumo em uma linha.</p>
+        ${caps.map((c, i) => `<section id="cap-${i}" data-cap="${i}"><h2><span>${i + 1}</span>${c.t}</h2><p class="resumo">${resumo[i]}</p>
+          ${c.gl ? `<dl>${GLOSS.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>` :
+            c.p.map((p, k) => `<p>${p}</p>${i === 0 && k === 0 ? '<div class="formula">X = PLD gatilho × máx(0, 1 − GSF)</div>' : ""}`).join("")}</section>`).join("")}
+      </article></div>`;
+  }
+  function marcarCapitulo() {
+    const secs = [...document.querySelectorAll(".leitura section")]; if (!secs.length) return;
+    let atual = 0; const lim = Math.min(window.innerHeight * 0.35, 260);
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= lim) atual = i; });
+    const fim = area.scrollHeight - area.scrollTop - area.clientHeight < 4 && area.scrollHeight > area.clientHeight;
+    const fimJ = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && document.documentElement.scrollHeight > window.innerHeight + 4;
+    if (fim || fimJ) atual = secs.length - 1;
+    document.querySelectorAll(".indice a[data-cap]").forEach(a => a.classList.toggle("atual", +a.dataset.cap === atual));
+  }
+
+  // ================= fora =================
+  function vFora(n) {
+    const f = F[n.cod];
+    return `<div class="fora-msg"><span class="cod">${n.cod}</span><h2>${f.longo} está fora desta exploração</h2>
+      <p>Esta direção redesenha só a Mesa, Bandeiras, Descolamento e a Metodologia. Na Mesa, ${f.nome} aparece com o sinal: <b class="num">${f.sinal}</b>.</p>
+      <p><a href="#inicio">Voltar à Mesa</a> (tecla 0) · <a href="#band">Bandeiras</a> (1) · <a href="#nen">Descolamento</a> (2)</p></div>`;
+  }
+  function vTelaDensa() {
+    const nome = (TELAS[rota.v].find(t => t[0] === rota.t) || [, "Tela"])[1];
+    return `<div class="fora-msg"><span class="cod">${rota.v.toUpperCase()} · ${rota.t.toUpperCase()}</span><h2>${nome}</h2>
+      <p>Tela densa da mesa (a mesma do terminal, com a paleta e as fontes novas). Fora desta exploração: aqui o foco é a Visão.</p>
+      <p><a href="#${rota.v}">Voltar à Visão</a> · use ← → para trocar de tela.</p></div>`;
+  }
+
+  // ================= desenhar =================
+  function desenhar() {
+    rota = lerHash();
+    const n = NAV.find(x => x.id === rota.v);
+    desenharFn(); desenharAbas();
+    let html;
+    if (rota.v === "met") html = vMet();
+    else if (n && n.fora) html = vFora(n);
+    else if (rota.t) html = vTelaDensa();
+    else html = rota.v === "band" ? vBand() : rota.v === "nen" ? vNen() : vInicio();
+    area.innerHTML = html;
+    area.scrollTop = 0;
+    if (rota.v === "band" && selMes != null && !rota.t) inspMes(selMes);
+    else if (rota.v === "nen" && selProd != null && !rota.t) inspProd(selProd);
+    else inspPadrao();
+    if (rota.v === "met") marcarCapitulo();
+    document.title = (rota.v === "inicio" ? "Mesa" : rota.v === "met" ? "Metodologia" : F[n.cod].nome) + " · Mesa evoluída";
+  }
+  function redesenharMantendo() { const y = area.scrollTop, yj = window.scrollY; desenhar(); area.scrollTop = y; window.scrollTo(0, yj); }
+
+  // ---------- eventos ----------
+  window.addEventListener("hashchange", () => { selMes = null; selProd = null; desenhar(); });
+  area.addEventListener("click", e => {
+    const capA = e.target.closest(".indice a[data-cap]");
+    if (capA) { e.preventDefault(); document.getElementById("cap-" + capA.dataset.cap).scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const m = e.target.closest("[data-mes]");
+    if (m && rota.v === "band") { const i = +m.dataset.mes; selMes = selMes === i ? null : i; abrirInsp(); redesenharMantendo(); return; }
+    const p = e.target.closest("[data-prod]");
+    if (p && rota.v === "nen" && !e.target.closest("input")) { const i = +p.dataset.prod; selProd = selProd === i ? null : i; abrirInsp(); redesenharMantendo(); return; }
+    if (e.target.id === "restaurar") { seAtual = N.se.slice(); redesenharMantendo(); }
+  });
+  area.addEventListener("change", e => {
+    if (!e.target.matches(".inp")) return;
+    const v = parseFloat(e.target.value.replace(/\./g, "").replace(",", ".").replace(MENOS, "-"));
+    if (isFinite(v)) seAtual[+e.target.dataset.i] = v;
+    redesenharMantendo();
+  });
+  area.addEventListener("scroll", () => { if (rota.v === "met") marcarCapitulo(); }, { passive: true });
+  window.addEventListener("scroll", () => { if (rota.v === "met") marcarCapitulo(); }, { passive: true });
+
+  function abrirInsp() { app.dataset.insp = "aberto"; $("bt-insp").setAttribute("aria-pressed", "true"); }
+  function alternarInsp() { const ab = app.dataset.insp !== "aberto"; app.dataset.insp = ab ? "aberto" : "fechado"; $("bt-insp").setAttribute("aria-pressed", String(ab)); LS.gravar("quantia-c-insp", app.dataset.insp); }
+  function alternarFita() { const lig = app.dataset.fita !== "ligada"; app.dataset.fita = lig ? "ligada" : "desligada"; $("bt-fita").setAttribute("aria-pressed", String(lig)); LS.gravar("quantia-c-fita", app.dataset.fita); }
+  function rotTema() { $("tema-rot").textContent = document.documentElement.dataset.theme === "light" ? "Tema escuro" : "Tema claro"; }
+  function alternarTema() { const cl = document.documentElement.dataset.theme !== "light"; if (cl) document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme; LS.gravar("quantia-tema", cl ? "light" : "dark"); rotTema(); }
+  $("bt-insp").onclick = alternarInsp; $("insp-fechar").onclick = alternarInsp; $("bt-fita").onclick = alternarFita; $("bt-tema").onclick = alternarTema;
+  $("insp-alertas").onclick = () => { selMes = null; selProd = null; redesenharMantendo(); inspAlertas(); };
+
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target; if (t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
+    const k = e.key;
+    const n = NAV.find(x => x.k === k);
+    if (n) { e.preventDefault(); ir(n.id); return; }
+    if (k === "?" || k === "9") { e.preventDefault(); ir("met"); return; }
+    if (k === "t" || k === "T") { alternarTema(); return; }
+    if (k === "i" || k === "I") { alternarInsp(); return; }
+    if (k === "f" || k === "F") { alternarFita(); return; }
+    if (k === "Escape") { if (selMes != null || selProd != null) { selMes = selProd = null; redesenharMantendo(); } return; }
+    if (k === "ArrowRight" || k === "ArrowLeft") {
+      const telas = (TELAS[rota.v] || []).filter(x => x[0] !== "met"); if (telas.length < 2) return;
+      let i = telas.findIndex(x => x[0] === rota.t); i = (i + (k === "ArrowRight" ? 1 : -1) + telas.length) % telas.length;
+      ir(rota.v, telas[i][0]);
+    }
+  });
+
+  // ---------- início ----------
+  if (LS.ler("quantia-c-insp", "aberto") === "fechado") { app.dataset.insp = "fechado"; $("bt-insp").setAttribute("aria-pressed", "false"); }
+  if (LS.ler("quantia-c-fita", "desligada") === "ligada") { app.dataset.fita = "ligada"; $("bt-fita").setAttribute("aria-pressed", "true"); }
+  $("st-rodada").textContent = "Rodada " + Q.rodada.data + " · anterior " + Q.rodada.anterior;
+  rotTema(); desenharFita(); desenhar();
+})();
+</script>
+</body>
+</html>

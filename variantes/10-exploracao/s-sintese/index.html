@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantia · síntese</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try { const t = localStorage.getItem("quantia-tema"); document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
+<style>
+/* Variante 10S · Síntese: pele da E, navegação da I, espaço da H, esqueleto da 08, dieta de texto */
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --ink: #15191d; --ink-2: #4a535c; --ink-3: #7a838c;
+  --rule: #dde1e5; --rule-2: #eceef0; --accent: #1d5f86; --accent-soft: #e3eef5; --vazio: #eceeef;
+  --vd: #2e9e5b; --am: #f2c230; --v1: #e35d4f; --v2: #9e1b1b; --on-flag: #ffffff; --on-am: #15191d;
+  --serie-2: #8a949e; --faixa: color-mix(in srgb, var(--accent) 16%, transparent);
+  --sombra: 0 10px 30px rgba(21, 25, 29, 0.14), 0 2px 6px rgba(21, 25, 29, 0.06);
+  --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --topo-h: 85px; --gut: 24px; --gap: 12px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #111518; --surface: #181d21; --ink: #e8ecef; --ink-2: #aab3bb; --ink-3: #7d8790;
+  --rule: #2a3137; --rule-2: #222a30; --accent: #6fb0d8; --accent-soft: #1b2a34; --vazio: #22292e; --serie-2: #6b7680;
+  --sombra: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14.5px; line-height: 1.45; overflow-x: hidden; }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.005em; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent); }
+.num, td.n, .n { font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.fraco { color: var(--ink-3); }
+.ico-m { display: none; }
+.ch { font-family: var(--f-data); font-size: 10.5px; line-height: 15px; color: var(--ink-3); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; background: var(--surface); font-weight: 400; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- topo ---------- */
+.topo { position: sticky; top: 0; z-index: 30; }
+.barra { min-height: 48px; display: flex; align-items: center; gap: 10px 18px; padding: 0 var(--gut); background: var(--surface); border-bottom: 1px solid var(--rule); }
+.marca { font-weight: 600; font-size: 15.5px; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.marca b { width: 22px; height: 22px; border-radius: 5px; background: var(--accent); color: var(--surface); display: inline-grid; place-items: center; font-size: 12px; }
+.selo { font-size: 11px; color: var(--ink-3); border: 1px solid var(--rule); border-radius: 10px; padding: 0 7px; white-space: nowrap; }
+.nav { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { padding: 5px 9px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: 14px; display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; }
+.nav a:hover { color: var(--ink); background: var(--bg); }
+.nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.nav a[aria-current="page"] .ch { border-color: color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); background: transparent; }
+.acoes { display: flex; gap: 6px; align-items: center; }
+.bt { display: inline-flex; align-items: center; gap: 7px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 9px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.bt:hover { color: var(--ink); border-color: var(--ink-3); }
+.bt[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.badge { font-family: var(--f-data); font-size: 11px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--surface); display: inline-grid; place-items: center; }
+.badge.zero { background: var(--vazio); color: var(--ink-3); }
+.bt.pisca { animation: pisca 1.6s ease-out; }
+@keyframes pisca { 0%, 40% { background: var(--accent); color: var(--surface); border-color: var(--accent); } 100% { } }
+.abas { min-height: 37px; display: flex; align-items: end; gap: 22px; padding: 0 var(--gut); background: var(--bg); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
+.abas button { white-space: nowrap; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0 0 8px; margin-bottom: -1px; cursor: pointer; color: var(--ink-2); font-size: 13.5px; }
+.abas button:hover { color: var(--ink); }
+.abas button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+.abas .dir { margin-left: auto; padding-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+.abas .dir .bt { padding: 2px 8px; font-size: 12.5px; }
+.abas .ttl { font-size: 13.5px; color: var(--ink); font-weight: 500; padding-bottom: 9px; white-space: nowrap; }
+
+/* ---------- área ---------- */
+main { padding: 16px var(--gut) 24px; display: grid; gap: var(--gap); min-width: 0; }
+main > * { min-width: 0; }
+.resp-t { font-size: 19px; font-weight: 600; line-height: 1.25; }
+.g { display: grid; gap: var(--gap); min-width: 0; }
+.g > * { min-width: 0; }
+
+/* painel: cabeçalho de uma linha */
+.painel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; min-width: 0; display: flex; flex-direction: column; }
+.painel:focus { outline: none; }
+.painel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.p-cab { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 14px; border-bottom: 1px solid var(--rule-2); }
+.p-cab h2 { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-cab .linha { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.p-cab .dir { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.ib { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--ink-3); font-size: 11px; font-family: var(--f-data); cursor: pointer; display: inline-grid; place-items: center; padding: 0; line-height: 1; }
+.ib:hover, .ib[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.p-corpo { padding: 12px 14px; min-width: 0; flex: 1; }
+.p-corpo.flush { padding: 0; }
+.painel.max { position: fixed; z-index: 40; inset: calc(var(--topo-h) + 12px) var(--gut) 16px; overflow: auto; box-shadow: var(--sombra); }
+.veu { position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+/* tabelas leves */
+.rol { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 5px 10px; vertical-align: middle; }
+thead th { font-size: 12px; color: var(--ink-3); font-weight: 500; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+tbody tr + tr > * { border-top: 1px solid var(--rule-2); }
+tbody tr.sep > * { border-top: 1px solid var(--rule); }
+th.n, td.n { text-align: right; white-space: nowrap; }
+tbody th { font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+tbody th.g1 { color: var(--ink); font-weight: 500; vertical-align: top; }
+td.k { cursor: pointer; }
+td.k:hover { background: var(--accent-soft); }
+td.k:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+td.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+.d { font-size: 11px; color: var(--ink-3); margin-left: 4px; font-family: var(--f-data); }
+.pq { font-size: 11.5px; color: var(--ink-3); font-weight: 400; }
+.sobe, .desce { white-space: nowrap; }
+
+/* cores de bandeira */
+.vd { background: var(--vd); } .am { background: var(--am); } .v1 { background: var(--v1); } .v2 { background: var(--v2); }
+.qd { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
+.chip { font-family: var(--f-body); display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 7px; border-radius: 4px; white-space: nowrap; color: var(--on-flag); }
+.chip.am { color: var(--on-am); }
+
+/* svg */
+svg { display: block; overflow: visible; }
+svg text { font-family: var(--f-data); font-size: 10.5px; fill: var(--ink-3); }
+.ln { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ln2 { fill: none; stroke: var(--serie-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ref { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.fx { fill: var(--faixa); stroke: none; }
+.gr { stroke: var(--rule-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* trilho mín–máx */
+.trilho { position: relative; display: inline-block; width: 64px; height: 10px; vertical-align: middle; }
+.trilho::before { content: ""; position: absolute; left: 0; right: 0; top: 4.5px; height: 1px; background: var(--rule); }
+.trilho i { position: absolute; top: 4px; height: 2px; background: var(--serie-2); border-radius: 1px; }
+.trilho b { position: absolute; top: 1px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent); }
+
+/* popover ⓘ, ajuda, busca, personalizar */
+.pop { position: fixed; z-index: 60; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--sombra); padding: 12px 14px; width: min(340px, calc(100vw - 24px)); font-size: 13px; color: var(--ink-2); display: grid; gap: 8px; }
+.pop h3 { font-size: 13px; color: var(--ink); }
+.pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+.pop dt { color: var(--ink-3); }
+.pop dd { margin: 0; }
+.modal { position: fixed; z-index: 70; inset: 0; display: grid; place-items: start center; padding: 10vh 16px 16px; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.modal .caixa { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--sombra); width: min(560px, 100%); max-height: 78vh; overflow: auto; }
+.modal .caixa > header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--rule-2); }
+.modal .caixa > header h2 { font-size: 14.5px; }
+.modal .caixa > header .bt { margin-left: auto; }
+.atalhos { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; padding: 14px; font-size: 13.5px; align-items: center; }
+.atalhos dt { display: flex; gap: 4px; justify-content: flex-end; }
+.atalhos dd { margin: 0; color: var(--ink-2); }
+.busca input { width: 100%; border: 0; background: none; font: inherit; font-size: 15px; padding: 12px 14px; color: var(--ink); border-bottom: 1px solid var(--rule-2); }
+.busca input:focus { outline: none; }
+.busca ul { list-style: none; margin: 0; padding: 6px; }
+.busca li { padding: 7px 10px; border-radius: 6px; cursor: pointer; display: flex; gap: 10px; align-items: center; font-size: 13.5px; }
+.busca li[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.busca li .pq { margin-left: auto; }
+.pers li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.pers ul { list-style: none; margin: 0; padding: 0; }
+.pers li span { flex: 1; }
+.pers .mini { padding: 1px 6px; font-size: 12px; }
+
+/* janela do canto */
+.janela { position: fixed; z-index: 50; right: 16px; bottom: 16px; width: 360px; max-height: min(460px, 52vh); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--sombra); display: flex; flex-direction: column; }
+.janela > header { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 10px; border-bottom: 1px solid var(--rule-2); }
+.janela .ab { background: none; border: 0; padding: 4px 8px; border-radius: 5px; cursor: pointer; color: var(--ink-2); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.janela .ab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.janela .ctl { margin-left: auto; display: flex; gap: 2px; }
+.janela .ctl button { background: none; border: 0; width: 26px; height: 24px; border-radius: 4px; cursor: pointer; color: var(--ink-3); }
+.janela .ctl button:hover { background: var(--bg); color: var(--ink); }
+.janela .corpo { overflow: auto; padding: 4px 0; }
+.janela.min .corpo { display: none; }
+.janela.min > header { border-bottom: 0; }
+.aviso { display: grid; grid-template-columns: 44px 1fr; gap: 2px 8px; padding: 7px 12px; font-size: 13px; color: var(--ink-2); cursor: pointer; border-left: 2px solid transparent; }
+.aviso:hover { background: var(--bg); }
+.aviso .h { font-family: var(--f-data); font-size: 11.5px; color: var(--ink-3); padding-top: 1px; }
+.aviso .f { font-size: 11.5px; color: var(--ink-3); }
+.aviso.alto { border-left-color: var(--accent); }
+.aviso.alto .t { color: var(--ink); }
+.aviso.novo { animation: novo 3s ease-out; }
+@keyframes novo { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
+.det { padding: 8px 14px 12px; display: grid; gap: 8px; font-size: 13px; }
+.det h3 { font-size: 14px; }
+.det .gr-v { font-family: var(--f-data); font-size: 22px; font-weight: 500; color: var(--ink); }
+.det dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+.det dt { color: var(--ink-3); }
+.det dd { margin: 0; font-family: var(--f-data); text-align: right; }
+.det .vazio, .vazio-t { color: var(--ink-3); font-size: 13px; padding: 10px 14px; }
+
+/* ---------- Mesa ---------- */
+.mesa { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: var(--gap); }
+.mesa.so-l, .mesa.so-e { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) and (min-height: 760px) { .mesa { height: calc(100vh - var(--topo-h) - 40px); } }
+.mesa .col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; }
+.bloco { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: inherit; overflow: hidden; }
+.bloco:hover { border-color: var(--ink-3); }
+.bloco:hover .ir { color: var(--accent); }
+.b-cab { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-bottom: 1px solid var(--rule-2); }
+.b-cab h2 { font-size: 14px; }
+.b-cab .ir { margin-left: auto; color: var(--ink-3); }
+.b-corpo { flex: 1; min-height: 0; padding: 12px 14px; display: grid; gap: 10px; grid-template-rows: auto minmax(0, 1fr); }
+.larga .b-corpo { grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.resp .grande { font-size: 25px; font-weight: 600; line-height: 1.15; }
+.resp .grande.num, .resp .grande .num { font-weight: 500; }
+.resp .peq { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
+.mg { display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); grid-auto-rows: auto; min-height: 0; row-gap: 4px; --gh: minmax(40px, 1fr); }
+.mg .mes, .mes { font-size: 11.5px; color: var(--ink-3); text-align: center; font-family: var(--f-data); }
+.mg .rot { font-size: 12px; color: var(--ink-3); align-self: center; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.mg .v { font-family: var(--f-data); font-size: 13px; text-align: center; }
+.mg .graf { grid-column: 2 / -1; min-height: 0; position: relative; }
+.mg .graf svg { position: absolute; inset: 4px 0; width: 100%; height: calc(100% - 8px); }
+.mg .colunas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.pilha { display: flex; flex-direction: column-reverse; width: 34%; max-width: 34px; justify-self: center; height: 100%; gap: 1px; }
+.pilha i { display: block; border-radius: 2px; min-height: 0; }
+.lg-l { display: inline-block; width: 12px; border-top: 2px solid var(--accent); }
+.lg-l.c2 { border-top: 1.5px solid var(--serie-2); }
+.lg-q { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--accent); }
+.lg-q.c2 { background: var(--serie-2); }
+.gr-e { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 90px; gap: 4px; }
+.gr-e svg { width: 100%; height: 100%; min-height: 0; }
+.gr-r { position: relative; min-height: 0; }
+.gr-r svg { position: absolute; inset: 0; }
+.ref-t { position: absolute; left: -64px; transform: translateY(-50%); font-family: var(--f-data); font-size: 10.5px; color: var(--ink-3); }
+.ref-t.dentro { left: 2px; transform: translateY(-130%); background: var(--surface); padding: 0 3px; }
+.eixo { display: flex; justify-content: space-between; font-family: var(--f-data); font-size: 11px; color: var(--ink-3); }
+rect.br { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+rect.br-h { fill: var(--accent); }
+.desc5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: 0; border-top: 1px solid var(--rule); }
+.dc { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.dc-b { display: flex; gap: 3px; justify-content: center; align-items: flex-start; min-height: 0; }
+.dc-b i { display: block; width: 16px; background: var(--accent); border-radius: 0 0 2px 2px; }
+.dc-b i.c2 { background: var(--serie-2); }
+@media (max-width: 900px) {
+  .mesa { grid-template-columns: minmax(0, 1fr); }
+  .bloco { flex: none; }
+  .larga .b-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .mg { grid-template-columns: 58px repeat(7, minmax(0, 1fr)); --gh: 84px; }
+  .mg .v { font-size: 11.5px; }
+  .mg .mes { font-size: 9px; letter-spacing: -0.03em; }
+  .mg .rot .lg-l { display: none; }
+  .gr-e { height: 120px; }
+}
+
+/* ---------- páginas de função ---------- */
+.bt.mini { padding: 2px 8px; font-size: 12.5px; }
+.bt:disabled { opacity: 0.4; cursor: default; }
+.tog { display: inline-flex; gap: 4px; }
+.sep-v { width: 1px; height: 18px; background: var(--rule); margin: 0 4px; }
+.leg { display: inline-flex; gap: 12px; font-size: 12px; color: var(--ink-2); }
+.leg span { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
+.lg-l.c3 { border-top: 1.5px dashed var(--serie-2); }
+.ln3 { fill: none; stroke: var(--serie-2); stroke-width: 1.5; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+.in, .cin { width: 74px; font-family: var(--f-data); font-size: 13px; text-align: right; border: 1px solid transparent; border-radius: 4px; background: var(--bg); color: var(--ink); padding: 3px 6px; font-variant-numeric: tabular-nums; }
+.in:hover, .cin:hover { border-color: var(--rule); }
+.in:focus, .cin:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.cin.der { color: var(--ink-3); background: transparent; }
+.cin.der:focus { color: var(--ink); }
+/* Research */
+.res-g { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+table.mc { min-width: 760px; }
+table.mc td.n { padding-block: 6px; }
+table.mc th.g1 { width: 84px; }
+table.mc tbody th:not(.g1) { width: 1%; padding-right: 24px; }
+table.arm tbody tr.barras > td { border-top: 0; padding-top: 0; padding-bottom: 8px; }
+.bar-a { display: block; height: 5px; background: var(--vazio); border-radius: 3px; margin-top: 2px; }
+.bar-a i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.bar-a.c2 i { background: var(--serie-2); }
+/* Descolamento */
+table.curva { width: auto; }
+table.curva th, table.curva td { padding: 4px 6px; }
+table.curva tbody th { padding-left: 14px; padding-right: 14px; font-family: var(--f-data); color: var(--ink); }
+table.curva .gi { border-left: 1px solid var(--rule); }
+table.curva .ri { position: sticky; z-index: 1; background: var(--surface); width: 206px; min-width: 206px; max-width: 206px; padding-left: 12px; }
+table.curva .ri-ne { right: 206px; box-shadow: -1px 0 0 var(--rule); }
+table.curva .ri-n { right: 0; }
+table.curva tbody th { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+table.curva td.k.ri:hover { background: var(--accent-soft); }
+table.curva .cin { width: 64px; }
+table.curva tr.real > * { background: var(--accent-soft); }
+.rv { display: inline-block; min-width: 52px; }
+.dlt { display: inline-block; min-width: 62px; text-align: left; font-size: 11.5px; color: var(--ink-2); margin: 0 6px; }
+.doc { display: grid; grid-template-columns: 220px minmax(0, 70ch); gap: 40px; padding: 8px 0 calc(100vh - 320px); }
+.doc-ind { position: sticky; top: calc(var(--topo-h) + 16px); align-self: start; display: grid; gap: 2px; font-size: 13.5px; }
+.doc-ind a { color: var(--ink-3); text-decoration: none; padding: 4px 10px; border-left: 2px solid var(--rule); }
+.doc-ind a[aria-current] { color: var(--ink); border-left-color: var(--accent); font-weight: 500; }
+.doc-txt { font-size: 16px; line-height: 1.65; display: grid; gap: 28px; }
+.doc-txt h2 { font-size: 19px; margin-bottom: 8px; scroll-margin-top: calc(var(--topo-h) + 16px); }
+.doc-txt p + p { margin-top: 10px; }
+/* Bandeiras */
+table.fixa { table-layout: fixed; min-width: 820px; }
+table.fixa col.c-rot { width: 140px; }
+table.fixa td, table.fixa th { padding-block: 8px; }
+.dist { display: flex; height: 8px; border-radius: 2px; overflow: hidden; gap: 1px; }
+.dist i { display: block; height: 100%; }
+/* gráficos com eixo */
+.gl { display: grid; gap: 4px; }
+.gl-a { position: relative; margin-right: 34px; }
+.gl-a svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yl { position: absolute; right: -34px; transform: translateY(-50%); font-family: var(--f-data); font-size: 10.5px; color: var(--ink-3); width: 30px; }
+.yl.ref-r { right: auto; left: 4px; transform: translateY(-120%); width: auto; background: var(--surface); padding: 0 3px; }
+.hits { position: absolute; inset: 0; display: grid; }
+.hits span { cursor: pointer; }
+.hits span:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.eixo-n { display: grid; margin-right: 34px; font-family: var(--f-data); font-size: 10.5px; color: var(--ink-3); }
+.eixo-n span { text-align: center; white-space: nowrap; overflow: visible; min-width: 0; }
+.risk-g { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+.risk-g > :last-child { grid-column: 1 / -1; }
+.hyd-g { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+table.ena { min-width: 760px; }
+table.ena td.n { padding-block: 8px; }
+table.ena .trilho { width: 44px; margin-left: 8px; }
+.enso .grande { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.enso dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.enso dt { color: var(--ink-3); }
+.enso dd { margin: 0; }
+.mkt-g { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 1100px) { .res-g, .hyd-g, .mkt-g, .risk-g { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .p-cab { flex-wrap: wrap; padding-block: 6px; }
+  .p-cab .dir:has(.bt) { flex-wrap: wrap; margin-left: 0; flex-basis: 100%; }
+  table.mc { min-width: 620px; }
+  table.mc tbody th { white-space: normal; padding-right: 8px !important; }
+  table.mc th.g1 { width: 64px; }
+  table.mc tbody th .pq { display: block; }
+  .tog { flex-wrap: wrap; }
+  .sep-v { display: none; }
+  .acoes .ch { display: none; }
+  .ico-m { display: inline !important; }
+  .selo { font-size: 10px; padding: 0 5px; }
+  .barra { gap: 8px 10px; }
+  .doc { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .doc-ind { position: static; }
+}
+
+/* esqueleto honesto */
+.esq { padding: 28px 18px; color: var(--ink-3); font-size: 13.5px; text-align: center; }
+
+@media (max-width: 700px) {
+  :root { --gut: 12px; --gap: 10px; }
+  .barra { flex-wrap: wrap; padding-top: 6px; padding-bottom: 4px; }
+  .nav { order: 3; flex-basis: 100%; }
+  .acoes { margin-left: auto; }
+  .bt .rot-m { display: none; }
+  .janela { left: 0; right: 0; bottom: 0; width: auto; border-radius: 12px 12px 0 0; max-height: 60vh; }
+  .painel.max { inset: 8px; }
+  .resp-t { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<header class="topo" id="topo">
+  <div class="barra">
+    <a class="marca" href="#inicio"><b>Q</b>Quantia</a>
+    <span class="selo">dados fictícios</span>
+    <nav class="nav" id="nav" aria-label="Funções"></nav>
+    <div class="acoes">
+      <button class="bt" id="b-busca" title="Buscar ( / )" aria-label="Buscar"><span class="ico-m">⌕</span><span class="rot-m">Buscar</span><span class="ch">/</span></button>
+      <button class="bt" id="b-tema" title="Tema claro ou escuro ( T )" aria-label="Trocar tema">◐<span class="ch">T</span></button>
+      <button class="bt" id="b-avisos" title="Janela do canto ( I )" aria-pressed="false"><span class="rot-m">Avisos</span><span class="badge" id="n-avisos">0</span><span class="ch">I</span></button>
+      <button class="bt" id="b-ajuda" title="Atalhos ( ? )" aria-label="Ajuda">?</button>
+    </div>
+  </div>
+  <div class="abas" id="abas" role="tablist"></div>
+</header>
+<main id="m-area"></main>
+
+<aside class="janela" id="janela" hidden aria-label="Janela do canto">
+  <header>
+    <button class="ab" data-jab="avisos" aria-selected="true">Avisos <span class="badge zero" id="n-avisos2">0</span></button>
+    <button class="ab" data-jab="detalhe" aria-selected="false">Detalhe</button>
+    <div class="ctl"><button id="j-min" title="Minimizar" aria-label="Minimizar">–</button><button id="j-fecha" title="Fechar ( I )" aria-label="Fechar">×</button></div>
+  </header>
+  <div class="corpo" id="j-corpo"></div>
+</aside>
+<div id="camada"></div>
+
+<script src="../comum/dados.js"></script>
+<script>
+"use strict";
+const Q = window.QX;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const MENOS = "−";
+const fmt = (v, d = 0) => (v == null || isNaN(v)) ? "–" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", MENOS);
+const fmtF = (v, max = 2) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: max }).replace("-", MENOS);
+const rs = (v, d = 0) => (v < 0 ? MENOS : "") + "R$ " + fmt(Math.abs(v), d);
+const seta = (v, d = 0, suf = "") => v > 0 ? `<span class="sobe">▲ ${fmt(v, d)}${suf}</span>` : v < 0 ? `<span class="desce">▼ ${fmt(-v, d)}${suf}</span>` : `<span class="fraco">=</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+const num = s => { s = String(s).replace(/R\$|\s|%/g, "").replace(MENOS, "-"); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const v = parseFloat(s); return isFinite(v) ? v : null; };
+const COR = ["Verde", "Amarela", "Vermelha 1", "Vermelha 2"], CCL = ["vd", "am", "v1", "v2"];
+const SUBS = ["SE/CO", "S", "NE", "N"];
+
+/* ---------- funções e abas ---------- */
+const FUN = [
+  { id: "inicio", nome: "Mesa", tecla: 0, abas: [] },
+  { id: "band", nome: "Bandeiras", tecla: 1, abas: ["Visão", "Cenários", "Metodologia"] },
+  { id: "risk", nome: "PLD diário", tecla: 2, abas: ["Visão", "Horário", "Semana"] },
+  { id: "nen", nome: "Descolamento", tecla: 3, abas: ["Visão", "Compra e venda", "Fundamentos", "Metodologia"] },
+  { id: "hyd", nome: "Hidrologia", tecla: 4, abas: ["Visão", "Chuva do dia", "Anos parecidos"] },
+  { id: "mkt", nome: "Mercado", tecla: 5, abas: ["Visão", "Negócios"] },
+  { id: "res", nome: "Research", tecla: 6, abas: ["Morning Call", "Cadastro", "Versões"] },
+];
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const COD = { BAND: "band", RISK: "risk", NEN: "nen", HYD: "hyd", MKT: "mkt", RES: "res" };
+const nomeF = cod => FUN.find(f => f.id === (COD[cod] || cod))?.nome || cod;
+const estado = { fn: "inicio", aba: 0 };
+
+/* ---------- painel padrão: título, linha curta opcional, ⓘ ---------- */
+const INFO = {};
+let nInfo = 0;
+function painel(titulo, corpo, o = {}) {
+  let ib = "";
+  if (o.info) { const k = "i" + (++nInfo); INFO[k] = { t: titulo, ...o.info }; ib = `<button class="ib" data-info="${k}" aria-label="Sobre este painel" aria-expanded="false">i</button>`; }
+  return `<section class="painel${o.cls ? " " + o.cls : ""}" tabindex="0" ${o.id ? `id="${o.id}"` : ""} aria-label="${esc(titulo)}">
+    <header class="p-cab"><h2>${titulo}</h2>${o.linha ? `<span class="linha">${o.linha}</span>` : ""}<div class="dir">${o.dir || ""}${ib}</div></header>
+    <div class="p-corpo${o.flush ? " flush" : ""}">${corpo}</div></section>`;
+}
+const esqueleto = (nome) => painel(nome, `<p class="esq">Fica para a próxima etapa do piloto.</p>`);
+
+const TELA = {};
+const DET = {};   // tipo de célula → função que monta o detalhe
+
+/* ================= Mesa ================= */
+const BLOCOS = {
+  band: { lado: "larga" }, hyd: { lado: "larga" }, res: { lado: "larga" },
+  risk: { lado: "estreita" }, mkt: { lado: "estreita" }, nen: { lado: "estreita" },
+};
+const MESA_PADRAO = { larga: ["band", "hyd", "res"], estreita: ["risk", "mkt", "nen"], ocultos: [] };
+function mesaCfg() {
+  const c = ls.get("quantia-s-mesa", null);
+  if (!c || !Array.isArray(c.larga) || !Array.isArray(c.estreita)) return JSON.parse(JSON.stringify(MESA_PADRAO));
+  return { larga: c.larga.filter(b => BLOCOS[b]), estreita: c.estreita.filter(b => BLOCOS[b]), ocultos: c.ocultos || [] };
+}
+const MESES7 = ["nov/26"].concat(Q.hyd.meses);   // as mesmas colunas de cima a baixo na coluna larga
+const sx = (i, n) => (i + 0.5) * (100 / n);       // centro da coluna i num viewBox de largura 100
+const sy = (v, a, b, h = 100) => h - (v - a) / (b - a) * h;
+const caminho = (vals, a, b, n = vals.length, off = 0) => vals.map((v, i) => v == null ? "" : `${i && vals[i - 1] != null ? "L" : "M"}${sx(i + off, n).toFixed(2)},${sy(v, a, b).toFixed(2)}`).join("");
+
+function blocoCab(id) { const f = FUN.find(x => x.id === id); return `<header class="b-cab"><h2>${f.nome}</h2><span class="ch">${f.tecla}</span><span class="ir">→</span></header>`; }
+function mesesCab() { return `<span class="rot"></span>` + MESES7.map(m => `<span class="mes">${m}</span>`).join(""); }
+
+const MESA = {
+  band(cab) {
+    const B = Q.band;
+    const barras = B.prob.map((p, i) => `<span class="pilha" title="${B.meses[i]}">${p.map((v, j) => v ? `<i class="${CCL[j]}" style="height:${v}%"></i>` : "").join("")}</span>`).join("");
+    const vals = B.prob.map((p, i) => { const j = p.indexOf(Math.max(...p)); return B.oficial[i] ? `<span class="v fraco">oficial</span>` : `<span class="v">${p[j]}%</span>`; }).join("");
+    return `<div class="resp"><div class="grande">Verde</div><div class="peq">a partir de dez/26</div></div>
+      <div class="mg" style="grid-template-rows:${cab ? "auto " : ""}var(--gh)">${cab ? mesesCab() : ""}<span class="rot"></span><div class="graf colunas">${barras}</div><span class="rot">Chance</span>${vals}</div>`;
+  },
+  hyd(cab) {
+    const H = Q.hyd, s = "SE/CO", a = 55, b = 125;
+    const p10 = [null].concat(H.p10[s]), p90 = [null].concat(H.p90[s]), v = [H.nov.obs[0]].concat(H.prev[s]);
+    const faixa = `M${p90.map((x, i) => x == null ? null : `${sx(i, 7).toFixed(2)},${sy(x, a, b).toFixed(2)}`).filter(Boolean).join("L")}L${p10.map((x, i) => x == null ? null : `${sx(i, 7).toFixed(2)},${sy(x, a, b).toFixed(2)}`).filter(Boolean).reverse().join("L")}Z`;
+    const svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="fx" d="${faixa}"/><line class="ref" x1="0" x2="100" y1="${sy(100, a, b)}" y2="${sy(100, a, b)}"/><path class="ln" d="${caminho(v, a, b, 7)}"/></svg>`;
+    return `<div class="resp"><div class="grande">Abaixo da média</div><div class="peq">ENA do SE/CO até mai/27</div></div>
+      <div class="mg" style="grid-template-rows:${cab ? "auto " : ""}var(--gh)">${cab ? mesesCab() : ""}<span class="rot"></span><div class="graf">${svg}<span class="ref-t" style="top:${sy(100, a, b)}%">MLT</span></div><span class="rot">SE/CO</span>${v.map((x, i) => `<span class="v${i ? "" : " fraco"}">${x}%</span>`).join("")}</div>`;
+  },
+  res(cab) {
+    const R = Q.res, e = [null].concat(R.esperado["SE/CO"]), m = [null].concat(R.mercadoSE), a = 100, b = 235;
+    const svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="ln2" d="${caminho(m, a, b, 7)}"/><path class="ln" d="${caminho(e, a, b, 7)}"/></svg>`;
+    const dif = R.mercadoSE[0] - R.esperado["SE/CO"][0];
+    return `<div class="resp"><div class="grande"><span class="num">R$ ${fmt(dif)}</span> acima</div><div class="peq">do esperado em dez/26</div></div>
+      <div class="mg" style="grid-template-rows:${cab ? "auto " : ""}var(--gh)">${cab ? mesesCab() : ""}<span class="rot"></span><div class="graf">${svg}</div>
+      <span class="rot"><i class="lg-l"></i>Esperado</span><span class="v"></span>${R.esperado["SE/CO"].map(x => `<span class="v">${x}</span>`).join("")}
+      <span class="rot"><i class="lg-l c2"></i>Mercado</span><span class="v"></span>${R.mercadoSE.map(x => `<span class="v fraco">${x}</span>`).join("")}</div>`;
+  },
+  risk() {
+    const R = Q.risk, v = R.media.SE, dc = R.decompSemana.SE, a = 0, b = 190, n = v.length;
+    const bar = v.map((x, i) => `<rect x="${(i * 100 / n + 0.9).toFixed(2)}" width="${(100 / n - 1.8).toFixed(2)}" y="${sy(x, a, b).toFixed(2)}" height="${(100 - sy(x, a, b)).toFixed(2)}" class="${i === n - 1 ? "br-h" : "br"}"/>`).join("");
+    const hoje = v[n - 1];
+    return `<div class="resp"><div class="grande num">R$ ${fmt(hoje, 2)}</div><div class="peq">SE/CO hoje · <span class="desce">▼ ${fmt(dc - hoje, 2)}</span> do DECOMP</div></div>
+      <div class="gr-e"><div class="gr-r"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${bar}<line class="ref" x1="0" x2="100" y1="${sy(dc, a, b)}" y2="${sy(dc, a, b)}"/></svg><span class="ref-t dentro" style="top:${sy(dc, a, b)}%">DECOMP</span></div>
+      <div class="eixo"><span>${R.dias[0]}</span><span>${R.dias[n - 1]}</span></div></div>`;
+  },
+  mkt() {
+    const M = Q.mkt, p = M.produtos[0], v = M.intradiaDez, a = Math.min(...v) - 0.6, b = Math.max(...v) + 0.4;
+    const d = caminho(v, a, b, v.length);
+    return `<div class="resp"><div class="grande num">R$ ${fmt(p.ult, 2)}</div><div class="peq">SE ${p.p} · ${seta(p.var, 2)} no dia</div></div>
+      <div class="gr-e"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="fx" d="${d}L${sx(v.length - 1, v.length)},100L${sx(0, v.length)},100Z"/><path class="ln" d="${d}"/></svg>
+      <div class="eixo"><span>abertura</span><span>${M.hora}</span></div></div>`;
+  },
+  nen() {
+    const C = Q.nen.curva, a = 45;
+    const col = C.anos.map((y, i) => `<span class="dc"><span class="dc-b"><i style="height:${(-C.descNE[i] / a * 100).toFixed(1)}%"></i><i class="c2" style="height:${(-C.descN[i] / a * 100).toFixed(1)}%"></i></span><span class="mes">${y}</span></span>`).join("");
+    return `<div class="resp"><div class="grande num">${rs(C.descNE[0], 2)}</div><div class="peq">NE sobre o SE em 2027</div></div>
+      <div class="gr-e"><div class="desc5">${col}</div><div class="eixo">${legenda([["lg-q", "NE"], ["lg-q c2", "N"]])}</div></div>`;
+  },
+};
+TELA.inicio = {
+  dirAbas: () => `<button class="bt" id="b-pers" aria-expanded="false">Personalizar</button>`,
+  render() {
+    const c = mesaCfg(); let primeira = true;
+    const bl = id => { if (c.ocultos.includes(id)) return ""; const cab = BLOCOS[id].lado === "larga" && primeira; if (cab) primeira = false;
+      return `<a class="bloco ${BLOCOS[id].lado}" href="#${id}" data-b="${id}">${blocoCab(id)}<div class="b-corpo">${MESA[id](cab)}</div></a>`; };
+    const L = c.larga.map(bl).join(""), E = c.estreita.map(bl).join("");
+    return `<div class="mesa${!L ? " so-e" : ""}${!E ? " so-l" : ""}">${L ? `<div class="col">${L}</div>` : ""}${E ? `<div class="col">${E}</div>` : ""}</div>`;
+  },
+  apos() { $("#b-pers").addEventListener("click", personalizar); },
+};
+function personalizar(ev) {
+  if (ev) ev.stopPropagation();
+  if ($("#pers")) { $("#pers").remove(); return; }
+  const c = mesaCfg();
+  const lin = (id, lado, i, n) => `<li><button class="bt mini" data-ver="${id}" aria-pressed="${!c.ocultos.includes(id)}" aria-label="Mostrar ${nomeF(id)}">${c.ocultos.includes(id) ? "○" : "●"}</button><span>${nomeF(id)}</span>
+    <button class="bt mini" data-mv="${lado}:${i}:-1" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button class="bt mini" data-mv="${lado}:${i}:1" ${i < n - 1 ? "" : "disabled"} aria-label="Descer">↓</button></li>`;
+  const el = document.createElement("div"); el.className = "pop pers"; el.id = "pers";
+  el.innerHTML = `<h3>Blocos da Mesa</h3><ul>${c.larga.map((id, i) => lin(id, "larga", i, c.larga.length)).join("")}</ul><ul>${c.estreita.map((id, i) => lin(id, "estreita", i, c.estreita.length)).join("")}</ul>
+    <button class="bt mini" data-rest style="justify-self:start">Restaurar</button>`;
+  document.body.appendChild(el);
+  const r = $("#b-pers").getBoundingClientRect(); el.style.top = (r.bottom + 6) + "px"; el.style.left = Math.max(12, r.right - el.offsetWidth) + "px";
+  el.addEventListener("click", e => {
+    e.stopPropagation();
+    const v = e.target.closest("[data-ver]"), m = e.target.closest("[data-mv]");
+    if (v) { const id = v.dataset.ver; c.ocultos = c.ocultos.includes(id) ? c.ocultos.filter(x => x !== id) : c.ocultos.concat(id); }
+    else if (m) { const [lado, i, d] = m.dataset.mv.split(":"), a = c[lado], j = +i + +d; [a[+i], a[j]] = [a[j], a[+i]]; }
+    else if (e.target.closest("[data-rest]")) { Object.assign(c, JSON.parse(JSON.stringify(MESA_PADRAO))); }
+    else return;
+    ls.set("quantia-s-mesa", c); el.remove(); render(); personalizar();
+  });
+}
+document.addEventListener("click", e => { const p = $("#pers"); if (p && !e.target.closest("#pers") && !e.target.closest("#b-pers")) p.remove(); });
+
+/* ================= Research ================= */
+const R = Q.res;
+let mercadoSE = (() => { const v = ls.get("quantia-s-mercado", null); return Array.isArray(v) && v.length === 6 && v.every(x => typeof x === "number") ? v : R.mercadoSE.slice(); })();
+const tituloPag = t => `<h1 class="resp-t">${t}</h1>`;
+TELA.res = {
+  render(aba) {
+    if (aba === 1) return esqueleto("Cadastro de cenários");
+    if (aba === 2) return esqueleto("Versões");
+    const M = R.meses; let r = 0;
+    const cab = `<thead><tr><th></th><th></th>${M.map(m => `<th class="n">${m}</th>`).join("")}</tr></thead>`;
+    const lin = (g, n, rot, cel, cls = "") => `<tr class="${cls}">${g ? `<th class="g1" rowspan="${n}">${g}</th>` : ""}<th>${rot}</th>${cel}</tr>`;
+    let b = "";
+    SUBS.forEach((s, si) => {
+      const ena = Q.hyd.prev[s].map((v, i) => `<td class="n k" data-r="${r}" data-c="${i}" data-det="res" data-t="ena" data-s="${s}" data-i="${i}">${v}%</td>`).join(""); r++;
+      const pr = R.esperado[s].map((v, i) => `<td class="n k" data-r="${r}" data-c="${i}" data-det="res" data-t="esp" data-s="${s}" data-i="${i}">${v}<span class="d">${R.deltaAnt[s][i] > 0 ? "▲" : R.deltaAnt[s][i] < 0 ? "▼" : "="}${R.deltaAnt[s][i] ? fmt(Math.abs(R.deltaAnt[s][i])) : ""}</span></td>`).join(""); r++;
+      b += lin(s, 2, "ENA", ena, si ? "sep" : "") + lin("", 0, "Esperado", pr);
+    });
+    R.cenariosSE.slice(1).forEach((c, ci) => {
+      const cel = c.v.map((v, i) => `<td class="n k" data-r="${r}" data-c="${i}" data-det="res" data-t="cen" data-k="${ci + 1}" data-i="${i}">${v}</td>`).join(""); r++;
+      b += lin(ci ? "" : "Cenários<br><span class=\"pq\">SE/CO</span>", 4, `${c.nome} <span class="pq">${c.tipo} · ${c.data}</span>`, cel, ci ? "" : "sep");
+    });
+    const inp = mercadoSE.map((v, i) => `<td class="n k" data-r="${r}" data-c="${i}" data-det="res" data-t="mer" data-i="${i}"><input class="in" data-mer="${i}" value="${fmtF(v)}" inputmode="decimal" aria-label="Mercado SE/CO ${M[i]}"></td>`).join(""); r++;
+    const dif = M.map((m, i) => `<td class="n k" data-r="${r}" data-c="${i}" data-det="res" data-t="dif" data-i="${i}" id="dif-${i}"></td>`).join("");
+    b += lin("Mercado<br><span class=\"pq\">SE/CO</span>", 2, "Preço", inp, "sep") + lin("", 0, "− esperado", dif);
+    const mc = painel("Morning Call", `<div class="rol"><table class="mc">${cab}<tbody>${b}</tbody></table></div>`, { flush: true, info: {
+      como: "ENA em % da MLT. Esperado em R$/MWh, com ▲▼ contra a rodada anterior. O preço de mercado do SE/CO é editável: a diferença para o esperado recalcula ao digitar.",
+      fonte: `Rodada ${R.rodada} · anterior ${R.anterior}` } });
+    const P = R.partida, max = 80;
+    const arm = `<table class="arm"><thead><tr><th></th><th class="n">30/11/26</th><th class="n">30/11/25</th></tr></thead><tbody>${SUBS.map(s => { const [a, b2] = P[s];
+      return `<tr><th>${s}</th><td class="n k" data-r="${SUBS.indexOf(s)}" data-c="0" data-det="arm" data-s="${s}">${fmt(a, 1)}% <span class="d">${a > b2 ? "▲" : "▼"}</span></td><td class="n fraco">${fmt(b2, 1)}%</td></tr>
+        <tr class="barras"><td colspan="3"><span class="bar-a"><i style="width:${a / max * 100}%"></i></span><span class="bar-a c2"><i style="width:${b2 / max * 100}%"></i></span></td></tr>`; }).join("")}</tbody></table>`;
+    const pa = painel("Armazenamento de partida", arm, { info: { como: "Energia armazenada (EAR) em % da máxima, no início do horizonte, contra o mesmo dia do ano passado. Barra azul: 2026; cinza: 2025." } });
+    return `${tituloPag(`Mercado R$ ${fmt(mercadoSE[0] - R.esperado["SE/CO"][0])} acima do research em dez/26`)}<div class="g res-g">${mc}${pa}</div>`;
+  },
+  apos(aba) {
+    if (aba) return;
+    ativarCelulas($("#m-area"));
+    difRender();
+    $$("input[data-mer]").forEach(inp => {
+      let antes = inp.value;
+      inp.addEventListener("focus", () => { antes = inp.value; inp.select(); });
+      inp.addEventListener("input", () => { const v = num(inp.value); if (v == null) return; mercadoSE[+inp.dataset.mer] = v; ls.set("quantia-s-mercado", mercadoSE); difRender(); });
+      inp.addEventListener("keydown", e => {
+        const i = +inp.dataset.mer;
+        if (e.key === "Escape") { inp.value = antes; inp.dispatchEvent(new Event("input")); inp.blur(); e.preventDefault(); }
+        else if (e.key === "Enter") { const n = $(`input[data-mer="${i + 1}"]`); if (n) n.focus(); else inp.blur(); e.preventDefault(); }
+      });
+      inp.addEventListener("blur", () => { const v = num(inp.value); if (v != null) inp.value = fmtF(v); });
+    });
+  },
+};
+function difRender() {
+  mercadoSE.forEach((v, i) => { const d = v - R.esperado["SE/CO"][i], el = $("#dif-" + i); if (el) el.innerHTML = seta(d); });
+  const h = $("#m-area .resp-t"); if (h && estado.fn === "res") h.textContent = (() => { const d = mercadoSE[0] - R.esperado["SE/CO"][0]; return `Mercado R$ ${fmt(Math.abs(d))} ${d >= 0 ? "acima" : "abaixo"} do research em dez/26`; })();
+}
+DET.res = td => {
+  const t = td.dataset.t, i = +td.dataset.i, s = td.dataset.s, m = R.meses[i];
+  if (t === "ena") { const H = Q.hyd, v = H.prev[s][i], a = H.rodadaAnterior[s][i];
+    detalhe({ t: `ENA ${s} · ${m}`, v: `${v}% MLT`, linhas: [["Faixa p10–p90", `${H.p10[s][i]}–${H.p90[s][i]}%`], ["Rodada anterior", `${a}%`], ["Variação", seta(v - a, 0, " p.p.")]] }); }
+  else if (t === "esp") { const v = R.esperado[s][i], L = [["Contra " + R.anterior.slice(0, 5), seta(R.deltaAnt[s][i])]];
+    if (s === "SE/CO") L.push(["Inferior–Superior", `${R.cenariosSE[2].v[i]}–${R.cenariosSE[1].v[i]}`], ["Mercado", fmtF(mercadoSE[i])]);
+    detalhe({ t: `Esperado ${s} · ${m}`, v: `R$ ${fmt(v)}`, linhas: L }); }
+  else if (t === "cen") { const c = R.cenariosSE[+td.dataset.k];
+    detalhe({ t: `${c.nome} · ${m}`, v: `R$ ${fmt(c.v[i])}`, linhas: [["Tipo", c.tipo], ["Data", c.data], ["Contra o esperado", seta(c.v[i] - R.esperado["SE/CO"][i])]] }); }
+  else { const e = R.esperado["SE/CO"][i];
+    detalhe({ t: `Mercado SE/CO · ${m}`, v: `R$ ${fmtF(mercadoSE[i])}`, linhas: [["Esperado", `R$ ${fmt(e)}`], ["Diferença", seta(mercadoSE[i] - e)]] }); }
+};
+DET.arm = td => { const s = td.dataset.s, [a, b] = R.partida[s];
+  detalhe({ t: `Armazenamento ${s}`, v: `${fmt(a, 1)}%`, linhas: [["30/11/25", `${fmt(b, 1)}%`], ["Diferença", seta(a - b, 1, " p.p.")]] }); };
+
+/* ================= Descolamento ================= */
+const C = Q.nen.curva, MES = C.meses;
+const FILHOS = { ano: ["1S", "2S"], "1S": ["1T", "2T"], "2S": ["3T", "4T"], "1T": MES.slice(0, 3), "2T": MES.slice(3, 6), "3T": MES.slice(6, 9), "4T": MES.slice(9, 12) };
+const MESES_DE = n => FILHOS[n] ? FILHOS[n].flatMap(MESES_DE) : [n];
+const PESO = n => { const ms = MESES_DE(n); return ms.reduce((s, m) => s + C.saz[MES.indexOf(m)], 0) / ms.length; };
+const GRUPOS = [["sem", "Semestres", ["1S", "2S"]], ["tri", "Trimestres", ["1T", "2T", "3T", "4T"]], ["mes", "Meses", MES]];
+const curvaSemente = () => { const o = {}; C.anos.forEach((y, i) => o[y] = Object.assign({ ano: C.ano[i] }, C.informado[y] || {})); return o; };
+let curva = (() => { const v = ls.get("quantia-s-curva", null); return v && C.anos.every(y => v[y] && typeof v[y] === "object") ? v : curvaSemente(); })();
+let abre = ls.get("quantia-s-curva-abre", { sem: false, tri: false, mes: false });
+const salvarCurva = () => ls.set("quantia-s-curva", curva);
+function fixo(y, n) {
+  const k = FILHOS[n];
+  if (k) { const v = k.map(x => fixo(y, x)); if (v.every(x => x != null)) return v.reduce((a, b) => a + b, 0) / v.length; }
+  const inf = curva[y][n]; return inf == null ? null : inf;
+}
+function resolver(y) {
+  const i = C.anos.indexOf(y), out = {}, st = {};
+  const desce = (n, V) => {
+    out[n] = V; const k = FILHOS[n]; if (!k) return;
+    const fx = k.map(x => fixo(y, x)), F = fx.reduce((s, v) => s + (v ?? 0), 0), livres = k.filter((x, j) => fx[j] == null), W = livres.reduce((s, x) => s + PESO(x), 0);
+    k.forEach((x, j) => desce(x, fx[j] != null ? fx[j] : (V * k.length - F) * PESO(x) / W));
+  };
+  desce("ano", fixo(y, "ano") ?? C.ano[i]);
+  for (const n in out) { const k = FILHOS[n]; st[n] = curva[y][n] != null && !(k && k.every(x => fixo(y, x) != null)) ? "inf" : "der"; }
+  return { v: out, st };
+}
+function estimar(i, se, mesa, base, faixa) { const r = se / mesa; return { v: base * r, d: base * r - base, f: faixa.map(x => x * r) }; }
+const estAno = (i, lado) => { const y = C.anos[i], se = resolver(y).v.ano; return lado === "NE" ? estimar(i, se, C.ano[i], C.descNE[i], C.faixaNE[i]) : estimar(i, se, C.ano[i], C.descN[i], C.faixaN[i]); };
+const estNo = (i, n, lado) => { const y = C.anos[i], v = resolver(y).v, ms = MESES_DE(n), base = lado === "NE" ? C.descNE[i] : C.descN[i];
+  return ms.reduce((s, m) => { const j = MES.indexOf(m); return s + base * C.sazDesc[j] * v[m] / (C.ano[i] * C.saz[j]); }, 0) / ms.length; };
+const trilho = (f, v, a = -70, b = 0) => { const p = x => Math.max(0, Math.min(100, (x - a) / (b - a) * 100)); return `<span class="trilho" title="faixa ${fmt(f[0], 1)} a ${fmt(f[1], 1)}"><i style="left:${p(f[0])}%;width:${p(f[1]) - p(f[0])}%"></i><b style="left:${p(v)}%"></b></span>`; };
+let focoCurva = null;
+function irCurva(y) { focoCurva = y; ir("nen", 0); }
+
+TELA.nen = {
+  render(aba) {
+    if (aba === 1) { const cv = Q.nen.compraVenda;
+      return `<div class="g" style="max-width:520px">${painel("Compra e venda 2027", `<table><thead><tr><th></th><th class="n">Compra</th><th class="n">Venda</th></tr></thead><tbody>
+        <tr><th>NE</th><td class="n">${fmt(cv.ne2027.compra, 2)}</td><td class="n">${fmt(cv.ne2027.venda, 2)}</td></tr>
+        <tr><th>N</th><td class="n">${fmt(cv.n2027.compra, 2)}</td><td class="n">${fmt(cv.n2027.venda, 2)}</td></tr></tbody></table>`,
+        { info: { como: "Descolamento contra o SE, em R$/MWh. Os demais anos ficam para a próxima etapa do piloto." } })}</div>`; }
+    if (aba === 2) return fundamentos();
+    if (aba === 3) return esqueleto("Metodologia");
+    const tog = GRUPOS.map(([k, rot]) => `<button class="bt mini" data-abre="${k}" aria-pressed="${!!abre[k]}">${rot}</button>`).join("");
+    const dir = `<span class="tog">${tog}</span><span class="sep-v"></span><button class="bt mini" id="c-preencher">Preencher todos</button><button class="bt mini" id="c-rest">Restaurar</button>`;
+    return `${tituloPag("NE e N abaixo do SE em todos os anos")}
+      ${painel("Curva do SE", `<div class="rol" id="curva-rol"></div>`, { flush: true, dir, id: "p-curva", info: {
+        como: "Um ano por linha, em R$/MWh. Vale o nível mais específico informado; os outros saem dele, em cinza. Digitar num valor cinza o torna informado. Tab anda à direita, Enter desce um ano, Esc desfaz. Dá para colar uma linha ou coluna do Excel.",
+        nota: "NE e N justos são estimativa: o descolamento da mesa escalado pelo SE informado sobre o SE da mesa; nos meses, também pela sazonalidade do descolamento. ▲▼ contra a mesa; o trilho é a faixa mín–máx.",
+        fonte: "“Preencher todos” fixa como informados os valores visíveis. “Restaurar” volta ao exemplo." } })}`;
+  },
+  apos(aba) {
+    if (aba === 2) return fundApos();
+    if (aba) return;
+    curvaTabela();
+    $("#p-curva .p-cab").addEventListener("click", e => {
+      const b = e.target.closest("[data-abre]");
+      if (b) { abre[b.dataset.abre] = !abre[b.dataset.abre]; ls.set("quantia-s-curva-abre", abre); b.setAttribute("aria-pressed", abre[b.dataset.abre]); curvaTabela(); return; }
+      if (e.target.closest("#c-rest")) { curva = curvaSemente(); salvarCurva(); curvaAtualizar(); return; }
+      if (e.target.closest("#c-preencher")) { C.anos.forEach(y => { const r = resolver(y); $$(`input[data-y="${y}"]`).forEach(inp => curva[y][inp.dataset.n] = Math.round(r.v[inp.dataset.n] * 100) / 100); }); salvarCurva(); curvaAtualizar(); }
+    });
+    if (focoCurva) { const inp = $(`input[data-y="${focoCurva}"][data-n="ano"]`); focoCurva = null; if (inp) { inp.closest("tr").classList.add("real"); inp.focus(); } }
+  },
+};
+function curvaCols() { const c = ["ano"]; GRUPOS.forEach(([k, , ns]) => { if (abre[k]) c.push(...ns); }); return c; }
+function curvaTabela() {
+  const cols = curvaCols(), ini = new Set(GRUPOS.filter(g => abre[g[0]]).map(g => g[2][0]));
+  const th = cols.map(n => `<th class="n${ini.has(n) ? " gi" : ""}">${n === "ano" ? "Ano" : n}</th>`).join("");
+  const linhas = C.anos.map((y, i) => `<tr><th>${y}</th>${cols.map(n => `<td class="n${ini.has(n) ? " gi" : ""}"><input class="cin" data-y="${y}" data-n="${n}" inputmode="decimal" aria-label="SE ${n === "ano" ? "" : n + " "}${y}"></td>`).join("")}
+    <td class="n k ri ri-ne" data-r="${i}" data-c="0" data-det="nen" data-i="${i}" data-l="NE" id="ne-${i}"></td><td class="n k ri ri-n" data-r="${i}" data-c="1" data-det="nen" data-i="${i}" data-l="N" id="n-${i}"></td></tr>`).join("");
+  $("#curva-rol").innerHTML = `<table class="curva"><thead><tr><th></th>${th}<th class="n ri ri-ne">NE justo</th><th class="n ri ri-n">N justo</th></tr></thead><tbody>${linhas}</tbody></table>`;
+  curvaAtualizar(); ativarCelulas($("#curva-rol"));
+}
+function curvaAtualizar(pular) {
+  const res = {}; C.anos.forEach(y => res[y] = resolver(y));
+  $$("#curva-rol input.cin").forEach(inp => {
+    const r = res[inp.dataset.y], n = inp.dataset.n, v = r.v[n];
+    inp.classList.toggle("der", r.st[n] !== "inf");
+    if (inp !== pular) inp.value = fmtF(Math.round(v * 100) / 100, r.st[n] === "inf" ? 2 : 1);
+  });
+  C.anos.forEach((y, i) => ["NE", "N"].forEach(l => {
+    const e = estAno(i, l), el = $((l === "NE" ? "#ne-" : "#n-") + i); if (!el) return;
+    el.innerHTML = `<span class="rv">${fmt(e.v, 2)}</span><span class="dlt">${Math.abs(e.d) >= 0.005 ? seta(e.d, 2) : ""}</span>${trilho(e.f, e.v)}`;
+  }));
+}
+let antesCurva = null;
+document.addEventListener("focusin", e => {
+  const inp = e.target.closest?.("input.cin"); if (!inp) return;
+  const y = inp.dataset.y, n = inp.dataset.n; antesCurva = { y, n, tinha: curva[y][n] != null, val: curva[y][n] };
+  setTimeout(() => inp.select(), 0);
+  if (jan.aberta && n !== "ano") detNo(C.anos.indexOf(y), n);
+});
+document.addEventListener("focusout", e => { if (e.target.matches?.("input.cin")) curvaAtualizar(); });
+document.addEventListener("input", e => {
+  const inp = e.target.closest?.("input.cin"); if (!inp) return;
+  const y = inp.dataset.y, n = inp.dataset.n, t = inp.value.trim();
+  if (!antesCurva || antesCurva.y !== y || antesCurva.n !== n) antesCurva = { y, n, tinha: curva[y][n] != null, val: curva[y][n] };
+  if (t === "") { if (n !== "ano") delete curva[y][n]; } else { const v = num(t); if (v == null) return; curva[y][n] = v; }
+  salvarCurva(); curvaAtualizar(inp);
+});
+document.addEventListener("keydown", e => {
+  const inp = e.target.closest?.("input.cin"); if (!inp) return;
+  const y = inp.dataset.y, n = inp.dataset.n, i = C.anos.indexOf(y);
+  if (e.key === "Escape") {
+    if (antesCurva && antesCurva.y === y && antesCurva.n === n) { if (antesCurva.tinha) curva[y][n] = antesCurva.val; else delete curva[y][n]; salvarCurva(); }
+    curvaAtualizar(); inp.select(); e.preventDefault(); e.stopPropagation();
+  } else if (e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") {
+    const alvo = C.anos[i + (e.key === "ArrowUp" ? -1 : 1)];
+    const p = alvo && $(`input.cin[data-y="${alvo}"][data-n="${n}"]`); if (p) p.focus(); else if (e.key === "Enter") inp.blur();
+    e.preventDefault();
+  }
+});
+document.addEventListener("paste", e => {
+  const inp = e.target.closest?.("input.cin"); if (!inp) return;
+  const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\t\n]/.test(txt.trim())) return;
+  e.preventDefault();
+  const linhas = txt.replace(/\r/g, "").replace(/\n+$/, "").split("\n").map(l => l.split("\t"));
+  const cols = curvaCols(), c0 = cols.indexOf(inp.dataset.n), r0 = C.anos.indexOf(inp.dataset.y);
+  linhas.forEach((l, dr) => l.forEach((s, dc) => { const y = C.anos[r0 + dr], n = cols[c0 + dc], v = num(s); if (y && n && v != null) curva[y][n] = v; }));
+  salvarCurva(); curvaAtualizar();
+});
+function detNo(i, n) {
+  const y = C.anos[i], r = resolver(y), ne = estNo(i, n, "NE"), nn = estNo(i, n, "N");
+  detalhe({ t: `SE ${n} ${y}`, v: `R$ ${fmt(r.v[n], 2)}`, linhas: [["Origem", r.st[n] === "inf" ? "informado" : "derivado"], ["NE justo", fmt(ne, 2)], ["N justo", fmt(nn, 2)]], nota: "Estimativa." });
+}
+DET.nen = td => { const i = +td.dataset.i, l = td.dataset.l, e = estAno(i, l), base = l === "NE" ? C.descNE[i] : C.descN[i];
+  detalhe({ t: `${l} justo ${C.anos[i]}`, v: fmt(e.v, 2), linhas: [["Mesa", fmt(base, 2)], ["Contra a mesa", seta(e.d, 2)], ["Faixa", `${fmt(e.f[0], 1)} a ${fmt(e.f[1], 1)}`], ["SE usado", `R$ ${fmt(resolver(C.anos[i]).v.ano, 2)}`]], nota: "Estimativa, em R$/MWh contra o SE." }); };
+
+function fundamentos() {
+  const F = Q.fundNen;
+  return `<div class="doc"><nav class="doc-ind" aria-label="Capítulos">${F.map((c, i) => `<a href="#cap-${i}" data-cap="${i}">${i + 1}. ${c.t}</a>`).join("")}</nav>
+    <article class="doc-txt">${F.map((c, i) => `<section id="cap-${i}"><h2>${i + 1}. ${c.t}</h2>${c.p.map(p => `<p>${p}</p>`).join("")}</section>`).join("")}</article></div>`;
+}
+function fundApos() {
+  const marca = () => { const secs = $$(".doc-txt section"), lim = $("#topo").offsetHeight + 60; let at = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= lim) at = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) at = secs.length - 1;
+    $$(".doc-ind a").forEach((a, i) => a.toggleAttribute("aria-current", i === at)); };
+  $(".doc-ind").addEventListener("click", e => { const a = e.target.closest("[data-cap]"); if (!a) return; e.preventDefault();
+    const s = $("#cap-" + a.dataset.cap); scrollTo({ top: s.getBoundingClientRect().top + scrollY - $("#topo").offsetHeight - 16, behavior: "smooth" }); });
+  removeEventListener("scroll", window._marca || (() => { })); window._marca = marca; addEventListener("scroll", marca, { passive: true }); marca();
+}
+
+/* ================= gráfico simples (SVG esticado + rótulos em HTML) ================= */
+function grafico(o) {
+  const n = o.n, a = o.a, b = o.b, h = o.h || 180;
+  let s = "";
+  if (o.faixa) { const up = o.faixa.hi.map((v, i) => `${sx(i, n).toFixed(2)},${sy(v, a, b).toFixed(2)}`), lo = o.faixa.lo.map((v, i) => `${sx(i, n).toFixed(2)},${sy(v, a, b).toFixed(2)}`).reverse(); s += `<path class="fx" d="M${up.join("L")}L${lo.join("L")}Z"/>`; }
+  (o.barras || []).forEach(br => br.v.forEach((v, i) => { const y0 = sy(Math.max(a, 0), a, b), y = sy(v, a, b); s += `<rect class="${br.cls && br.cls(i) || "br"}" x="${(i * 100 / n + 100 / n * 0.18).toFixed(2)}" width="${(100 / n * 0.64).toFixed(2)}" y="${Math.min(y, y0).toFixed(2)}" height="${Math.abs(y0 - y).toFixed(2)}"/>`; }));
+  (o.refs || []).forEach(r => s += `<line class="ref" x1="0" x2="100" y1="${sy(r.v, a, b).toFixed(2)}" y2="${sy(r.v, a, b).toFixed(2)}"/>`);
+  (o.series || []).forEach(sr => s += `<path class="${sr.cls || "ln"}" d="${caminho(sr.v, a, b, n)}"/>`);
+  const yl = (o.yt || []).map(v => `<span class="yl" style="top:${sy(v, a, b)}%">${fmt(v)}</span>`).join("") + (o.refs || []).filter(r => r.rot).map(r => `<span class="yl ref-r" style="top:${sy(r.v, a, b)}%">${r.rot}</span>`).join("");
+  const hits = o.hit ? `<div class="hits" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({ length: n }, (_, i) => `<span data-hit="${o.hit}" data-i="${i}" title="${o.x ? o.x[i] || "" : ""}"></span>`).join("")}</div>` : "";
+  const xs = o.xl || o.x || [];
+  return `<div class="gl"><div class="gl-a" style="height:${h}px"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${s}</svg>${yl}${hits}</div>
+    <div class="eixo-n" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({ length: n }, (_, i) => `<span>${xs[i] || ""}</span>`).join("")}</div></div>`;
+}
+document.addEventListener("click", e => { const h = e.target.closest("[data-hit]"); if (h && DET[h.dataset.hit]) DET[h.dataset.hit](h); });
+const legenda = itens => `<span class="leg">${itens.map(([c, t]) => `<span><i class="${c}"></i>${t}</span>`).join("")}</span>`;
+
+/* ================= Bandeiras ================= */
+TELA.band = {
+  render(aba) {
+    if (aba) return esqueleto(FUN[1].abas[aba]);
+    const B = Q.band, M = B.meses, cg = `<colgroup><col class="c-rot">${M.map(() => "<col>").join("")}</colgroup>`;
+    const cab = `<thead><tr><th></th>${M.map(m => `<th class="n">${m}</th>`).join("")}</tr></thead>`;
+    const mp = B.prob.map(p => p.indexOf(Math.max(...p)));
+    const l1 = M.map((m, i) => `<td class="n k" data-r="0" data-c="${i}" data-det="band" data-i="${i}">${i && mp[i] === mp[i - 1] ? `<span class="qd ${CCL[mp[i]]}" title="${COR[mp[i]]}"></span>` : `<span class="chip ${CCL[mp[i]]}">${COR[mp[i]]}</span>`} <span class="num">${B.oficial[i] ? "" : B.prob[i][mp[i]] + "%"}</span>${B.oficial[i] ? `<span class="pq"> oficial</span>` : `<span class="d">${(() => { const d = B.prob[i][mp[i]] - B.anterior[i][mp[i]]; return d > 0 ? "▲" + d : d < 0 ? "▼" + (-d) : ""; })()}</span>`}</td>`).join("");
+    const l2 = M.map((m, i) => `<td class="k" data-r="1" data-c="${i}" data-det="band" data-i="${i}"><span class="dist">${B.prob[i].map((v, j) => v ? `<i class="${CCL[j]}" style="width:${v}%"></i>` : "").join("")}</span></td>`).join("");
+    const p1 = painel("Chance por mês", `<div class="rol"><table class="fixa">${cg}${cab}<tbody><tr><th>Mais provável</th>${l1}</tr><tr><th>Todas as cores</th>${l2}</tr></tbody></table></div>`, { flush: true, info: {
+      como: "Chance de cada cor pela parcela das 15 séries hidrológicas; cada série vale cerca de 7 p.p. ▲▼ em p.p. contra a rodada anterior.", fonte: `Rodada ${Q.rodada.data} · ${Q.rodada.deck} · ECMWF ${Q.rodada.ecmwf}` } });
+    const lin = (rot, r, f) => `<tr><th>${rot}</th>${M.map((m, i) => `<td class="n k" data-r="${r}" data-c="${i}" data-det="band" data-i="${i}">${f(i)}</td>`).join("")}</tr>`;
+    const p2 = painel("GSF, PLD e gatilho", `<div class="rol"><table class="fixa">${cg}${cab}<tbody>${lin("GSF", 2, i => fmt(B.gsf[i], 2))}${lin("PLD", 3, i => fmt(B.pld[i]))}${lin("Gatilho", 4, i => B.gatilho[i] == null ? `<span class="fraco">–</span>` : fmt(B.gatilho[i]))}</tbody></table></div>`, { flush: true, info: {
+      como: "GSF e PLD do cenário esperado. Gatilho: PLD acima do qual a cor piora; traço quando a cor não muda com nenhum preço." } });
+    return `${tituloPag("Verde a partir de dez/26")}<div class="g">${p1}${p2}</div>`;
+  },
+  apos(aba) { if (!aba) ativarCelulas($("#m-area")); },
+};
+DET.band = td => { const B = Q.band, i = +td.dataset.i;
+  detalhe({ t: `Bandeira ${B.meses[i]}`, v: B.oficial[i] ? "Amarela oficial" : null, linhas: B.prob[i].map((v, j) => [COR[j], `${v}% <span class="d">${B.oficial[i] ? "" : (v - B.anterior[i][j] > 0 ? "▲" : v - B.anterior[i][j] < 0 ? "▼" : "=") + (v - B.anterior[i][j] ? Math.abs(v - B.anterior[i][j]) : "")}</span>`])
+    .concat([["GSF", fmt(B.gsf[i], 2)], ["PLD", `R$ ${fmt(B.pld[i])}`], ["Gatilho", B.gatilho[i] == null ? "–" : `R$ ${fmt(B.gatilho[i])}`]]) }); };
+
+/* ================= PLD diário ================= */
+TELA.risk = {
+  render(aba) {
+    if (aba) return esqueleto(FUN[2].abas[aba]);
+    const K = Q.risk, n = K.dias.length, sub = { "SE/CO e S": "SE", NE: "NE", N: "N" };
+    const t1 = `<table><thead><tr><th></th><th class="n">Hoje</th><th class="n">DECOMP</th><th class="n">Diferença</th></tr></thead><tbody>${Object.keys(sub).map((s, r) => { const h = K.media[sub[s]][n - 1], d = K.decompSemana[sub[s]];
+      return `<tr><th>${s}</th><td class="n k" data-r="${r}" data-c="0" data-det="risk" data-s="${sub[s]}" data-i="${n - 1}">${fmt(h, 2)}</td><td class="n fraco">${fmt(d, 2)}</td><td class="n">${seta(h - d, 2)}</td></tr>`; }).join("")}</tbody></table>`;
+    const p1 = painel("Hoje × DECOMP", t1, { info: { como: `PLD médio do dia em R$/MWh contra o DECOMP da semana (${K.revisao}).`, fonte: `Dia ${K.hoje} · DESSEM` } });
+    const hr = K.horaSE, hn = hr.length;
+    const p2 = painel("SE/CO hora a hora", grafico({ n: hn, a: 0, b: 200, h: 150, barras: [{ v: hr, cls: i => hr[i] === Math.max(...hr) ? "br-h" : "br" }], yt: [100, 200], x: hr.map((v, i) => i % 6 === 0 ? `${i}h` : ""), hit: "hora" }), { info: { como: "PLD horário de hoje no SE/CO, em R$/MWh. A barra escura é o pico." } });
+    const xs = K.dias.map((d, i) => i % 3 === 0 || i === n - 1 ? d : "");
+    const p3 = painel("Últimos 14 dias", grafico({ n, a: 0, b: 200, h: 200, series: [{ v: K.media.N, cls: "ln3" }, { v: K.media.NE, cls: "ln2" }, { v: K.media.SE }], refs: [{ v: K.decompSemana.SE, rot: "DECOMP" }], yt: [100, 200], x: xs, hit: "dia" }),
+      { dir: legenda([["lg-l", "SE/CO e S"], ["lg-l c2", "NE"], ["lg-l c3", "N"]]), info: { como: "PLD médio diário, em R$/MWh. O S acompanhou o SE/CO todos os dias. Tracejado: DECOMP do SE/CO na semana." } });
+    return `${tituloPag(`SE/CO R$ ${fmt(K.decompSemana.SE - K.media.SE[n - 1])} abaixo do DECOMP hoje`)}<div class="g risk-g">${p1}${p2}${p3}</div>`;
+  },
+  apos(aba) { if (!aba) ativarCelulas($("#m-area")); },
+};
+DET.risk = td => { const K = Q.risk, s = td.dataset.s, i = +td.dataset.i;
+  detalhe({ t: `PLD ${s === "SE" ? "SE/CO" : s} · ${K.dias[i]}`, v: `R$ ${fmt(K.media[s][i], 2)}`, linhas: [["DECOMP", `R$ ${fmt(K.decompSemana[s], 2)}`], ["Ontem", `R$ ${fmt(K.media[s][i - 1], 2)}`], ["Piso · teto", `${fmt(K.piso, 2)} · ${fmt(K.teto, 2)}`]] }); };
+DET.dia = el => { const K = Q.risk, i = +el.dataset.i;
+  detalhe({ t: `PLD médio · ${K.dias[i]}`, linhas: [["SE/CO e S", fmt(K.media.SE[i], 2)], ["NE", fmt(K.media.NE[i], 2)], ["N", fmt(K.media.N[i], 2)], ["Ponta SE/CO", fmt(K.ponta.SE[i], 2)]] }); };
+DET.hora = el => { const i = +el.dataset.i; detalhe({ t: `PLD SE/CO · ${i}h`, v: `R$ ${fmt(Q.risk.horaSE[i], 2)}` }); };
+
+/* ================= Hidrologia ================= */
+TELA.hyd = {
+  render(aba) {
+    if (aba) return esqueleto(FUN[4].abas[aba]);
+    const H = Q.hyd, cab = `<thead><tr><th></th><th class="n">nov/26</th>${H.meses.map(m => `<th class="n">${m}</th>`).join("")}</tr></thead>`;
+    const lin = SUBS.map((s, r) => `<tr><th>${s}</th><td class="n k fraco" data-r="${r}" data-c="0" data-det="hyd" data-s="${s}" data-i="-1">${H.nov.obs[r]}%</td>${H.prev[s].map((v, i) => `<td class="n k" data-r="${r}" data-c="${i + 1}" data-det="hyd" data-s="${s}" data-i="${i}">${v}%${trilho([H.p10[s][i], H.p90[s][i]], v, 40, 150)}</td>`).join("")}</tr>`).join("");
+    const p1 = painel("ENA por submercado", `<div class="rol"><table class="ena">${cab}<tbody>${lin}</tbody></table></div>`, { flush: true, info: {
+      como: `% da MLT. Novembro observado em ${H.nov.dias} dias, em cinza; dez a mai previstos. Trilho: faixa p10–p90.`, fonte: `ECMWF ${Q.rodada.ecmwf} · ${Q.rodada.deck}` } });
+    const E = H.enso;
+    const p2 = painel("ENSO", `<div class="enso"><div class="grande">${E.fase}</div><dl><dt>Niño 3.4</dt><dd class="num">${fmt(E.nino34, 2)}</dd><dt>Tendência</dt><dd>${E.tendencia}</dd><dt>Anos parecidos</dt><dd class="num">${H.similares.join(" · ")}</dd></dl></div>`);
+    return `${tituloPag("SE/CO abaixo da média até mai/27")}<div class="g hyd-g">${p1}${p2}</div>`;
+  },
+  apos(aba) { if (!aba) ativarCelulas($("#m-area")); },
+};
+DET.hyd = td => { const H = Q.hyd, s = td.dataset.s, i = +td.dataset.i, r = SUBS.indexOf(s);
+  if (i < 0) return detalhe({ t: `ENA ${s} · nov/26`, v: `${H.nov.obs[r]}% MLT`, linhas: [["Observado", `${H.nov.dias} dias`]] });
+  detalhe({ t: `ENA ${s} · ${H.meses[i]}`, v: `${H.prev[s][i]}% MLT`, linhas: [["p10–p90", `${H.p10[s][i]}–${H.p90[s][i]}%`], ["Rodada anterior", `${H.rodadaAnterior[s][i]}%`], ["Variação", seta(H.prev[s][i] - H.rodadaAnterior[s][i], 0, " p.p.")]] }); };
+
+/* ================= Mercado ================= */
+TELA.mkt = {
+  render(aba) {
+    const M = Q.mkt, P = M.produtos;
+    if (aba === 1) return `<div class="g" style="max-width:640px">${painel("Últimos negócios", `<table><thead><tr><th>Hora</th><th>Produto</th><th class="n">Preço</th><th class="n">MWm</th></tr></thead><tbody>${M.negocios.map(x => `<tr><td class="num">${x.h}</td><td>${x.p}</td><td class="n">${fmt(x.preco, 2)}</td><td class="n">${x.mwm}</td></tr>`).join("")}</tbody></table>`)}</div>`;
+    const t = `<table><thead><tr><th>Produto</th><th class="n">Último</th><th class="n">No dia</th><th class="n">Mín–máx</th><th class="n">Negócios</th><th class="n">MWm</th></tr></thead><tbody>${P.map((p, r) => { const lo = p.min, hi = p.max;
+      return `<tr><th>${p.p}</th><td class="n k" data-r="${r}" data-c="0" data-det="mkt" data-i="${r}">${fmt(p.ult, 2)}</td><td class="n">${seta(p.var, 2)}</td><td class="n"><span class="trilho" title="${fmt(lo, 2)} a ${fmt(hi, 2)}"><i style="left:0;width:100%"></i><b style="left:${(p.ult - lo) / (hi - lo) * 100}%"></b></span></td><td class="n">${p.neg}</td><td class="n">${fmt(p.mwm)}</td></tr>`; }).join("")}</tbody></table>`;
+    const p1 = painel("Produtos SE", `<div class="rol">${t}</div>`, { flush: true, info: { como: "R$/MWh. ▲▼ contra o fechamento anterior. Trilho: onde o último está entre a mínima e a máxima do dia.", fonte: `BBCE · ${M.hora}` } });
+    const v = M.intradiaDez, lo = Math.floor(Math.min(...v)), hi = Math.ceil(Math.max(...v));
+    const p2 = painel("dez/26 no dia", grafico({ n: v.length, a: lo - 0.5, b: hi + 0.5, h: 220, series: [{ v }], yt: [lo, hi], xl: v.map((x, i) => i === 0 ? "abertura" : i === v.length - 1 ? M.hora : "") }));
+    const altas = P.filter(p => p.var > 0).length;
+    return `${tituloPag(`Alta em ${altas} de ${P.length} produtos hoje`)}<div class="g mkt-g">${p1}${p2}</div>`;
+  },
+  apos(aba) { if (!aba) ativarCelulas($("#m-area")); },
+};
+DET.mkt = td => { const p = Q.mkt.produtos[+td.dataset.i];
+  detalhe({ t: `${p.p} · ${p.tipo}`, v: `R$ ${fmt(p.ult, 2)}`, linhas: [["No dia", seta(p.var, 2)], ["Mínima", fmt(p.min, 2)], ["Máxima", fmt(p.max, 2)], ["Negócios", p.neg], ["Volume", `${fmt(p.mwm)} MWm`]] }); };
+
+/* ================= núcleo ================= */
+function medirTopo() { document.documentElement.style.setProperty("--topo-h", $("#topo").offsetHeight + "px"); }
+function navRender() {
+  $("#nav").innerHTML = FUN.map(f => `<a href="#${f.id}" data-fn="${f.id}"${f.id === estado.fn ? ' aria-current="page"' : ""}>${f.nome}<span class="ch">${f.tecla}</span></a>`).join("");
+  const at = $("#nav [aria-current]"); if (at && at.scrollIntoView && innerWidth < 700) at.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+function abasRender() {
+  const f = FUN.find(x => x.id === estado.fn), t = TELA[f.id];
+  const h = f.abas.map((a, i) => `<button role="tab" data-aba="${i}" aria-selected="${i === estado.aba}">${a}</button>`).join("");
+  const dir = t.dirAbas ? t.dirAbas(estado.aba) : "";
+  $("#abas").innerHTML = h + (dir ? `<div class="dir">${dir}</div>` : "");
+}
+function lerHash() {
+  const [fn, a] = location.hash.replace("#", "").split("/");
+  const f = FUN.find(x => x.id === fn) || FUN[0];
+  let i = f.abas.findIndex(x => slug(x) === a); if (i < 0) i = 0;
+  estado.fn = f.id; estado.aba = i;
+}
+function ir(fn, aba = 0) {
+  const f = FUN.find(x => x.id === fn); const h = "#" + fn + (aba && f.abas[aba] ? "/" + slug(f.abas[aba]) : "");
+  if (location.hash === h) render(); else location.hash = h;
+}
+function render() {
+  lerHash(); fecharPop(); desmax();
+  nInfo = 0; for (const k in INFO) delete INFO[k];
+  navRender(); abasRender();
+  const t = TELA[estado.fn];
+  const m = $("#m-area"); m.dataset.fn = estado.fn; m.innerHTML = t.render(estado.aba);
+  if (t.apos) t.apos(estado.aba);
+  medirTopo(); window.scrollTo(0, 0);
+}
+addEventListener("hashchange", render);
+addEventListener("resize", medirTopo);
+$("#abas").addEventListener("click", e => { const b = e.target.closest("[data-aba]"); if (b) ir(estado.fn, +b.dataset.aba); });
+
+/* ---------- janela do canto: avisos e detalhe ---------- */
+const jan = { aberta: false, min: false, aba: "avisos", det: null };
+const HOJE = Q.rodada.data.slice(0, 5);
+let avisos = Q.alertas.map(a => { const [dia, h] = a.quando.split(" "); return { f: a.f, nivel: a.nivel, texto: a.texto, h: dia === HOJE ? h : dia }; });
+let naoLidos = Q.alertas.filter(a => a.nivel === "alto").length;
+function vendoAvisos() { return jan.aberta && !jan.min && jan.aba === "avisos"; }
+function janRender() {
+  const J = $("#janela"); J.hidden = !jan.aberta; J.classList.toggle("min", jan.min);
+  $("#b-avisos").setAttribute("aria-pressed", jan.aberta);
+  $$("#janela .ab").forEach(b => b.setAttribute("aria-selected", b.dataset.jab === jan.aba));
+  if (vendoAvisos()) naoLidos = 0;
+  for (const id of ["#n-avisos", "#n-avisos2"]) { const b = $(id); b.textContent = naoLidos; b.classList.toggle("zero", !naoLidos); }
+  $("#j-min").textContent = jan.min ? "▴" : "–"; $("#j-min").title = jan.min ? "Restaurar" : "Minimizar";
+  const c = $("#j-corpo");
+  if (jan.aba === "avisos") c.innerHTML = avisos.map((a, i) => `<div class="aviso${a.nivel === "alto" ? " alto" : ""}${a.novo ? " novo" : ""}" data-av="${i}"><span class="h">${a.h}</span><span><span class="f">${nomeF(a.f)}</span><br><span class="t">${esc(a.texto)}</span></span></div>`).join("");
+  else if (!jan.det) c.innerHTML = `<p class="vazio-t">Clique num número para ver o detalhe aqui.</p>`;
+  else { const d = jan.det; c.innerHTML = `<div class="det"><h3>${d.t}</h3>${d.v ? `<div class="gr-v">${d.v}</div>` : ""}${d.linhas ? `<dl>${d.linhas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>` : ""}${d.nota ? `<p class="fraco">${d.nota}</p>` : ""}</div>`; }
+  avisos.forEach(a => a.novo = false);
+}
+function janela(abrir) { jan.aberta = abrir == null ? !jan.aberta : abrir; if (jan.aberta) jan.min = false; janRender(); }
+function detalhe(d) { jan.det = d; jan.aba = "detalhe"; jan.aberta = true; jan.min = false; janRender(); }
+$("#b-avisos").addEventListener("click", () => { if (jan.aberta && jan.aba !== "avisos") { jan.aba = "avisos"; janRender(); } else { jan.aba = "avisos"; janela(); } });
+$("#j-fecha").addEventListener("click", () => janela(false));
+$("#j-min").addEventListener("click", () => { jan.min = !jan.min; janRender(); });
+$("#janela").addEventListener("click", e => {
+  const b = e.target.closest("[data-jab]"); if (b) { jan.aba = b.dataset.jab; jan.min = false; janRender(); return; }
+  const a = e.target.closest("[data-av]"); if (a) { const f = COD[avisos[+a.dataset.av].f]; if (f) ir(f); }
+});
+const intervalo = Math.max(500, +(new URLSearchParams(location.search).get("intervalo")) || 30000);
+let iNova = 0;
+setInterval(() => {
+  const n = Q.novas[iNova++ % Q.novas.length], d = new Date();
+  avisos.unshift({ f: n.f, nivel: n.nivel, texto: n.texto, h: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), novo: true });
+  if (!vendoAvisos()) naoLidos++;
+  janRender();
+  const b = $("#b-avisos"); b.classList.remove("pisca"); void b.offsetWidth; b.classList.add("pisca");
+}, intervalo);
+
+/* ---------- ⓘ: popover ---------- */
+let popAberto = null;
+function fecharPop() { if (popAberto) { popAberto.el.remove(); popAberto.btn?.setAttribute("aria-expanded", "false"); popAberto = null; } }
+function abrirPop(btn, html) {
+  fecharPop();
+  const el = document.createElement("div"); el.className = "pop"; el.innerHTML = html; el.setAttribute("role", "dialog");
+  document.body.appendChild(el);
+  const r = btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  let x = Math.min(r.right - w, innerWidth - w - 12); x = Math.max(12, x);
+  let y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  el.style.left = x + "px"; el.style.top = y + "px";
+  btn.setAttribute("aria-expanded", "true"); popAberto = { el, btn };
+}
+function infoHtml(i) {
+  const p = [];
+  if (i.como) p.push(`<p>${i.como}</p>`);
+  if (i.nota) p.push(`<p>${i.nota}</p>`);
+  if (i.fonte) p.push(`<p class="fraco">${i.fonte}</p>`);
+  return `<h3>${i.t}</h3>${p.join("")}`;
+}
+document.addEventListener("click", e => {
+  const ib = e.target.closest("[data-info]");
+  if (ib) { e.stopPropagation(); if (popAberto && popAberto.btn === ib) fecharPop(); else abrirPop(ib, infoHtml(INFO[ib.dataset.info])); return; }
+  if (popAberto && !e.target.closest(".pop")) fecharPop();
+}, true);
+
+/* ---------- maximizar painel (F) ---------- */
+let maxEl = null, ultimoPainel = null;
+document.addEventListener("focusin", e => { const p = e.target.closest?.(".painel"); if (p) ultimoPainel = p; });
+document.addEventListener("pointerdown", e => { const p = e.target.closest?.(".painel"); if (p) ultimoPainel = p; });
+function maximizar() {
+  const p = document.activeElement?.closest?.(".painel") || (ultimoPainel && document.contains(ultimoPainel) ? ultimoPainel : $("#m-area .painel"));
+  if (!p) return;
+  if (maxEl === p) { desmax(); return; }
+  desmax(); maxEl = p; p.classList.add("max");
+  const v = document.createElement("div"); v.className = "veu"; v.id = "veu"; v.addEventListener("click", desmax); document.body.appendChild(v);
+  p.focus({ preventScroll: true });
+}
+function desmax() { if (maxEl) { maxEl.classList.remove("max"); maxEl = null; } $("#veu")?.remove(); }
+
+/* ---------- tema ---------- */
+function tema() {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t; try { localStorage.setItem("quantia-tema", t); } catch (e) { }
+}
+$("#b-tema").addEventListener("click", tema);
+
+/* ---------- modal: ajuda e busca ---------- */
+let modalEl = null;
+function fecharModal() { if (modalEl) { modalEl.remove(); modalEl = null; } }
+function modal(html, cls = "") {
+  fecharModal(); modalEl = document.createElement("div"); modalEl.className = "modal " + cls; modalEl.innerHTML = `<div class="caixa" role="dialog" aria-modal="true">${html}</div>`;
+  modalEl.addEventListener("click", e => { if (e.target === modalEl || e.target.closest("[data-fecha]")) fecharModal(); });
+  document.body.appendChild(modalEl); return modalEl;
+}
+const T = (...k) => k.map(x => `<span class="ch">${x}</span>`).join("");
+function ajuda() {
+  modal(`<header><h2>Atalhos</h2><button class="bt" data-fecha>Fechar <span class="ch">Esc</span></button></header>
+  <dl class="atalhos">
+    <dt>${T("0")}–${T("6")}</dt><dd>Trocar de função (0 é a Mesa)</dd>
+    <dt>${T("←", "→")}</dt><dd>Trocar de aba</dd>
+    <dt>${T("←", "↑", "↓", "→")}</dt><dd>Dentro de uma tabela: mover a célula ativa</dd>
+    <dt>${T("Enter")}</dt><dd>Abrir o detalhe da célula na janela do canto</dd>
+    <dt>${T("F")}</dt><dd>Maximizar o painel focado</dd>
+    <dt>${T("Esc")}</dt><dd>Voltar, fechar ou desfazer a digitação</dd>
+    <dt>${T("I")}</dt><dd>Abrir ou fechar a janela do canto</dd>
+    <dt>${T("T")}</dt><dd>Tema claro ou escuro</dd>
+    <dt>${T("/")}</dt><dd>Buscar: “band”, “res”, “nen 2029”</dd>
+    <dt>${T("?")}</dt><dd>Esta ajuda</dd>
+    <dt>${T("Tab")} ${T("Enter")}</dt><dd>Na curva do SE: andar à direita, descer um ano</dd>
+  </dl>`);
+}
+$("#b-ajuda").addEventListener("click", ajuda);
+
+const ALIAS = { inicio: "mesa inicio", band: "band bandeiras bandeira", risk: "risk pld diario dessem", nen: "nen descolamento desc ne n", hyd: "hyd hidrologia ena chuva", mkt: "mkt mercado bbce", res: "res research morning call" };
+function comandos() {
+  const L = [];
+  FUN.forEach(f => {
+    L.push({ rot: f.nome, sub: "função", chave: ALIAS[f.id], fazer: () => ir(f.id) });
+    f.abas.slice(1).forEach((a, i) => L.push({ rot: `${f.nome} · ${a}`, sub: "aba", chave: ALIAS[f.id] + " " + slug(a).replace(/-/g, " "), fazer: () => ir(f.id, i + 1) }));
+  });
+  Q.nen.curva.anos.forEach(y => L.push({ rot: `Curva do SE · ${y}`, sub: "Descolamento", chave: ALIAS.nen + " curva " + y, fazer: () => irCurva(y) }));
+  L.push({ rot: "Trocar tema", sub: "T", chave: "tema escuro claro", fazer: tema });
+  L.push({ rot: "Janela do canto", sub: "I", chave: "avisos janela detalhe", fazer: () => janela(true) });
+  L.push({ rot: "Atalhos", sub: "?", chave: "ajuda atalhos", fazer: () => setTimeout(ajuda) });
+  return L;
+}
+function filtrar(q) {
+  const toks = slug(q).split("-").filter(Boolean), L = comandos();
+  if (!toks.length) return L.filter(c => c.sub === "função");
+  return L.filter(c => { const w = c.chave.split(/\s+/).concat(slug(c.rot).split("-")); return toks.every(t => w.some(x => x.startsWith(t))); })
+    .sort((a, b) => (a.sub === "função" ? 0 : 1) - (b.sub === "função" ? 0 : 1)).slice(0, 8);
+}
+function busca() {
+  const m = modal(`<div class="busca"><input id="q" placeholder="Buscar função, aba ou ano" autocomplete="off" aria-label="Buscar"><ul id="q-l" role="listbox"></ul></div>`);
+  let sel = 0, res = [];
+  const ui = () => { $("#q-l", m).innerHTML = res.length ? res.map((c, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel}">${c.rot}<span class="pq">${c.sub}</span></li>`).join("") : `<li class="fraco">Nada encontrado</li>`; };
+  const q = $("#q", m);
+  const atual = () => { res = filtrar(q.value); sel = 0; ui(); };
+  const exec = i => { const c = res[i]; if (!c) return; fecharModal(); c.fazer(); };
+  q.addEventListener("input", atual);
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { sel = Math.min(res.length - 1, sel + 1); ui(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { sel = Math.max(0, sel - 1); ui(); e.preventDefault(); }
+    else if (e.key === "Enter") { exec(sel); e.preventDefault(); }
+    else if (e.key === "Escape") { fecharModal(); e.preventDefault(); }
+    e.stopPropagation();
+  });
+  $("#q-l", m).addEventListener("click", e => { const li = e.target.closest("[data-i]"); if (li) exec(+li.dataset.i); });
+  atual(); q.focus();
+}
+$("#b-busca").addEventListener("click", busca);
+
+/* ---------- células navegáveis (tabelas) ---------- */
+function moverCelula(td, k) {
+  const t = td.closest("table"), r = +td.dataset.r, c = +td.dataset.c;
+  const cs = $$("td.k[data-r]", t).filter(x => x.offsetParent);
+  let alvo = null;
+  if (k === "ArrowRight" || k === "ArrowLeft") { const s = k === "ArrowRight" ? 1 : -1; alvo = cs.filter(x => +x.dataset.r === r && (+x.dataset.c - c) * s > 0).sort((a, b) => (+a.dataset.c - c) * s - (+b.dataset.c - c) * s)[0]; }
+  else { const s = k === "ArrowDown" ? 1 : -1; alvo = cs.filter(x => +x.dataset.c === c && (+x.dataset.r - r) * s > 0).sort((a, b) => (+a.dataset.r - r) * s - (+b.dataset.r - r) * s)[0]; }
+  if (alvo) { td.tabIndex = -1; alvo.tabIndex = 0; alvo.focus(); }
+}
+function ativarCelulas(raiz) {
+  const cs = $$("td.k[data-r]", raiz); cs.forEach((c, i) => c.tabIndex = i === 0 ? 0 : -1);
+}
+document.addEventListener("click", e => {
+  const td = e.target.closest("td.k[data-r]"); if (!td || e.target.closest("input")) return;
+  $$("td.sel").forEach(x => x.classList.remove("sel")); td.classList.add("sel");
+  td.closest("table").querySelectorAll("td.k").forEach(x => x.tabIndex = -1); td.tabIndex = 0;
+  const f = DET[td.dataset.det]; if (f) f(td);
+});
+
+/* ---------- teclado ---------- */
+addEventListener("keydown", e => {
+  if (modalEl) { if (e.key === "Escape") { fecharModal(); e.preventDefault(); } return; }
+  const el = document.activeElement, emCampo = el && /^(INPUT|TEXTAREA)$/.test(el.tagName);
+  if (e.key === "Escape") {
+    if (popAberto) { fecharPop(); return; }
+    if (emCampo) return;
+    if (maxEl) { desmax(); return; }
+    if ($("#pers")) { $("#pers").remove(); return; }
+    return;
+  }
+  if (emCampo || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (el && el.matches && el.matches("td.k[data-r]")) {
+    if (/^Arrow/.test(k)) { moverCelula(el, k); e.preventDefault(); return; }
+    if (k === "Enter" || k === " ") { el.click(); e.preventDefault(); return; }
+  }
+  if (/^[0-6]$/.test(k)) { ir(FUN[+k].id); e.preventDefault(); return; }
+  if (k === "ArrowLeft" || k === "ArrowRight") {
+    const f = FUN.find(x => x.id === estado.fn); if (!f.abas.length) return;
+    const n = (estado.aba + (k === "ArrowRight" ? 1 : -1) + f.abas.length) % f.abas.length; ir(f.id, n); e.preventDefault(); return;
+  }
+  const kl = k.toLowerCase();
+  if (kl === "f") { maximizar(); e.preventDefault(); }
+  else if (kl === "i") { janela(); e.preventDefault(); }
+  else if (kl === "t") { tema(); e.preventDefault(); }
+  else if (k === "/") { busca(); e.preventDefault(); }
+  else if (k === "?") { ajuda(); e.preventDefault(); }
+});
+
+/* ---------- partida ---------- */
+render(); janRender();
+</script>
+</body>
+</html>

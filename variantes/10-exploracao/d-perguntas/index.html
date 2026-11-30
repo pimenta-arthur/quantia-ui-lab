@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantia · Perguntas</title>
+<script>
+(function () { var t; try { t = localStorage.getItem("quantia-tema"); } catch (e) {}
+  if (t !== "dark" && t !== "light") t = "light"; document.documentElement.setAttribute("data-theme", t); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Direção D · "Perguntas primeiro". Neutro frio + um acento só (teal profundo). */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #eaeff4;
+  --line: #dce3ea;
+  --line-2: #c3cdd8;
+  --ink: #13202c;
+  --ink-2: #47586a;
+  --ink-3: #718192;
+  --accent: #0c6b70;
+  --accent-2: #0a565a;
+  --accent-soft: #dcefef;
+  --accent-faixa: rgba(12, 107, 112, .12);
+  --on-accent: #ffffff;
+  --serie2: #6a5fa8;            /* N (segunda série), longe do teal e das bandeiras */
+  --serie2-soft: rgba(106, 95, 168, .16);
+  --sobe: #1c7a47;
+  --desce: #b5332b;
+  --f-verde: #3f9a5c;
+  --f-amarela: #e8b425;
+  --f-v1: #df6a2b;
+  --f-v2: #a3222d;
+  --on-am: #2a2205;
+  --on-flag: #ffffff;
+  --sombra: 0 1px 2px rgba(19, 32, 44, .05), 0 6px 24px rgba(19, 32, 44, .05);
+  --stick: 64px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a;
+  --surface: #151d25;
+  --surface-2: #1c2630;
+  --line: #26323e;
+  --line-2: #364553;
+  --ink: #e5ecf2;
+  --ink-2: #a8b5c2;
+  --ink-3: #7a8a99;
+  --accent: #4fbfbd;
+  --accent-2: #7ad3d1;
+  --accent-soft: #12383b;
+  --accent-faixa: rgba(79, 191, 189, .14);
+  --on-accent: #062224;
+  --serie2: #a99cf0;
+  --serie2-soft: rgba(169, 156, 240, .18);
+  --sobe: #55c487;
+  --desce: #f07a6f;
+  --f-verde: #4fae6c;
+  --f-amarela: #e9bb38;
+  --f-v1: #e8793b;
+  --f-v2: #c8434d;
+  --on-am: #2a2205;
+  --on-flag: #ffffff;
+  --sombra: none;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1760px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 44px); }
+kbd { font: 500 11px/1 "IBM Plex Mono", monospace; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 5px;
+  padding: 2px 5px; background: var(--surface); }
+
+/* ---------- topo ---------- */
+.top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; gap: 18px; height: 64px; }
+.logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); font-weight: 600;
+  font-size: 1.2rem; letter-spacing: -.01em; flex: none; }
+.logo i { width: 22px; height: 22px; border-radius: 7px; background: var(--accent); position: relative; }
+.logo i::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-accent);
+  font: 600 14px/1 "IBM Plex Sans"; font-style: normal; }
+.pills { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.pills::-webkit-scrollbar { display: none; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; color: var(--ink-2);
+  text-decoration: none; white-space: nowrap; font-weight: 500; font-size: 14.5px; }
+.pill:hover { background: var(--surface-2); color: var(--ink); }
+.pill.on { background: var(--accent); color: var(--on-accent); }
+.pill.on kbd { background: transparent; color: var(--on-accent); border-color: color-mix(in srgb, var(--on-accent) 45%, transparent); }
+.pill.fora { color: var(--ink-3); }
+.busca { position: relative; width: clamp(200px, 18vw, 320px); flex: none; }
+@media (max-width: 1500px) and (min-width: 901px) { .pill { padding: 7px 9px; font-size: 14px; gap: 6px; } .top-in { gap: 12px; } .tema .t-nome { display: none; } }
+.busca input { width: 100%; height: 40px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface);
+  color: var(--ink); padding: 0 44px 0 40px; font: 400 15px "IBM Plex Sans", sans-serif; outline: none; }
+.busca input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-faixa); }
+.busca svg { position: absolute; left: 14px; top: 12px; width: 16px; height: 16px; stroke: var(--ink-3); fill: none; stroke-width: 2; }
+.busca kbd { position: absolute; right: 12px; top: 11px; }
+.res { position: absolute; top: 46px; left: 0; right: 0; background: var(--surface); border: 1px solid var(--line-2);
+  border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.14); padding: 6px; display: none; max-height: 60vh; overflow-y: auto; }
+.res.on { display: block; }
+.res a { display: block; padding: 9px 12px; border-radius: 9px; color: var(--ink); text-decoration: none; }
+.res a:hover, .res a.sel { background: var(--accent-soft); }
+.res a small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.res .vazio { padding: 10px 12px; color: var(--ink-3); font-size: 14px; }
+.tema { flex: none; height: 40px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface);
+  padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+.tema:hover { color: var(--ink); border-color: var(--ink-3); }
+
+.sub { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap;
+  padding: 14px 0 0; font-size: 14px; color: var(--ink-3); }
+.crumb { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.crumb a { color: var(--ink-2); text-decoration: none; }
+.crumb a:hover { color: var(--accent); }
+.crumb b { color: var(--ink); font-weight: 500; }
+.crumb span.sep { color: var(--line-2); }
+.rodada { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ficticio { display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--ink-3); color: var(--ink-2);
+  border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 500; }
+.ficticio::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+
+@media (max-width: 900px) {
+  :root { --stick: 0px; }
+  .top { position: static; }
+  .top-in { flex-wrap: wrap; height: auto; padding: 10px 0; gap: 10px; }
+  .pills { order: 3; flex-basis: 100%; }
+  .tema kbd { display: none; }
+  .hero { padding: 22px 0 16px; }
+  .hero p.lead { font-size: .98rem; margin-top: 10px; }
+  .sub { padding-top: 10px; font-size: 13px; gap: 6px 14px; }
+  .busca { flex: 1; width: auto; min-width: 0; }
+  .busca kbd { display: none; }
+  .busca input { padding-right: 14px; }
+  .tema .t-nome { display: none; }
+}
+
+/* ---------- títulos de página ---------- */
+.hero { padding: clamp(28px, 5vw, 56px) 0 clamp(20px, 3vw, 32px); }
+.hero .eyebrow { font-size: 14px; color: var(--accent); font-weight: 600; margin: 0 0 8px; }
+.hero h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.1; letter-spacing: -.025em; font-weight: 600; margin: 0; max-width: 24ch; }
+.hero p.lead { color: var(--ink-2); font-size: clamp(1rem, 1.4vw, 1.15rem); max-width: 62ch; margin: 14px 0 0; }
+
+/* ---------- roteiro de perguntas (stepper) ---------- */
+.steps { position: sticky; top: var(--stick); z-index: 20; background: var(--bg); display: flex; gap: 6px; overflow-x: auto;
+  scrollbar-width: none; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.steps::-webkit-scrollbar { display: none; }
+.step { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px 6px 6px;
+  font-size: 14px; display: inline-flex; gap: 8px; align-items: center; cursor: pointer; color: var(--ink-2); white-space: nowrap; }
+.step i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); display: grid;
+  place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.step:hover { border-color: var(--line-2); color: var(--ink); }
+.step.on { border-color: var(--accent); color: var(--ink); }
+.step.on i { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- bloco-pergunta ---------- */
+.q { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: clamp(20px, 4vw, 72px);
+  padding: clamp(30px, 5vw, 60px) 0; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--stick) + 58px); }
+.q:last-of-type { border-bottom: 0; }
+.q-head { min-width: 0; }
+.q-k { font-size: 13.5px; color: var(--accent); font-weight: 600; margin: 0; display: flex; gap: 8px; align-items: center; }
+.q-k i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--accent); display: grid; place-items: center; font-size: 12px; }
+.q h2 { font-size: clamp(1.35rem, 2.1vw, 1.7rem); line-height: 1.22; letter-spacing: -.012em; font-weight: 600; margin: 10px 0 18px; }
+.big { font-size: clamp(2.3rem, 4.6vw, 3.5rem); font-weight: 600; line-height: 1.02; letter-spacing: -.03em; margin: 0; }
+.big .fl, .big-2 .fl { width: .5em; height: .5em; border-radius: 4px; vertical-align: .12em; margin-right: .22em; }
+.big small { display: block; margin-top: 10px; font-size: 1.02rem; line-height: 1.35; letter-spacing: 0; font-weight: 500; color: var(--ink-2); }
+.card .big small { display: inline; }
+.big-2 span { white-space: nowrap; }
+.big-2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; margin: 0; }
+.why { color: var(--ink-2); margin: 14px 0 0; max-width: 44ch; }
+.why b { color: var(--ink); font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: var(--surface-2); padding: 4px 11px;
+  font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.chip.sobe { color: var(--sobe); } .chip.desce { color: var(--desce); }
+.q-body { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.how { font-size: 13.5px; color: var(--ink-3); margin: 0; max-width: 90ch; }
+.how b { color: var(--ink-2); font-weight: 600; }
+.painel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(16px, 2.2vw, 28px); box-shadow: var(--sombra); min-width: 0; }
+.up { color: var(--sobe); } .dn { color: var(--desce); } .mut { color: var(--ink-3); }
+@media (max-width: 1000px) { .q { grid-template-columns: minmax(0, 1fr); } .why { max-width: 62ch; } }
+
+details.mais { border-top: 1px dashed var(--line-2); padding-top: 12px; }
+details.mais summary { cursor: pointer; color: var(--accent); font-weight: 500; font-size: 14.5px; list-style: none; display: inline-flex; gap: 8px; align-items: center; }
+details.mais summary::-webkit-details-marker { display: none; }
+details.mais summary::before { content: "+"; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+details.mais[open] summary::before { content: "−"; }
+details.mais[open] summary { margin-bottom: 14px; }
+
+/* abas (filtros sempre visíveis) */
+.abas { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
+.aba { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; cursor: pointer; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.aba:hover { color: var(--ink); }
+.aba.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+:root[data-theme="dark"] .aba.on { background: var(--line-2); }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.barra .ttl { font-weight: 600; font-size: 15px; }
+
+/* tabelas */
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table.t { border-collapse: collapse; width: 100%; table-layout: fixed; font: 400 13.5px/1.35 "IBM Plex Mono", monospace; }
+table.t th, table.t td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+table.t tr:last-child td, table.t tr:last-child th { border-bottom: 0; }
+table.t thead th { font: 500 13px "IBM Plex Sans", sans-serif; color: var(--ink-2); background: var(--surface-2); }
+table.t thead th small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 400; }
+table.t tbody th { text-align: left; font: 500 13.5px "IBM Plex Sans", sans-serif; color: var(--ink); position: sticky; left: 0; background: var(--surface); }
+table.t thead th:first-child { text-align: left; position: sticky; left: 0; z-index: 1; }
+table.t tbody th small { color: var(--ink-3); font-weight: 400; }
+table.t tr.sep th, table.t tr.sep td { border-top: 2px solid var(--line-2); }
+table.t td.of { color: var(--ink-3); }
+
+/* bandeiras */
+.fl { display: inline-block; width: .78em; height: .78em; border-radius: 3px; vertical-align: -.02em; margin-right: .3em; }
+.c0 { background: var(--f-verde); } .c1 { background: var(--f-amarela); } .c2 { background: var(--f-v1); } .c3 { background: var(--f-v2); }
+.leg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--ink-2); }
+.pr { display: grid; grid-template-columns: 92px minmax(0, 1fr) 130px; gap: 6px 14px; align-items: center; }
+.pr .m { font-weight: 500; font-size: 14.5px; }
+.pr .m small { display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 400; line-height: 1; }
+.pr .bar { display: flex; height: 30px; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.pr .bar span { display: grid; place-items: center; font-size: 12.5px; font-weight: 600; color: var(--on-flag); min-width: 0; overflow: hidden; }
+.pr .bar span.c1 { color: var(--on-am); }
+.pr .bar.of { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pr .v { font-size: 14.5px; white-space: nowrap; }
+.pr .v b { font-weight: 600; }
+.pr .row-hl .m { color: var(--accent); }
+@media (max-width: 560px) { .pr { grid-template-columns: 58px minmax(0, 1fr) 96px; gap: 6px 10px; } .pr .v { font-size: 13px; } .pr .m { font-size: 13.5px; } }
+
+/* gráfico svg */
+.svgbox { width: 100%; min-width: 0; }
+.svgbox svg { display: block; width: 100%; overflow: visible; }
+.svgbox text { font: 400 12px "IBM Plex Sans", sans-serif; fill: var(--ink-3); }
+
+/* halteres (o que mudou) */
+.db { display: grid; grid-template-columns: 76px minmax(0, 1fr) 84px; gap: 10px 14px; align-items: center; font-size: 14px; }
+.db .tr { position: relative; height: 22px; }
+.db .tr::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--surface-2); border-radius: 2px; }
+.db .ln { position: absolute; top: 9px; height: 4px; background: var(--accent); opacity: .5; border-radius: 2px; }
+.db .d { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; }
+.db .d.a { border: 2px solid var(--ink-3); background: var(--surface); }
+.db .d.b { background: var(--accent); }
+.db .x { text-align: right; white-space: nowrap; }
+.db .eixo { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); }
+@media (max-width: 560px) { .db { grid-template-columns: 54px minmax(0, 1fr) 70px; gap: 10px; font-size: 13px; } }
+
+/* custo */
+.custos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.custo { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--surface); }
+.custo .n { font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; margin-top: 4px; }
+.custo .n small { font-size: 12px; color: var(--ink-3); font-weight: 400; letter-spacing: 0; display: block; }
+.custo .nm { font-size: 14px; color: var(--ink-2); }
+@media (max-width: 700px) { .custos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* confiança */
+.grade46 { display: grid; grid-template-columns: repeat(23, minmax(0, 1fr)); gap: 4px; max-width: 620px; }
+.grade46 span { aspect-ratio: 1; border-radius: 4px; background: var(--accent); }
+.grade46 span.err { background: transparent; border: 1.5px solid var(--line-2); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--surface); }
+.stat .n { font-size: 1.55rem; font-weight: 600; letter-spacing: -.02em; }
+.stat p { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 700px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+
+/* descolamento */
+.curva { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.curva label { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); }
+.curva label span { font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.curva label span small { font-weight: 400; font-size: 11.5px; color: var(--ink-3); }
+.curva .inp { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); border-radius: 9px; padding: 0 10px; background: var(--bg); }
+.curva .inp:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-faixa); }
+.curva .inp em { font-style: normal; color: var(--ink-3); font-size: 13px; }
+.curva input { width: 100%; min-width: 0; border: 0; background: transparent; height: 38px; font: 500 17px "IBM Plex Sans", sans-serif; color: var(--ink); outline: none; font-variant-numeric: tabular-nums; }
+.curva label.der { background: var(--surface-2); }
+.curva label.ed { border-color: var(--accent); }
+@media (max-width: 1100px) { .curva { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .curva { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nota { font-size: 13.5px; color: var(--ink-2); background: var(--accent-soft); border-radius: 10px; padding: 9px 12px; margin: 0; }
+.btn { border: 1px solid var(--line-2); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; color: var(--ink-2); }
+.btn:hover { color: var(--ink); border-color: var(--ink-3); }
+
+.rg { display: grid; grid-template-columns: 64px minmax(0, 1fr) 128px; gap: 0 14px; align-items: center; }
+.rg .p { font-weight: 600; font-size: 14.5px; padding: 10px 0; }
+.rg .trk { position: relative; height: 40px; }
+.rg .trk .g { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.rg .trk .g.z { background: var(--line-2); width: 2px; }
+.rg .s { position: absolute; height: 9px; border-radius: 5px; }
+.rg .s.ne { top: 8px; background: var(--accent-faixa); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.rg .s.n { top: 23px; background: var(--serie2-soft); border: 1px solid color-mix(in srgb, var(--serie2) 45%, transparent); }
+.rg .j { position: absolute; width: 4px; margin-left: -2px; height: 15px; border-radius: 2px; }
+.rg .j.ne { top: 5px; background: var(--accent); } .rg .j.n { top: 20px; background: var(--serie2); }
+.rg .vv { font-size: 13.5px; text-align: right; line-height: 1.35; white-space: nowrap; }
+.rg .vv .ne { color: var(--accent); font-weight: 600; } .rg .vv .n { color: var(--serie2); font-weight: 600; }
+.rg .ax { position: relative; height: 18px; font-size: 11.5px; color: var(--ink-3); }
+.rg .ax span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.rg .hl { background: var(--accent-soft); border-radius: 8px; }
+.sw { display: inline-block; width: 14px; height: 8px; border-radius: 3px; margin-right: 6px; vertical-align: 1px; }
+@media (max-width: 560px) { .rg { grid-template-columns: 44px minmax(0, 1fr) 86px; gap: 0 8px; } .rg .vv { font-size: 12.5px; } .rg .p { font-size: 13px; } }
+
+.cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.col .ano { font-weight: 600; font-size: 14px; }
+.col .bars { display: flex; gap: 5px; height: 170px; align-items: flex-start; border-top: 2px solid var(--line-2); padding-top: 0; width: 100%; justify-content: center; }
+.col .b { width: min(26px, 38%); border-radius: 0 0 6px 6px; position: relative; }
+.col .b.ne { background: var(--accent); } .col .b.n { background: var(--serie2); }
+.col.just .b.ne { background: repeating-linear-gradient(135deg, var(--accent) 0 4px, transparent 4px 7px); border: 1.5px solid var(--accent); }
+.col.just .b.n { background: repeating-linear-gradient(135deg, var(--serie2) 0 4px, transparent 4px 7px); border: 1.5px solid var(--serie2); }
+.col .vals { font-size: 12.5px; text-align: center; line-height: 1.3; white-space: nowrap; }
+.col .vals .ne { color: var(--accent); } .col .vals .n { color: var(--serie2); }
+.col.just .ano { color: var(--accent); }
+@media (max-width: 480px) { .col .vals { font-size: 11px; } .col .ano { font-size: 12.5px; } .cols { gap: 4px; } }
+
+.cv { display: grid; gap: 22px; }
+.cv .lin { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; }
+.cv .lin > b { font-size: 15px; }
+.cv .esc { position: relative; height: 54px; }
+.cv .z { position: absolute; top: 10px; height: 18px; border-radius: 5px; }
+.cv .z.compra { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.cv .z.venda { background: var(--serie2-soft); }
+.cv .z.meio { background: repeating-linear-gradient(90deg, var(--line) 0 2px, transparent 2px 6px); }
+.cv .mk { position: absolute; top: 4px; width: 2px; height: 30px; background: var(--ink); }
+.cv .lb { position: absolute; top: 34px; font-size: 12px; white-space: nowrap; transform: translateX(-50%); }
+.cv .lb.l { left: 0 !important; transform: none; } .cv .lb.r { left: auto !important; right: 0; transform: none; }
+
+/* ---------- início ---------- */
+.grid-q { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px 18px; display: flex;
+  flex-direction: column; gap: 10px; text-decoration: none; color: inherit; box-shadow: var(--sombra); min-width: 0; position: relative; }
+.card:hover { border-color: var(--accent); }
+.card .tp { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.card .tp .fora { margin-left: auto; font-size: 12px; }
+.card h3 { margin: 2px 0 6px; font-size: 1.2rem; line-height: 1.28; font-weight: 600; letter-spacing: -.01em; }
+.card .ans { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card .ans .big { font-size: clamp(2.1rem, 3.4vw, 2.8rem); }
+.card .ans .lbl { color: var(--ink-2); font-size: 14.5px; }
+.card .dt { color: var(--ink-2); font-size: 14.5px; margin: 0; }
+.card .ft { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.card .ver { color: var(--accent); font-weight: 500; font-size: 14.5px; white-space: nowrap; }
+.card.fora-ex { background: transparent; box-shadow: none; }
+.card.fora-ex .ver { color: var(--ink-3); }
+.conf { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); }
+.conf .dots { display: inline-flex; gap: 2px; }
+.conf .dots i { width: 6px; height: 12px; border-radius: 2px; background: var(--line-2); }
+.conf .dots i.on { background: var(--accent); }
+.secao { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin: clamp(36px, 5vw, 56px) 0 16px; }
+.secao h2 { margin: 0; font-size: clamp(1.35rem, 2.1vw, 1.7rem); font-weight: 600; letter-spacing: -.012em; }
+.alertas { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.alertas li { display: grid; grid-template-columns: 110px 140px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.alertas li:last-child { border-bottom: 0; }
+.alertas .qd { color: var(--ink-3); font-size: 14px; }
+.alertas .fn { font-size: 13.5px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+.alertas .fn i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); flex: none; }
+.alertas li.alto .fn i { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-faixa); }
+.alertas .tx { min-width: 0; }
+.alertas li.alto .tx { font-weight: 500; }
+.alertas a { font-size: 14px; white-space: nowrap; text-decoration: none; }
+@media (max-width: 760px) {
+  .alertas li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 16px; }
+  .alertas .qd { grid-column: 1; grid-row: 1; font-size: 13px; }
+  .alertas .fn { grid-column: 2; grid-row: 1; justify-content: end; }
+  .alertas .tx { grid-column: 1 / -1; }
+  .alertas a { grid-column: 1 / -1; }
+}
+
+/* ---------- fora da exploração ---------- */
+.fora-box { max-width: 640px; margin: clamp(40px, 8vw, 96px) auto; text-align: center; }
+.fora-box .big-2 { margin: 10px 0 12px; }
+
+/* ---------- metodologia ---------- */
+.doc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); padding-bottom: 80px; }
+.toc { position: sticky; top: calc(var(--stick) + 24px); align-self: start; }
+.toc p { font-size: 13px; color: var(--ink-3); margin: 0 0 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.toc a { display: flex; gap: 10px; padding: 7px 0 7px 14px; margin-left: -2px; border-left: 2px solid transparent; color: var(--ink-2); text-decoration: none; font-size: 14.5px; line-height: 1.35; }
+.toc a i { font-style: normal; color: var(--ink-3); font-weight: 600; }
+.toc a:hover { color: var(--ink); }
+.toc a.on { border-left-color: var(--accent); color: var(--ink); font-weight: 500; }
+.toc a.on i { color: var(--accent); }
+.leitura { font-size: 1.07rem; line-height: 1.72; min-width: 0; }
+.leitura .cap { display: grid; grid-template-columns: minmax(0, 70ch) minmax(200px, 300px); gap: 0 clamp(32px, 4vw, 72px); align-items: start; }
+.leitura .cap > .txt { min-width: 0; }
+.nota-m { margin-top: 44px; border-left: 2px solid var(--accent); padding: 4px 0 4px 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.nota-m b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+.nota-m a { text-decoration: none; font-weight: 500; }
+@media (max-width: 1250px) { .leitura .cap { grid-template-columns: minmax(0, 70ch); } .nota-m { margin: 6px 0 0; } }
+.leitura .cap { padding: 8px 0 28px; scroll-margin-top: calc(var(--stick) + 24px); }
+.leitura .cap + .cap { border-top: 1px solid var(--line); padding-top: 36px; }
+.leitura .num { font-size: 14px; color: var(--accent); font-weight: 600; margin: 0; }
+.leitura h2 { font-size: 1.55rem; line-height: 1.25; margin: 4px 0 14px; font-weight: 600; letter-spacing: -.012em; }
+.leitura p { margin: 0 0 1em; color: var(--ink); }
+.leitura .formula { font: 500 1.05rem "IBM Plex Mono", monospace; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 14px 18px; margin: 0 0 1em; overflow-x: auto; white-space: nowrap; }
+.leitura dl { margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px 18px; }
+.leitura dt { font-weight: 600; }
+.leitura dd { margin: 0; color: var(--ink-2); }
+.leitura .volta { display: inline-flex; gap: 8px; margin-top: 4px; font-size: 15px; }
+.progresso { position: fixed; left: 0; top: 0; height: 3px; background: var(--accent); z-index: 40; width: 0; }
+@media (max-width: 900px) {
+  .doc { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .leitura dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .leitura dd { margin-bottom: 10px; }
+}
+
+/* ---------- rodapé ---------- */
+.pager { display: flex; justify-content: space-between; gap: 12px; padding: 28px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.pager a { text-decoration: none; font-weight: 500; }
+.rodape { padding: 22px 0 40px; color: var(--ink-3); font-size: 13px; display: flex; gap: 8px 18px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.rodape span { display: inline-flex; gap: 6px; align-items: center; }
+@media (max-width: 900px) { .rodape .tecl { display: none; } }
+</style>
+</head>
+<body>
+<div class="progresso" id="progresso"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#inicio" aria-label="Quantia, início"><i></i>quantia</a>
+    <nav class="pills" id="pills" aria-label="Funções"></nav>
+    <div class="busca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Pergunte…" autocomplete="off" aria-label="Buscar perguntas">
+      <kbd>/</kbd>
+      <div class="res" id="res" role="listbox"></div>
+    </div>
+    <button class="tema" id="tema" type="button" aria-label="Trocar tema"><span id="temaIc">◐</span><span class="t-nome" id="temaNome">Escuro</span><kbd>T</kbd></button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="sub">
+    <div class="crumb" id="crumb"></div>
+    <div class="rodada"><span id="rodada"></span><span class="ficticio">dados fictícios</span></div>
+  </div>
+</div>
+<main id="view"></main>
+<div class="wrap">
+  <footer class="rodape">
+    <span>Quantia · exploração D, perguntas primeiro</span>
+    <span>Todos os números são fictícios.</span>
+    <span class="tecl"><kbd>0</kbd> início <kbd>1</kbd>–<kbd>6</kbd> funções <kbd>←</kbd><kbd>→</kbd> telas <kbd>J</kbd><kbd>K</kbd> perguntas <kbd>/</kbd> busca <kbd>T</kbd> tema <kbd>?</kbd> metodologia</span>
+  </footer>
+</div>
+
+<script src="../comum/dados.js"></script>
+<script>
+(function () {
+"use strict";
+const Q = window.QX, B = Q.band, N = Q.nen;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+/* ---------- números pt-BR ---------- */
+const NF = {};
+const nf = d => NF[d] || (NF[d] = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const MENOS = "−";
+function num(v, d = 0) { const s = nf(d).format(Math.abs(v)); return (v < 0 && s.replace(/[0,.]/g, "") !== "" ? MENOS : "") + s; }
+function sgn(v, d = 0) { const s = nf(d).format(Math.abs(v)); if (s.replace(/[0,.]/g, "") === "") return s; return (v > 0 ? "+" : MENOS) + s; }
+function brl(v, d = 0) { const s = nf(d).format(Math.abs(v)); return (v < 0 ? MENOS : "") + "R$ " + s; }
+function seta(v) { return v > 0 ? "▲" : v < 0 ? "▼" : "="; }
+function cls(v) { return v > 0 ? "up" : v < 0 ? "dn" : "mut"; }
+
+const CORES = ["Verde", "Amarela", "Vermelha 1", "Vermelha 2"];
+const fl = i => `<span class="fl c${i}"></span>`;
+const maisProv = p => p.indexOf(Math.max(...p));
+
+/* ---------- rotas ---------- */
+const FN = [
+  { r: "band", k: "1", cod: "BAND", ex: true },
+  { r: "nen", k: "2", cod: "NEN", ex: true },
+  { r: "risk", k: "3", cod: "RISK" },
+  { r: "hyd", k: "4", cod: "HYD" },
+  { r: "mkt", k: "5", cod: "MKT" },
+  { r: "res", k: "6", cod: "RES" },
+];
+FN.forEach(f => Object.assign(f, Q.funcoes.find(x => x.cod === f.cod)));
+const ORDEM = ["inicio", "band", "nen", "risk", "hyd", "mkt", "res", "met"];
+const NOMES = { inicio: "Início", met: "Metodologia" }; FN.forEach(f => NOMES[f.r] = f.nome);
+
+const ROTEIRO = {
+  band: [
+    ["resposta", "Qual vai ser a bandeira?", "Qual a resposta?"],
+    ["porque", "Por que essa cor?", "Por quê?"],
+    ["mudou", "O que mudou desde 08/11?", "O que mudou?"],
+    ["custo", "Quanto isso custa na conta de luz?", "Quanto custa?"],
+    ["confianca", "Quão confiável é essa previsão?", "Quão confiável?"],
+  ],
+  nen: [
+    ["curva", "Qual curva do SE você está usando?", "Qual curva?"],
+    ["descola", "Quanto o NE e o N descolam do SE?", "Quanto descola?"],
+    ["choque", "E se o SE subir R$ 10?", "E se…?"],
+    ["realizado", "O que aconteceu de fato desde 2021?", "O que aconteceu?"],
+    ["posicao", "Compro ou vendo o NE e o N 2027?", "Compra ou venda?"],
+  ],
+};
+
+/* ---------- topo ---------- */
+function montaPills(rota) {
+  const it = [`<a class="pill${rota === "inicio" ? " on" : ""}" href="#inicio"><kbd>0</kbd>Início</a>`]
+    .concat(FN.map(f => `<a class="pill${rota === f.r ? " on" : ""}${f.ex ? "" : " fora"}" href="#${f.r}"><kbd>${f.k}</kbd>${f.nome}</a>`))
+    .concat([`<a class="pill${rota === "met" ? " on" : ""}" href="#met"><kbd>?</kbd>Metodologia</a>`]);
+  $("#pills").innerHTML = it.join("");
+  const on = $(".pill.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function montaCrumb(rota, atual) {
+  const p = [`<a href="#inicio">Início</a>`];
+  if (rota !== "inicio") p.push(`<span class="sep">›</span>`, atual ? `<a href="#${rota}">${NOMES[rota]}</a>` : `<b>${NOMES[rota]}</b>`);
+  else p[0] = `<b>Início</b>`;
+  if (atual) p.push(`<span class="sep">›</span>`, `<b>${atual}</b>`);
+  $("#crumb").innerHTML = p.join(" ");
+}
+$("#rodada").textContent = `Rodada ${Q.rodada.data} · anterior ${Q.rodada.anterior}`;
+
+/* ---------- blocos ---------- */
+function bloco(rota, i, cab, corpo) {
+  const [id, q, curta] = ROTEIRO[rota][i];
+  return `<section class="q" id="s-${id}" data-q="${q}">
+    <div class="q-head"><p class="q-k"><i>${i + 1}</i>${curta}</p><h2>${q}</h2>${cab}</div>
+    <div class="q-body">${corpo}</div></section>`;
+}
+function stepper(rota) {
+  return `<nav class="steps" aria-label="Roteiro de perguntas">${ROTEIRO[rota].map((s, i) =>
+    `<button class="step" type="button" data-ir="${s[0]}"><i>${i + 1}</i>${s[2]}</button>`).join("")}</nav>`;
+}
+function mais(rotulo, html) { return `<details class="mais"><summary>${rotulo}</summary>${html}</details>`; }
+function tabela(cabecas, linhas, primeira = 190, larg = 84) {
+  const min = primeira + cabecas.length * larg;
+  return `<div class="tw"><table class="t" style="min-width:${min}px"><colgroup><col style="width:${primeira}px">${cabecas.map(() => "<col>").join("")}</colgroup>
+    <thead><tr><th></th>${cabecas.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+    <tbody>${linhas.map(l => `<tr${l.sep ? ' class="sep"' : ""}><th>${l.r}</th>${l.c.map(c => `<td${c && c.of ? ' class="of"' : ""}>${c && c.h !== undefined ? c.h : c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+const MESES_CAB = B.meses.map((m, i) => B.oficial[i] ? `${m}<small>oficial</small>` : `${m}<small>projeção</small>`);
+
+/* ================= INÍCIO ================= */
+function vInicio() {
+  const pD = B.prob[1], aD = B.anterior[1], cD = maisProv(pD);
+  const card = f => {
+    let big, lbl, dt, mud, conf, nconf;
+    if (f.cod === "BAND") {
+      big = `${fl(cD)}${CORES[cD]}`; lbl = `${pD[cD]}% em ${B.meses[1]}`;
+      dt = `PLD esperado de ${brl(B.pld[1])} fica abaixo do gatilho de ${brl(B.gatilho[1])}. Amarela tem ${pD[1]}%.`;
+      mud = `<span class="chip sobe">▲ ${pD[0] - aD[0]} p.p. desde ${Q.rodada.anterior.slice(0, 5)}</span>`;
+      conf = `acerto de ${B.desempenho.acerto}%`; nconf = 4;
+    } else if (f.cod === "NEN") {
+      big = brl(N.ne.justo[0], 2); lbl = "NE 2027 contra o SE";
+      dt = `N 2027 a ${brl(N.n.justo[0], 2)}. Faixa do NE de ${brl(N.ne.min[0])} a ${brl(N.ne.max[0], 2)}.`;
+      mud = `<span class="chip">venda ancorada em 3 de 12 meses</span>`; conf = "faixa larga"; nconf = 2;
+    } else {
+      const m = f.sinal.match(/^(.*?)\s((?:[−-]?R\$\s?)?[\d.,]+(?:%(?: MLT)?)?)$/);
+      big = m ? m[2] : f.sinal; lbl = m ? m[1] : "";
+      const mm = f.detalhe.match(/^([▲▼].*?)(?: · (.*))?$/);
+      if (mm) { mud = `<span class="chip ${f.tom}">${mm[1]}</span>`; dt = mm[2] ? mm[2][0].toUpperCase() + mm[2].slice(1) + "." : ""; }
+      else { mud = ""; dt = f.detalhe + "."; }
+      conf = ""; nconf = 0;
+    }
+    const dots = nconf ? `<span class="conf" title="Confiança"><span class="dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= nconf ? "on" : ""}"></i>`).join("")}</span>${conf}</span>` : "";
+    return `<a class="card${f.ex ? "" : " fora-ex"}" href="#${f.r}" data-busca="${(f.pergunta + " " + f.nome + " " + f.longo + " " + f.cod).toLowerCase()}">
+      <div class="tp"><kbd>${f.k}</kbd>${f.nome}${f.ex ? "" : `<span class="fora">fora desta exploração</span>`}</div>
+      <h3>${f.pergunta}</h3>
+      <div class="ans"><p class="big">${big}</p><span class="lbl">${lbl}</span></div>
+      <p class="dt">${dt}</p>
+      <div class="meta" style="margin-top:4px">${mud}${dots}</div>
+      <div class="ft"><span class="mut" style="font-size:13px">${f.longo}</span><span class="ver">ver por quê ›</span></div></a>`;
+  };
+  const nAlto = Q.alertas.filter(a => a.nivel === "alto").length;
+  const fnNome = c => (FN.find(f => f.cod === c) || {}).nome || c;
+  const fnRota = c => (FN.find(f => f.cod === c) || {}).r || "inicio";
+  return `<div class="wrap">
+    <section class="hero"><p class="eyebrow">Briefing de 15/11/26</p>
+      <h1>Seis perguntas que a mesa faz, respondidas antes do café.</h1>
+      <p class="lead">Cada cartão traz a resposta da rodada de hoje, uma linha de porquê e o quanto mudou desde ${Q.rodada.anterior}. Toque em uma pergunta para ver o raciocínio completo.</p></section>
+    <div class="grid-q" id="cards">${FN.map(card).join("")}</div>
+    <p class="how" id="semres" style="display:none;margin-top:12px">Nenhuma pergunta do briefing bate com a busca.</p>
+    <div class="secao"><h2>O que mudou hoje</h2>
+      <div class="abas" id="fAlertas">
+        <button class="aba on" data-f="todos">Todos (${Q.alertas.length})</button>
+        <button class="aba" data-f="alto">Pedem atenção (${nAlto})</button>
+        <button class="aba" data-f="BAND">Bandeiras</button>
+        <button class="aba" data-f="NEN">Descolamento</button>
+      </div></div>
+    <ul class="alertas" id="alertas">${Q.alertas.map(a => `<li class="${a.nivel}" data-f="${a.f}" data-n="${a.nivel}">
+      <span class="qd">${a.quando}</span><span class="fn"><i></i>${fnNome(a.f)}</span><span class="tx">${a.texto}</span>
+      <a href="#${fnRota(a.f)}">abrir ›</a></li>`).join("")}</ul>
+    <p class="how" style="margin-top:10px">Ponto cheio: pede atenção da mesa. Horários da publicação de cada modelo.</p>
+    <div style="height:48px"></div></div>`;
+}
+function ligaInicio() {
+  $$("#fAlertas .aba").forEach(b => b.onclick = () => {
+    $$("#fAlertas .aba").forEach(x => x.classList.toggle("on", x === b));
+    const f = b.dataset.f;
+    $$("#alertas li").forEach(li => li.style.display = (f === "todos" || li.dataset.f === f || li.dataset.n === f) ? "" : "none");
+  });
+  filtraCards($("#q").value);
+}
+function filtraCards(t) {
+  const cards = $$("#cards .card"); if (!cards.length) return;
+  const n = norm(t); let vis = 0;
+  cards.forEach(c => { const ok = !n || norm(c.dataset.busca).includes(n); c.style.display = ok ? "" : "none"; if (ok) vis++; });
+  const s = $("#semres"); if (s) s.style.display = vis ? "none" : "";
+}
+
+/* ================= BANDEIRAS ================= */
+let cenSel = 0;
+function vBand() {
+  const pD = B.prob[1], cD = maisProv(pD), aD = B.anterior[1];
+  // 1 · resposta
+  const linhas = B.meses.map((m, i) => {
+    const p = B.prob[i], c = maisProv(p);
+    return `<div class="m">${m}<small>${B.oficial[i] ? "oficial" : "projeção"}</small></div>
+      <div class="bar${B.oficial[i] ? " of" : ""}" title="${CORES.map((n, k) => n + " " + p[k] + "%").join(" · ")}">${p.map((v, k) => v ? `<span class="c${k}" style="width:${v}%">${v >= 14 ? v + "%" : ""}</span>` : "").join("")}</div>
+      <div class="v">${fl(c)}<b>${CORES[c]}</b> ${p[c]}%</div>`;
+  }).join("");
+  const r1 = bloco("band", 0,
+    `<p class="big">${fl(cD)}${CORES[cD]} <small>em ${B.meses[1]}</small></p>
+     <p class="why">Chance de <b>${pD[cD]}%</b>. Novembro já é oficial (<b>Amarela</b>); a primeira verde provável é <b>${B.meses[1]}</b> e o verde domina até abril.</p>
+     <div class="meta"><span class="chip sobe">▲ ${pD[0] - aD[0]} p.p. desde ${Q.rodada.anterior.slice(0, 5)}</span><span class="chip">Amarela ${pD[1]}%</span></div>`,
+    `<div class="painel"><div class="barra" style="margin-bottom:14px"><span class="ttl">Chance de cada cor, mês a mês</span>
+       <div class="leg">${CORES.map((n, k) => `<span>${fl(k)}${n}</span>`).join("")}</div></div>
+       <div class="pr">${linhas}</div></div>
+     <p class="how"><b>Como ler:</b> cada barra soma 100% e mostra a parcela das 15 séries hidrológicas que cai em cada cor. À direita, a cor mais provável. A barra contornada é a bandeira oficial já anunciada pela ANEEL.</p>
+     ${mais("mostrar a tabela completa", tabela(MESES_CAB, [
+       ...CORES.map((n, k) => ({ r: `${fl(k)}${n} <small>%</small>`, c: B.prob.map((p, i) => ({ h: p[k] ? String(p[k]) : "–", of: B.oficial[i] })) })),
+       { r: "GSF projetado", c: B.gsf.map(v => num(v, 2)), sep: true },
+       { r: "PLD esperado <small>R$/MWh</small>", c: B.pld.map(v => num(v)) },
+       { r: "PLD gatilho <small>R$/MWh</small>", c: B.gatilho.map(v => v === null ? "qualquer" : num(v)) },
+     ]))}`);
+  // 2 · por quê
+  const r2 = bloco("band", 1, `<div id="porqueCab"></div>`,
+    `<div class="painel"><div class="barra" style="margin-bottom:10px"><span class="ttl">PLD por cenário hidrológico e gatilho de cada mês</span>
+       <div class="abas" id="abasCen">${B.cenarios.map((c, i) => `<button class="aba${i === cenSel ? " on" : ""}" data-i="${i}">${c.nome}</button>`).join("")}</div></div>
+       <div class="svgbox" id="grPld"></div>
+       <div class="leg" style="margin-top:8px"><span><span class="sw" style="background:var(--accent)"></span>cenário selecionado</span><span><span class="sw" style="background:var(--accent-faixa)"></span>faixa entre seco e úmido</span><span><span class="sw" style="background:var(--ink);height:3px"></span>PLD gatilho</span></div></div>
+     <p class="how"><b>Como ler:</b> se o PLD do mês passa do traço do gatilho, a cor piora. Quando o GSF passa de 0,96 não há gatilho: é verde com qualquer preço. Troque o cenário para ver "e se ficar seco?".</p>
+     <div id="tabCen"></div>`);
+  // 3 · o que mudou
+  const db = B.meses.map((m, i) => {
+    const a = B.anterior[i][0], b = B.prob[i][0], d = b - a, lo = Math.min(a, b), hi = Math.max(a, b);
+    return `<div>${m}</div><div class="tr"><span class="ln" style="left:${lo}%;width:${hi - lo}%"></span><span class="d a" style="left:${a}%"></span><span class="d b" style="left:${b}%"></span></div>
+      <div class="x ${cls(d)}">${d ? seta(d) + " " + sgn(d) + " p.p." : "igual"}</div>`;
+  }).join("");
+  const r3 = bloco("band", 2,
+    `<p class="big">${sgn(pD[0] - aD[0])} <small>p.p. no verde de ${B.meses[1]}</small></p>
+     <p class="why">De <b>${aD[0]}%</b> para <b>${pD[0]}%</b>: uma série a mais, de 15, caiu no verde. É um sinal, mas pequeno. Os outros meses mexeram 3 p.p. ou menos.</p>
+     <div class="meta"><span class="chip">rodada ${Q.rodada.anterior} → ${Q.rodada.data.slice(0, 8)}</span></div>`,
+    `<div class="painel"><div class="barra" style="margin-bottom:14px"><span class="ttl">Chance de Verde: ${Q.rodada.anterior.slice(0, 5)} ○ → 15/11 ●</span></div>
+       <div class="db"><div></div><div class="eixo"><span>0%</span><span>50%</span><span>100%</span></div><div></div>${db}</div></div>
+     ${mais("mostrar a tabela completa", tabela(MESES_CAB, [
+       { r: `Verde em ${Q.rodada.anterior.slice(0, 5)} <small>%</small>`, c: B.anterior.map(p => p[0]) },
+       { r: "Verde em 15/11 <small>%</small>", c: B.prob.map(p => p[0]) },
+       { r: "Variação <small>p.p.</small>", c: B.prob.map((p, i) => ({ h: `<span class="${cls(p[0] - B.anterior[i][0])}">${sgn(p[0] - B.anterior[i][0])}</span>` })) },
+       { r: `Amarela em ${Q.rodada.anterior.slice(0, 5)} <small>%</small>`, c: B.anterior.map(p => p[1]), sep: true },
+       { r: "Amarela em 15/11 <small>%</small>", c: B.prob.map(p => p[1]) },
+       { r: `Cor mais provável`, c: B.prob.map(p => ({ h: `${fl(maisProv(p))}${CORES[maisProv(p)].replace("Vermelha ", "V")}` })), sep: true },
+     ]))}`);
+  // 4 · custo
+  const ad = B.adicional, adv = CORES.map(c => ad[c]);
+  const esp = B.prob.map(p => p.reduce((s, v, k) => s + v / 100 * adv[k], 0));
+  const r4 = bloco("band", 3,
+    `<p class="big">${brl(esp[1], 2)} <small>por 100 kWh em ${B.meses[1]}</small></p>
+     <p class="why">É o adicional <b>esperado</b>, pesando cada cor pela chance. Se vier Verde, não há cobrança; se vier Amarela, a conta sobe <b>${brl(ad.Amarela, 3)}</b> a cada 100 kWh.</p>
+     <div class="meta"><span class="chip">casa de 200 kWh/mês: ${brl(esp[1] * 2, 2)}</span></div>`,
+    `<div class="custos">${CORES.map((c, k) => `<div class="custo"><div class="nm">${fl(k)}${c}</div><div class="n">${adv[k] ? brl(adv[k], 3) : "R$ 0"}<small>por 100 kWh</small></div></div>`).join("")}</div>
+     <p class="how"><b>Como ler:</b> adicional cobrado na conta de luz em cada cor, pela tabela vigente da ANEEL. Abaixo, o custo esperado por mês.</p>
+     ${tabela(MESES_CAB, [
+       { r: "Esperado <small>R$/100 kWh</small>", c: esp.map((v, i) => ({ h: num(v, 2), of: B.oficial[i] })) },
+       { r: "Casa de 200 kWh <small>R$/mês</small>", c: esp.map((v, i) => ({ h: num(v * 2, 2), of: B.oficial[i] })) },
+     ])}`);
+  // 5 · confiança
+  const D = B.desempenho, acertos = Math.round(D.acerto / 100 * D.meses), erros = [3, 9, 17, 22, 28, 33, 40, 44].slice(0, D.meses - acertos);
+  const r5 = bloco("band", 4,
+    `<p class="big">${D.acerto}% <small>de acerto</small></p>
+     <p class="why">A cor mais provável acertou a bandeira oficial em <b>${acertos} de ${D.meses} meses</b> reconstruídos só com a informação de cada data.</p>
+     <div class="meta"><span class="chip">cada série ≈ 7 p.p.</span><a class="chip" href="#met" style="text-decoration:none;color:var(--accent)">ler a metodologia ›</a></div>`,
+    `<div class="painel"><div class="barra" style="margin-bottom:14px"><span class="ttl">${D.meses} meses de teste: ● acertou · ○ errou</span></div>
+       <div class="grade46">${Array.from({ length: D.meses }, (_, i) => `<span class="${erros.includes(i) ? "err" : ""}"></span>`).join("")}</div></div>
+     <div class="stats">
+       <div class="stat"><div class="n">${D.acerto}%</div><p>acerto da cor mais provável</p></div>
+       <div class="stat"><div class="n">${num(D.erroGsf, 3)}</div><p>erro médio do GSF projetado</p></div>
+       <div class="stat"><div class="n">15</div><p>séries por mês; uma série vale cerca de 7 p.p.</p></div></div>
+     <p class="how"><b>Como ler:</b> uma mudança de 62% para 69% é uma série a mais. Diferenças menores que 7 p.p. entre rodadas são ruído do sorteio, não sinal.</p>`);
+  return `<div class="wrap"><section class="hero"><p class="eyebrow">1 · Bandeiras · ${B.meses[0]} a ${B.meses[B.meses.length - 1]}</p>
+    <h1>Qual vai ser a bandeira tarifária?</h1>
+    <p class="lead">Cinco perguntas em sequência: a resposta, o porquê, o que mudou, quanto custa e quanto dá para confiar. Deck ${Q.rodada.deck}, chuva ECMWF de ${Q.rodada.ecmwf}.</p></section>
+    ${stepper("band")}${r1}${r2}${r3}${r4}${r5}${pager("band")}</div>`;
+}
+function corIndicada(pld, g) { return g === null || pld <= g ? 0 : 1; }
+function ligaBand() {
+  $$("#abasCen .aba").forEach(b => b.onclick = () => { cenSel = +b.dataset.i; $$("#abasCen .aba").forEach(x => x.classList.toggle("on", x === b)); atualizaCen(); });
+  atualizaCen();
+}
+function atualizaCen() {
+  const c = B.cenarios[cenSel], g = B.gatilho[1], p = c.pld[0], gsf = c.gsf[0];
+  const ok = p <= g, folga = g - p;
+  const nAm = c.pld.filter((v, i) => corIndicada(v, B.gatilho[i + 1])).length;
+  $("#porqueCab").innerHTML = `<p class="big">${ok ? brl(folga) : brl(-folga)} <small>${ok ? "de folga até o gatilho" : "acima do gatilho"}</small></p>
+    <p class="why">${cenSel === 0 ? "No cenário esperado" : "No cenário " + c.nome.toLowerCase()}, o GSF de ${B.meses[1]} fica em <b>${num(gsf, 2)}</b>, abaixo de 0,96: quem decide é o preço. O PLD de <b>${brl(p)}</b> está ${ok ? "abaixo" : "acima"} do gatilho de <b>${brl(g)}</b>, então ${ok ? "fica " + fl(0) + "<b>Verde</b>" : "vira " + fl(1) + "<b>Amarela</b>"}.</p>
+    <div class="meta"><span class="chip">ENA ${c.ena[0]}% da MLT</span><span class="chip">${nAm ? nAm + " de 6 meses passam do gatilho" : "nenhum mês passa do gatilho"}</span></div>`;
+  $("#tabCen").innerHTML = tabela(MESES_CAB, [
+    { r: "ENA do SIN <small>% MLT</small>", c: [{ h: "–", of: 1 }, ...c.ena] },
+    { r: "GSF", c: [{ h: num(B.gsf[0], 2), of: 1 }, ...c.gsf.map(v => num(v, 2))] },
+    { r: "PLD <small>R$/MWh</small>", c: [{ h: num(B.pld[0]), of: 1 }, ...c.pld.map(v => num(v))] },
+    { r: "PLD gatilho <small>R$/MWh</small>", c: [{ h: "–", of: 1 }, ...B.gatilho.slice(1).map(v => v === null ? "qualquer" : num(v))] },
+    { r: "Folga até o gatilho <small>R$</small>", c: [{ h: "–", of: 1 }, ...c.pld.map((v, i) => { const gg = B.gatilho[i + 1]; return gg === null ? "–" : { h: `<span class="${gg - v >= 0 ? "up" : "dn"}">${sgn(gg - v)}</span>` }; })] },
+    { r: "Cor indicada <small>simplificada</small>", c: [{ h: `${fl(1)}Amarela`, of: 1 }, ...c.pld.map((v, i) => { const k = corIndicada(v, B.gatilho[i + 1]); return { h: `${fl(k)}${CORES[k]}` }; })], sep: true },
+  ]);
+  desenhaPld();
+}
+function desenhaPld() {
+  const box = $("#grPld"); if (!box) return;
+  const W = Math.max(280, box.clientWidth), H = W < 500 ? 230 : 270, pl = 46, pr = 12, pt = 14, pb = 30;
+  const n = B.meses.length, x = i => pl + (W - pl - pr) * (i + .5) / n, y0 = 40, y1 = 300, y = v => pt + (H - pt - pb) * (1 - (v - y0) / (y1 - y0));
+  const serie = k => [B.pld[0], ...B.cenarios[k].pld];
+  const path = a => a.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+  const seco = serie(1), um = serie(2);
+  const area = path(seco) + " " + um.slice().reverse().map((v, j) => "L" + x(n - 1 - j).toFixed(1) + " " + y(v).toFixed(1)).join(" ") + " Z";
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="PLD por cenário e gatilho">`;
+  [50, 100, 150, 200, 250, 300].forEach(v => s += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`);
+  s += `<path d="${area}" style="fill:var(--accent-faixa)"/>`;
+  [0, 1, 2].filter(k => k !== cenSel).forEach(k => s += `<path d="${path(serie(k))}" style="fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:4 4"/>`);
+  s += `<path d="${path(serie(cenSel))}" style="fill:none;stroke:var(--accent);stroke-width:2.8"/>`;
+  serie(cenSel).forEach((v, i) => s += `<circle cx="${x(i)}" cy="${y(v)}" r="${i ? 4 : 5}" style="fill:${i ? "var(--accent)" : "var(--surface)"};stroke:${i ? "var(--surface)" : "var(--ink)"};stroke-width:2"/>`);
+  const hw = Math.min(22, (W - pl - pr) / n * .32);
+  B.gatilho.forEach((g, i) => { if (g === null) { if (i) s += `<text x="${x(i)}" y="${pt + 10}" text-anchor="middle" style="font-size:11px">sem gatilho</text>`; return; }
+    s += `<line x1="${x(i) - hw}" x2="${x(i) + hw}" y1="${y(g)}" y2="${y(g)}" style="stroke:var(--ink);stroke-width:3;stroke-linecap:round"/><text x="${x(i)}" y="${serie(cenSel)[i] > g ? y(g) + 17 : y(g) - 7}" text-anchor="middle" style="fill:var(--ink);font-weight:500">${g}</text>`; });
+  B.meses.forEach((m, i) => s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" style="${i === 1 ? "fill:var(--ink);font-weight:600" : ""}">${W < 520 ? m.slice(0, 3) : m}</text>`);
+  if (W < 460) s = s.replace(/>sem gatilho</g, ">–<");
+  box.innerHTML = s + "</svg>";
+}
+
+/* ================= DESCOLAMENTO ================= */
+let choqueSinal = 1;
+function vNen() {
+  const P = N.produtos;
+  const r1 = bloco("nen", 0,
+    `<p class="big">${brl(N.se[0])} <small>SE 2027</small></p>
+     <p class="why">Quatro produtos informados pela mesa e dois <b>derivados</b> (os semestres de 2027, tirados do ano e da sazonalidade). É a âncora de tudo o que vem abaixo.</p>
+     <div class="meta"><span class="chip">R$/MWh</span><span class="chip">rodada ${Q.rodada.data.slice(0, 8)}</span></div>`,
+    `<div class="curva" id="curva">${P.map((p, i) => `<label class="${N.seOrigem[i] === "derivado" ? "der" : ""}" data-i="${i}"><span>${p}<small>${N.seOrigem[i]}</small></span>
+       <span class="inp"><em>R$</em><input inputmode="decimal" value="${num(N.se[i])}" data-v="${num(N.se[i])}" aria-label="SE ${p}"></span></label>`).join("")}</div>
+     <div class="barra"><p class="nota" id="notaCurva">Edite qualquer valor para testar. Nesta exploração os resultados abaixo não recalculam.</p><button class="btn" id="restaura" type="button">restaurar curva</button></div>`);
+  const ext = -80, rgx = v => ((v - ext) / (0 - ext) * 100).toFixed(2) + "%";
+  const rg = `<div class="rg"><div></div><div class="ax">${[-80, -60, -40, -20, 0].map(v => `<span style="left:${rgx(v)}">${num(v)}</span>`).join("")}</div><div></div>
+    ${P.map((p, i) => `<div class="p">${p}</div><div class="trk${i === 0 ? " hl" : ""}">${[-80, -60, -40, -20].map(v => `<span class="g" style="left:${rgx(v)}"></span>`).join("")}<span class="g z" style="left:calc(100% - 2px)"></span>
+      <span class="s ne" style="left:${rgx(N.ne.min[i])};width:calc(${rgx(N.ne.max[i])} - ${rgx(N.ne.min[i])})"></span><span class="j ne" style="left:${rgx(N.ne.justo[i])}"></span>
+      <span class="s n" style="left:${rgx(N.n.min[i])};width:calc(${rgx(N.n.max[i])} - ${rgx(N.n.min[i])})"></span><span class="j n" style="left:${rgx(N.n.justo[i])}"></span></div>
+      <div class="vv"><span class="ne">NE ${num(N.ne.justo[i], 1)}</span><br><span class="n">N ${num(N.n.justo[i], 1)}</span></div>`).join("")}</div>`;
+  const r2 = bloco("nen", 1,
+    `<p class="big">${brl(N.ne.justo[0], 2)} <small>NE 2027</small></p>
+     <p class="big-2" style="margin-top:10px;color:var(--serie2)">${brl(N.n.justo[0], 2)} <small style="font-size:.5em;color:var(--ink-2);font-weight:500">N 2027</small></p>
+     <p class="why">Com o SE 2027 a ${brl(N.se[0])}, o preço justo do NE é <b>${brl(N.se[0] + N.ne.justo[0], 2)}</b> e o do N, <b>${brl(N.se[0] + N.n.justo[0], 2)}</b>. O 1º semestre descola mais; os anos distantes, menos.</p>
+     <div class="meta"><span class="chip">faixa NE ${brl(N.ne.min[0])} a ${brl(N.ne.max[0], 2)}</span></div>`,
+    `<div class="painel"><div class="barra" style="margin-bottom:12px"><span class="ttl">Descolamento contra o SE, R$/MWh</span>
+       <div class="leg"><span><span class="sw" style="background:var(--accent)"></span>NE justo e faixa</span><span><span class="sw" style="background:var(--serie2)"></span>N justo e faixa</span></div></div>${rg}</div>
+     <p class="how"><b>Como ler:</b> o traço forte é o descolamento justo; a barra clara vai do mínimo ao máximo do modelo. Mais à esquerda, mais barato que o SE. NE e N lado a lado, sempre na mesma escala.</p>
+     ${mais("mostrar a tabela completa", tabela(P, [
+       { r: "SE <small>R$/MWh</small>", c: N.se.map(v => num(v)) },
+       { r: "NE justo", c: N.ne.justo.map(v => num(v, 1)), sep: true }, { r: "NE mínimo", c: N.ne.min.map(v => num(v, 1)) }, { r: "NE máximo", c: N.ne.max.map(v => num(v, 1)) },
+       { r: "Preço NE <small>R$/MWh</small>", c: N.se.map((s, i) => num(s + N.ne.justo[i], 1)) },
+       { r: "N justo", c: N.n.justo.map(v => num(v, 1)), sep: true }, { r: "N mínimo", c: N.n.min.map(v => num(v, 1)) }, { r: "N máximo", c: N.n.max.map(v => num(v, 1)) },
+       { r: "Preço N <small>R$/MWh</small>", c: N.se.map((s, i) => num(s + N.n.justo[i], 1)) },
+     ], 180, 90))}`);
+  const r3 = bloco("nen", 2, `<div id="choqueCab"></div>`,
+    `<div class="barra"><div class="abas" id="abasChoque"><button class="aba on" data-s="1">SE +R$ 10</button><button class="aba" data-s="-1">SE −R$ 10</button></div>
+       <span class="mut" style="font-size:13.5px">choque igual em todos os produtos</span></div>
+     <div id="tabChoque"></div>
+     <p class="how"><b>Como ler:</b> NE e N acompanham só parte do movimento do SE, então o descolamento muda de tamanho. Para −R$ 10, usamos o mesmo efeito com sinal trocado (aproximação linear).</p>`);
+  const R = N.realizado, mx = 50, h = v => (Math.abs(v) / mx * 100).toFixed(1) + "%";
+  const cols = R.anos.map((a, i) => ({ a, ne: R.ne[i], n: R.n[i] })).concat([{ a: "2027", ne: N.ne.justo[0], n: N.n.justo[0], j: 1 }]);
+  const mNe = R.ne.reduce((s, v) => s + v, 0) / R.ne.length, mN = R.n.reduce((s, v) => s + v, 0) / R.n.length;
+  const maisFundo = R.ne.filter(v => v > N.ne.justo[0]).length;
+  const r4 = bloco("nen", 3,
+    `<p class="big">${brl(mNe, 2)} <small>NE, média 2021–2025</small></p>
+     <p class="why">O N ficou em <b>${brl(mN, 2)}</b> na média. O justo do NE 2027 (${brl(N.ne.justo[0], 2)}) é mais fundo que <b>${maisFundo} dos 5 anos</b>; só 2022 descolou mais.</p>
+     <div class="meta"><span class="chip">2021 foi o ano raso: ${brl(R.ne[0], 2)}</span></div>`,
+    `<div class="painel"><div class="barra" style="margin-bottom:14px"><span class="ttl">Descolamento realizado por ano e o justo de 2027</span>
+       <div class="leg"><span><span class="sw" style="background:var(--accent)"></span>NE</span><span><span class="sw" style="background:var(--serie2)"></span>N</span><span><span class="sw" style="background:repeating-linear-gradient(135deg,var(--ink-3) 0 3px,transparent 3px 5px)"></span>justo 2027</span></div></div>
+       <div class="cols">${cols.map(c => `<div class="col${c.j ? " just" : ""}"><div class="bars"><span class="b ne" style="height:${h(c.ne)}"></span><span class="b n" style="height:${h(c.n)}"></span></div>
+         <div class="vals"><span class="ne">${num(c.ne, 1)}</span><br><span class="n">${num(c.n, 1)}</span></div><div class="ano">${c.a}${c.j ? "*" : ""}</div></div>`).join("")}</div></div>
+     <p class="how"><b>Como ler:</b> barras para baixo a partir do zero (preço igual ao SE). * 2027 é o descolamento justo do modelo, não realizado.</p>`);
+  const cv = (rot, d, lo = -70) => {
+    const px = v => ((v - lo) / (0 - lo) * 100).toFixed(2) + "%";
+    return `<div class="lin"><b>${rot}</b><div class="esc">
+      <span class="z compra" style="left:0;width:${px(d.compra)}"></span><span class="z meio" style="left:${px(d.compra)};width:calc(${px(d.venda)} - ${px(d.compra)})"></span><span class="z venda" style="left:${px(d.venda)};right:0"></span>
+      <span class="mk" style="left:${px(d.compra)}"></span><span class="mk" style="left:${px(d.venda)}"></span>
+      <span class="lb l" style="left:${px(d.compra)}">compra até <b>${num(d.compra, 1)}</b></span><span class="lb r" style="left:${px(d.venda)}">venda a partir de <b>${num(d.venda, 1)}</b></span></div></div>`;
+  };
+  const CV = N.compraVenda;
+  const r5 = bloco("nen", 4,
+    `<p class="big-2">Compra o NE 2027 até <span style="color:var(--accent)">${brl(CV.ne2027.compra, 2)}</span></p>
+     <p class="big-2" style="margin-top:8px">vende a partir de <span style="color:var(--serie2)">${brl(CV.ne2027.venda, 2)}</span></p>
+     <p class="why">No N, compra até <b>${brl(CV.n2027.compra, 2)}</b> e vende a partir de <b>${brl(CV.n2027.venda, 2)}</b>. Entre os dois níveis, sem posição.</p>
+     <div class="meta"><span class="chip">venda ancorada no realizado em 3 de 12 meses</span></div>`,
+    `<div class="painel"><div class="barra" style="margin-bottom:16px"><span class="ttl">Zonas de compra e venda do descolamento 2027, R$/MWh</span>
+       <div class="leg"><span><span class="sw" style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></span>compra</span><span><span class="sw" style="background:var(--serie2-soft)"></span>venda</span></div></div>
+       <div class="cv">${cv("NE", CV.ne2027)}${cv("N", CV.n2027)}</div></div>
+     <p class="how"><b>Como ler:</b> a compra fica no descolamento justo; a venda, no máximo da faixa. Como a venda se apoia em poucos meses realizados, trate esse nível com mais cautela.</p>`);
+  return `<div class="wrap"><section class="hero"><p class="eyebrow">2 · Descolamento · NE e N contra o SE</p>
+    <h1>Quanto o NE e o N descolam do SE?</h1>
+    <p class="lead">Comece pela curva do SE que você está usando; daí saem o descolamento justo, a sensibilidade a choques, a comparação com o realizado e os níveis de compra e venda.</p></section>
+    ${stepper("nen")}${r1}${r2}${r3}${r4}${r5}${pager("nen")}</div>`;
+}
+function ligaNen() {
+  const ins = $$("#curva input");
+  const marca = () => { const ed = ins.filter(i => i.value.trim() !== i.dataset.v);
+    ins.forEach(i => i.closest("label").classList.toggle("ed", i.value.trim() !== i.dataset.v));
+    $("#notaCurva").textContent = ed.length ? `${ed.length} ${ed.length > 1 ? "valores editados" : "valor editado"}. Nesta exploração os resultados abaixo não recalculam.` : "Edite qualquer valor para testar. Nesta exploração os resultados abaixo não recalculam."; };
+  ins.forEach(i => i.addEventListener("input", marca));
+  $("#restaura").onclick = () => { ins.forEach(i => i.value = i.dataset.v); marca(); };
+  $$("#abasChoque .aba").forEach(b => b.onclick = () => { choqueSinal = +b.dataset.s; $$("#abasChoque .aba").forEach(x => x.classList.toggle("on", x === b)); atualizaChoque(); });
+  atualizaChoque();
+}
+function atualizaChoque() {
+  const s = choqueSinal, C = N.choque, P = N.produtos;
+  const dNe = C.ne.map(v => v * s), dN = C.n.map(v => v * s);
+  const novoNe = N.ne.justo[0] + dNe[0];
+  $("#choqueCab").innerHTML = `<p class="big">${sgn(dNe[0], 2)} <small>no descolamento do NE 2027</small></p>
+    <p class="why">${s > 0 ? "Se o SE 2027 subir" : "Se o SE 2027 cair"} R$ ${C.rs}, o NE vai de <b>${brl(N.ne.justo[0], 2)}</b> para <b>${brl(novoNe, 2)}</b>: ${s > 0 ? "encolhe" : "aumenta"} cerca de R$ 8 a cada R$ 10. O N reage um pouco mais (${sgn(dN[0], 2)}).</p>
+    <div class="meta"><span class="chip">preço NE 2027: ${brl(N.se[0] + N.ne.justo[0], 2)} → ${brl(N.se[0] + s * C.rs + novoNe, 2)}</span></div>`;
+  const c = v => ({ h: `<span class="${cls(v)}">${sgn(v, 1)}</span>` });
+  $("#tabChoque").innerHTML = tabela(P, [
+    { r: "SE com choque <small>R$/MWh</small>", c: N.se.map(v => num(v + s * C.rs)) },
+    { r: "Δ NE", c: dNe.map(c), sep: true },
+    { r: "NE justo novo", c: N.ne.justo.map((v, i) => num(v + dNe[i], 1)) },
+    { r: "Δ N", c: dN.map(c), sep: true },
+    { r: "N justo novo", c: N.n.justo.map((v, i) => num(v + dN[i], 1)) },
+  ], 180, 90);
+}
+
+/* ================= METODOLOGIA ================= */
+const GLOSS = [
+  ["GSF", "Generation Scaling Factor: geração das hidrelétricas dividida pela garantia física. Abaixo de 1, elas geram menos do que venderam."],
+  ["PLD", "Preço de Liquidação das Diferenças, o preço de curto prazo da energia, por submercado, em R$/MWh."],
+  ["ENA", "Energia Natural Afluente: quanta energia a chuva que chega aos rios conseguiria gerar."],
+  ["MLT", "Média de Longo Termo da ENA. “85% da MLT” quer dizer 15% abaixo do normal para o mês."],
+  ["PMO", "Programa Mensal da Operação do ONS, de onde vêm as projeções que a ANEEL usa."],
+  ["Ábaco", "Tabela da ANEEL que transforma GSF e PLD na cor da bandeira."],
+];
+const NOTAS = [
+  ["band/porque", "Por que essa cor?", "O gatilho de cada mês e o GSF aparecem no gráfico de PLD por cenário."],
+  ["band/porque", "Por que essa cor?", "Troque entre esperado, seco e úmido para ver os três caminhos."],
+  ["band/mudou", "O que mudou desde 08/11?", "Os +7 p.p. de dez/26 são exatamente uma série a mais no verde."],
+  ["band/confianca", "Quão confiável é essa previsão?", "Os 46 meses de teste estão desenhados um a um."],
+];
+function nota(i) { const n = NOTAS[i]; if (!n) return "";
+  return `<aside class="nota-m"><b>Onde isso aparece</b>${n[2]} <a href="#${n[0]}">${n[1]} ›</a></aside>`; }
+function vMet() {
+  const caps = Q.met.map((c, i) => ({ id: "c" + (i + 1), t: c.t, p: c.p })).concat([{ id: "c" + (Q.met.length + 1), t: "Glossário", g: 1 }]);
+  const par = t => {
+    const m = t.match(/^(.*?)(X = .*?\))\s(.*)$/);
+    if (!m) return `<p>${t}</p>`;
+    const dec = /^decide a cor\.\s*/.test(m[3]), resto = m[3].replace(/^decide a cor\.\s*/, "");
+    return `<p>${m[1].trim()}${dec ? " abaixo decide a cor:" : ""}</p><div class="formula">${m[2]}</div><p>${resto}</p>`;
+  };
+  return `<div class="wrap"><section class="hero"><p class="eyebrow">Metodologia · Forecast Bandeiras</p>
+    <h1>Como a previsão de bandeira é feita</h1>
+    <p class="lead">Um texto contínuo, para ler de cima a baixo em uns 3 minutos. Cada capítulo responde a uma pergunta das telas de Bandeiras.</p></section>
+    <div class="doc"><aside class="toc"><p>Capítulos</p><ol>${caps.map((c, i) => `<li><a href="#met/${c.id}" data-cap="${c.id}"><i>${i + 1}</i>${c.t}</a></li>`).join("")}</ol></aside>
+    <article class="leitura">${caps.map((c, i) => `<section class="cap" id="s-${c.id}"><div class="txt"><p class="num">Capítulo ${i + 1}</p><h2>${c.t}</h2>
+      ${c.g ? `<dl>${GLOSS.map(g => `<dt>${g[0]}</dt><dd>${g[1]}</dd>`).join("")}</dl>` : c.p.map(par).join("")}</div>${nota(i)}</section>`).join("")}
+      <a class="volta" href="#band">‹ voltar para Bandeiras</a></article></div></div>`;
+}
+
+/* ================= FORA ================= */
+function vFora(r) {
+  const f = FN.find(x => x.r === r);
+  return `<div class="wrap"><div class="fora-box"><p class="eyebrow" style="color:var(--accent);font-weight:600;font-size:14px;margin:0">${f.k} · ${f.nome}</p>
+    <p class="big-2">${f.pergunta}</p>
+    <p class="why" style="margin:0 auto 22px">${f.longo} está fora desta exploração. A resposta da rodada, para referência: <b>${f.sinal}</b> (${f.detalhe}).</p>
+    <a class="btn" href="#inicio" style="text-decoration:none">‹ voltar ao briefing</a></div></div>`;
+}
+
+function pager(r) {
+  const i = ORDEM.indexOf(r), a = ORDEM[i - 1], b = ORDEM[i + 1];
+  return `<nav class="pager"><a href="#${a}">← ${NOMES[a]}</a><a href="#${b}">${NOMES[b]} →</a></nav>`;
+}
+
+/* ---------- render ---------- */
+let rotaAtual = null, spy = null;
+function parse() { const h = (location.hash || "#inicio").slice(1).split("/"); let r = h[0] || "inicio"; if (!ORDEM.includes(r)) r = "inicio"; return { r, sub: h[1] }; }
+function render() {
+  const { r, sub } = parse();
+  if (r !== rotaAtual) {
+    rotaAtual = r;
+    const v = $("#view");
+    v.innerHTML = r === "inicio" ? vInicio() : r === "band" ? vBand() : r === "nen" ? vNen() : r === "met" ? vMet() : vFora(r);
+    montaPills(r); montaCrumb(r);
+    document.title = "Quantia · " + NOMES[r];
+    if (r === "inicio") ligaInicio(); if (r === "band") ligaBand(); if (r === "nen") ligaNen();
+    $$(".step").forEach(b => b.onclick = () => irPara(b.dataset.ir));
+    if (!sub) window.scrollTo({ top: 0, behavior: "instant" });
+    ligaSpy(r);
+  }
+  if (sub) requestAnimationFrame(() => irPara(sub, true));
+}
+function irPara(id, semHist) {
+  const el = document.getElementById("s-" + id); if (!el) return;
+  el.scrollIntoView({ behavior: semHist ? "instant" : "smooth", block: "start" });
+  if (!semHist) history.replaceState(null, "", "#" + rotaAtual + "/" + id);
+}
+function ligaSpy(r) {
+  const secs = $$(r === "met" ? ".cap" : ".q");
+  spy = () => {
+    const lim = Math.max(160, window.innerHeight * .35);
+    let at = null; secs.forEach(s => { if (s.getBoundingClientRect().top <= lim) at = s; });
+    if (!at && secs.length && r === "met") at = secs[0];
+    const id = at ? at.id.slice(2) : null;
+    if (r === "met") {
+      $$(".toc a").forEach(a => a.classList.toggle("on", a.dataset.cap === id));
+      const d = document.documentElement, p = d.scrollTop / Math.max(1, d.scrollHeight - d.clientHeight);
+      $("#progresso").style.width = (p * 100).toFixed(1) + "%";
+    } else {
+      $("#progresso").style.width = "0";
+      $$(".step").forEach(b => b.classList.toggle("on", b.dataset.ir === id));
+      const on = $(".step.on"), st = $(".steps"); if (on && st) { const l = on.offsetLeft - st.offsetLeft; if (l < st.scrollLeft || l + on.offsetWidth > st.scrollLeft + st.clientWidth) st.scrollLeft = l - 16; }
+      if (ROTEIRO[r]) montaCrumb(r, at ? at.dataset.q : null);
+    }
+  };
+  spy();
+}
+window.addEventListener("scroll", () => spy && spy(), { passive: true });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (rotaAtual === "band") desenhaPld(); }, 120); });
+window.addEventListener("hashchange", render);
+
+/* ---------- tema ---------- */
+function temaUI() { const d = document.documentElement.getAttribute("data-theme") === "dark";
+  $("#temaNome").textContent = d ? "Claro" : "Escuro"; $("#temaIc").textContent = d ? "☀" : "◐"; }
+function trocaTema() { const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("quantia-tema", t); } catch (e) {} temaUI(); }
+$("#tema").onclick = trocaTema; temaUI();
+
+/* ---------- busca "Pergunte…" ---------- */
+function norm(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
+const IDX = [];
+FN.forEach(f => IDX.push({ q: f.pergunta, d: f.nome + " · resposta: " + f.sinal, h: "#" + f.r, x: f.longo + " " + f.cod }));
+const KW = { porque: "gatilho GSF PLD cenário seco úmido ENA", mudou: "rodada anterior variação", custo: "adicional conta tarifa kWh", confianca: "acerto desempenho erro teste",
+  curva: "SE curva preço informado derivado", descola: "justo faixa mínimo máximo NE N", choque: "sensibilidade choque subir cair", realizado: "histórico 2021 2022 2023 2024 2025", posicao: "compra venda nível 2027" };
+["band", "nen"].forEach(r => ROTEIRO[r].forEach(s => IDX.push({ q: s[1], d: NOMES[r] + " · " + s[2], h: `#${r}/${s[0]}`, x: KW[s[0]] || "" })));
+Q.met.forEach((c, i) => IDX.push({ q: c.t, d: "Metodologia · capítulo " + (i + 1), h: `#met/c${i + 1}`, x: c.p.join(" ") }));
+GLOSS.forEach(g => IDX.push({ q: "O que é " + g[0] + "?", d: "Metodologia · glossário", h: `#met/c${Q.met.length + 1}`, x: g[1] }));
+const inp = $("#q"), res = $("#res"); let sel = 0, achados = [];
+function busca() {
+  const n = norm(inp.value); filtraCards(inp.value);
+  if (!n) { res.classList.remove("on"); return; }
+  const ws = n.split(/\s+/);
+  achados = IDX.filter(it => { const t = norm(it.q + " " + it.d + " " + it.x); return ws.every(w => t.includes(w)); }).slice(0, 8);
+  sel = 0;
+  res.innerHTML = achados.length ? achados.map((a, i) => `<a href="${a.h}" class="${i === sel ? "sel" : ""}">${a.q}<small>${a.d}</small></a>`).join("") : `<div class="vazio">Nenhuma pergunta com “${inp.value}”.</div>`;
+  res.classList.add("on");
+}
+inp.addEventListener("input", busca);
+inp.addEventListener("focus", () => { if (inp.value) busca(); });
+inp.addEventListener("keydown", e => {
+  if (e.key === "Escape") { inp.value = ""; busca(); inp.blur(); }
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && achados.length) { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + achados.length) % achados.length; $$("a", res).forEach((a, i) => a.classList.toggle("sel", i === sel)); }
+  if (e.key === "Enter" && achados[sel]) { e.preventDefault(); location.hash = achados[sel].h; res.classList.remove("on"); inp.blur(); }
+});
+res.addEventListener("click", e => { if (e.target.closest("a")) { res.classList.remove("on"); inp.blur(); } });
+document.addEventListener("click", e => { if (!e.target.closest(".busca")) res.classList.remove("on"); });
+
+/* ---------- teclado ---------- */
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  const k = e.key, mapa = { "0": "inicio", "9": "met", "?": "met" };
+  FN.forEach(f => mapa[f.k] = f.r);
+  if (mapa[k]) { e.preventDefault(); location.hash = mapa[k]; return; }
+  if (k === "t" || k === "T") { trocaTema(); return; }
+  if (k === "/") { e.preventDefault(); inp.focus(); return; }
+  if (k === "ArrowLeft" || k === "ArrowRight") {
+    const i = ORDEM.indexOf(rotaAtual), j = (i + (k === "ArrowRight" ? 1 : -1) + ORDEM.length) % ORDEM.length;
+    location.hash = ORDEM[j]; return;
+  }
+  if ((k === "j" || k === "k" || k === "J" || k === "K") && ROTEIRO[rotaAtual]) {
+    const ids = ROTEIRO[rotaAtual].map(s => s[0]), on = $(".step.on"), i = on ? ids.indexOf(on.dataset.ir) : -1;
+    const j = Math.max(0, Math.min(ids.length - 1, i + (k.toLowerCase() === "j" ? 1 : -1)));
+    irPara(ids[j]);
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>

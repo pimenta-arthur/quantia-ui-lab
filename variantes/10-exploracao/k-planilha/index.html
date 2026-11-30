@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantia · Planilha viva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+try{var t=localStorage.getItem('quantia-tema');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}
+</script>
+<style>
+:root{--bg:#ecebe8;--cell:#fff;--grid:#e3e5e8;--head:#e8ecf0;--headink:#56626e;--ink:#15191d;--mut:#667180;--acc:#1d5f86;--selbg:rgba(29,95,134,.14);--inbg:#e9f2f8;--amb:#a96300;--ambbg:#fff0cc;--up:#1d5f86;--dn:#a4571a;--bar:#f7f7f5;--line:#d3d7dc;--vd:#2e8b4f;--am:#d9a406;--v1:#c0392b;--v2:#7a1c1c;--shadow:0 8px 28px rgba(0,0,0,.2);--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+:root[data-theme=dark]{--bg:#12161b;--cell:#1b2128;--grid:#2a323b;--head:#232b34;--headink:#9aa6b2;--ink:#e6eaee;--mut:#8f9aa6;--acc:#6db5dd;--selbg:rgba(109,181,221,.17);--inbg:#1f2e3a;--amb:#e5a63c;--ambbg:#3b3018;--up:#6db5dd;--dn:#e0a05f;--bar:#171c22;--line:#303943;--vd:#4fb073;--am:#e3b72a;--v1:#e0624f;--v2:#b84a4a;--shadow:0 8px 28px rgba(0,0,0,.55)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+kbd{font:500 10.5px var(--mono);background:var(--head);color:var(--headink);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+#app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;overflow:hidden;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;height:100vh;height:100dvh}
+/* barra de título */
+#tit{display:flex;align-items:center;gap:10px;padding:0 12px;height:34px;background:var(--bar);border-bottom:1px solid var(--line);white-space:nowrap}
+#tit .marca{font-weight:600;letter-spacing:.01em}
+#tit .marca i{font-style:normal;color:var(--acc)}
+#tit .rod{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+#tit .fic{font-size:11px;border:1px solid var(--amb);color:var(--amb);border-radius:10px;padding:0 7px}
+#tit .sp{flex:1}
+.tb{height:24px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--cell);font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.tb:hover{border-color:var(--acc)}
+.badge{background:var(--acc);color:var(--cell);border-radius:8px;padding:0 5px;font:600 10.5px var(--mono);min-width:16px;text-align:center}
+.badge.zero{background:var(--head);color:var(--mut)}
+/* barra de fórmula */
+#fx{display:flex;align-items:stretch;height:32px;background:var(--cell);border-bottom:1px solid var(--line)}
+#nm{width:190px;flex:none;display:flex;align-items:center;padding:0 10px;font:500 12px var(--mono);border-right:1px solid var(--line);background:var(--bar);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fxi{display:flex;align-items:center;justify-content:center;width:34px;flex:none;color:var(--acc);font:italic 600 13px var(--mono);border-right:1px solid var(--line);cursor:pointer}
+#fxc{flex:1;min-width:0;padding:0 12px;display:flex;align-items:center;font-size:12.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fxc>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;width:100%}
+#fxc .fx{color:var(--mut)}
+/* área principal */
+#main{overflow:auto;padding:10px 12px 18px;position:relative}
+.frase{display:flex;align-items:stretch;background:var(--cell);border:1px solid var(--grid);margin-bottom:10px;max-width:1500px}
+.frase .rn{width:34px;flex:none;background:var(--head);color:var(--headink);font:11px var(--mono);display:flex;align-items:center;justify-content:center;border-right:1px solid var(--grid)}
+.frase div{padding:7px 12px;font-size:14.5px;line-height:1.4}
+.frase b{font-weight:600}
+.lin{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.tw{border:1px solid var(--line);background:var(--cell);overflow:auto;max-width:100%;position:relative}
+table.g{border-collapse:separate;border-spacing:0;font:12.5px var(--mono);font-variant-numeric:tabular-nums}
+table.g th,table.g td{height:23px;padding:0 8px;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);white-space:nowrap}
+table.g th.ch{background:var(--head);color:var(--headink);font:500 11.5px var(--sans);text-align:right;position:sticky;top:0;z-index:2;min-width:62px;border-bottom:1px solid var(--line)}
+table.g th.ch small{display:block;font-size:9.5px;color:var(--amb);line-height:1;margin-top:-2px}
+table.g th.ch{height:25px}
+table.g th.corner{background:var(--head);position:sticky;top:0;left:0;z-index:3;border-bottom:1px solid var(--line);font:500 11px var(--sans);color:var(--headink);text-align:left}
+table.g th.rh{background:var(--head);color:var(--headink);font:500 12px var(--sans);text-align:left;position:sticky;left:0;z-index:1;min-width:128px}
+table.g th.rh.sub{padding-left:20px;font-weight:400}
+table.g tr.grp th{background:var(--bar);color:var(--ink);font:600 11.5px var(--sans);text-align:left;letter-spacing:.01em;border-bottom:1px solid var(--line);position:sticky;left:0}
+table.g tr.grp.tog th{cursor:pointer;color:var(--acc)}
+table.g td.c{background:var(--cell);text-align:right;cursor:cell;user-select:none;min-width:62px}
+table.g td.e{background:var(--bar)}
+table.g td.c.t{text-align:left}
+table.g td.c.in{background:var(--inbg);cursor:text;position:relative}
+table.g td.c.in::after{content:"";position:absolute;right:0;top:0;border:4px solid transparent;border-top-color:var(--acc);border-right-color:var(--acc)}
+table.g td.c.alt{background:var(--ambbg);color:var(--amb);font-weight:600}
+table.g td.c.der{color:var(--mut);font-style:italic}
+table.g td.c.key{font-weight:600;box-shadow:inset 0 0 0 1.5px var(--acc)}
+table.g td.c.heat{background:color-mix(in srgb,var(--acc) calc(var(--h)*34%),var(--cell))}
+table.g td.c.sel{background:var(--selbg)!important}
+table.g td.c.act{outline:2px solid var(--acc);outline-offset:-2px;background:var(--cell)}
+table.g td.c.sel.act{background:var(--cell)!important}
+table.g td.c input{width:100%;min-width:56px;height:21px;border:0;outline:0;background:var(--cell);color:var(--ink);font:inherit;text-align:right;padding:0}
+table.g.cp td.c,table.g.cp th.ch{min-width:44px;padding:0 6px}
+table.g.cp th.rh{min-width:92px}
+i.up{color:var(--up);font-style:normal}
+i.dn{color:var(--dn);font-style:normal}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.dot.vd,.t-vd{background:var(--vd)} .dot.am,.t-am{background:var(--am)} .dot.v1,.t-v1{background:var(--v1)} .dot.v2,.t-v2{background:var(--v2)}
+.cv-vd{color:var(--vd);font-weight:600}.cv-am{color:var(--am);font-weight:600}.cv-v1{color:var(--v1);font-weight:600}.cv-v2{color:var(--v2);font-weight:600}
+/* objetos flutuantes (gráficos) */
+.obj{background:var(--cell);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:100%}
+.obj .oh{display:flex;justify-content:space-between;gap:10px;padding:3px 8px;font-size:11px;background:var(--head);color:var(--headink);border-bottom:1px solid var(--line)}
+.obj .oh span.lg{display:flex;gap:9px}
+.obj .oh i.l{display:inline-block;width:12px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.obj svg{display:block;width:100%;height:auto}
+.obj svg text{font:10px var(--mono);fill:var(--mut)}
+.obj svg .gl{stroke:var(--grid);stroke-width:1}
+.s1{stroke:var(--acc);fill:none;stroke-width:2}.s2{stroke:var(--mut);fill:none;stroke-width:1.6}.s3{stroke:var(--amb);fill:none;stroke-width:1.6;stroke-dasharray:4 3}
+.l1{color:var(--acc)}.l2{color:var(--mut)}.l3{color:var(--amb)}
+.fb{fill:var(--acc);opacity:.14}.bar1{fill:var(--acc)}.bar2{fill:var(--mut);opacity:.7}.bar3{fill:var(--amb)}
+/* blocos auxiliares */
+.tg{display:inline-flex;gap:6px;align-items:center;margin:2px 0 6px}
+.bt{height:24px;padding:0 10px;border:1px solid var(--line);background:var(--cell);border-radius:4px;font-size:12px}
+.bt:hover{border-color:var(--acc);color:var(--acc)}
+.tt{font:600 12px var(--sans);margin:2px 0 4px;color:var(--ink)}
+.sec{cursor:pointer;color:var(--acc);font:600 12px var(--sans);margin:6px 0 4px;display:block}
+.nota{color:var(--mut);font-size:12px;margin:2px 0 8px;max-width:78ch}
+.esq{background:var(--cell);border:1px dashed var(--line);padding:22px;color:var(--mut);max-width:620px}
+/* resumo */
+.pn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.blk{background:var(--cell);border:1px solid var(--line);min-width:0;display:flex;flex-direction:column}
+.blk>h3{margin:0;height:26px;display:flex;align-items:center;gap:7px;padding:0 8px;font:600 12px var(--sans);background:var(--head);color:var(--ink);border-bottom:1px solid var(--line);cursor:pointer}
+.blk>h3 .r{margin-left:auto;font-weight:400;color:var(--mut);font-size:11px}
+.blk .tw{border:0;border-bottom:1px solid var(--grid)}
+.blk .mini{padding:4px 6px 2px}
+.blk .mini svg{width:100%;height:auto;display:block}
+.blk .mini svg text{font:9.5px var(--mono);fill:var(--mut)}
+.blk p{margin:0;padding:4px 8px;font-size:11.5px;color:var(--mut)}
+/* documento */
+.doc{display:flex;gap:30px;align-items:flex-start;background:var(--cell);border:1px solid var(--line);padding:18px 22px;max-width:1000px}
+.doc nav{position:sticky;top:0;width:210px;flex:none;font-size:12.5px}
+.doc nav a{display:block;padding:4px 8px;border-left:2px solid var(--grid);color:var(--mut);text-decoration:none}
+.doc nav a.on{border-left-color:var(--acc);color:var(--ink);font-weight:600}
+.doc article{max-width:70ch;font-size:15px;line-height:1.65}
+.doc h2{font:600 15px var(--sans);margin:22px 0 6px;scroll-margin-top:12px}
+.doc h2:first-child{margin-top:0}
+.doc p{margin:0 0 10px}
+/* subabas, abas, status */
+#subs,#abas{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--bar)}
+#subs{height:28px;border-top:1px solid var(--line);padding-left:6px;gap:2px;align-items:flex-end}
+#subs button{height:24px;padding:0 12px;font-size:12px;color:var(--mut);border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;white-space:nowrap}
+#subs button.on{background:var(--cell);color:var(--acc);font-weight:600;border-color:var(--line);margin-bottom:-1px;height:25px}
+#abas{height:34px;border-top:1px solid var(--line);padding:0 6px;gap:2px;align-items:center}
+#abas button{height:26px;padding:0 12px 0 6px;display:flex;align-items:center;gap:7px;border-radius:4px;font-size:12.5px;white-space:nowrap;color:var(--headink)}
+#abas button .n{font:600 10.5px var(--mono);background:var(--head);border:1px solid var(--line);border-radius:3px;min-width:18px;text-align:center;color:var(--headink)}
+#abas button.on{background:var(--cell);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--acc)}
+#abas button.on .n{background:var(--acc);color:var(--cell);border-color:var(--acc)}
+#abas button:hover:not(.on){background:var(--head)}
+#sb{display:flex;align-items:center;gap:14px;height:24px;padding:0 12px;background:var(--acc);color:#fff;font-size:11.5px;white-space:nowrap;overflow:hidden}
+:root[data-theme=dark] #sb{background:#244a61;color:#e6eaee}
+#sb .at{opacity:.9;overflow:hidden;text-overflow:ellipsis}
+#sb .at kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:inherit}
+#sb .sp{flex:1}
+#sb .st{font-family:var(--mono)}
+#sb .st b{font-weight:600}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--cell);padding:5px 14px;border-radius:14px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+/* janela do canto */
+#jan{position:fixed;right:14px;bottom:100px;width:350px;max-width:calc(100vw - 28px);max-height:62vh;background:var(--cell);border:1px solid var(--acc);box-shadow:var(--shadow);border-radius:6px;display:none;flex-direction:column;z-index:40}
+#jan.on{display:flex}
+#jan header{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;background:var(--head);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;font:600 12px var(--sans)}
+#jan header .sp{flex:1}
+#jan .corpo{overflow:auto;padding:8px 10px;font-size:12.5px}
+#jan h4{margin:0 0 4px;font:600 11px var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+#jan .det{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--grid);line-height:1.5}
+#jan .av{display:flex;gap:7px;padding:5px 6px;border-left:3px solid var(--line);margin-bottom:4px;cursor:pointer;background:var(--bar)}
+#jan .av.alto{border-left-color:var(--amb)}
+#jan .av.novo{animation:pisca 1.6s ease-out}
+#jan .av .h{font:11px var(--mono);color:var(--mut);white-space:nowrap}
+#jan .av .f{font:600 10.5px var(--mono);color:var(--acc)}
+@keyframes pisca{0%,40%{background:var(--ambbg)}100%{background:var(--bar)}}
+#pal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:60}
+#pal.on{display:flex}
+#pal .cx{width:440px;max-width:calc(100vw - 24px);background:var(--cell);border:1px solid var(--acc);border-radius:6px;box-shadow:var(--shadow)}
+#pal input{width:100%;height:36px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:0 12px;font:14px var(--sans);outline:0}
+#pal ul{list-style:none;margin:0;padding:4px;max-height:300px;overflow:auto}
+#pal li{padding:6px 10px;border-radius:4px;cursor:pointer;display:flex;gap:8px}
+#pal li.on{background:var(--selbg)}
+#pal li span{color:var(--mut);margin-left:auto;font-size:11px}
+.fx2{font-family:var(--mono);color:var(--mut)}
+@media(max-width:1180px){.pn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.pn{grid-template-columns:minmax(0,1fr)}.doc{flex-direction:column;gap:10px;padding:12px}.doc nav{position:static;width:auto}#nm{width:104px}#sb .at{display:none}#tit .rod{display:none}#tit .fic{padding:0 5px}.frase div{font-size:13.5px}#tit .tb .tx{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="tit">
+    <span class="marca">Quantia <i>·</i> Planilha viva</span>
+    <span class="rod" id="rod"></span>
+    <span class="fic">dados fictícios</span>
+    <span class="sp"></span>
+    <button class="tb" id="bBusca" title="Busca e comandos (/ ou Ctrl+K)"><kbd>/</kbd><span class="tx">Buscar</span></button>
+    <button class="tb" id="bJan" title="Janela de detalhe e avisos (I)"><kbd>I</kbd><span class="tx">Avisos</span><span class="badge zero" id="bdg">0</span></button>
+    <button class="tb" id="bTema" title="Alternar tema (T)"><kbd>T</kbd><span class="tx" id="tTema">Escuro</span></button>
+  </div>
+  <div id="fx"><div id="nm"></div><div id="fxi" title="Como ler esta aba (ⓘ)">ƒx</div><div id="fxc"></div></div>
+  <div id="main"></div>
+  <div id="subs"></div>
+  <div id="abas"></div>
+  <div id="sb"></div>
+</div>
+<div id="jan" role="dialog" aria-label="Janela do canto"><header><span>Janela do canto</span><span class="badge zero" id="bdg2">0</span><span class="sp"></span><button id="jX" aria-label="Fechar">✕</button></header><div class="corpo"><div class="det"><h4>Detalhe</h4><div id="jdet"></div></div><h4>Avisos do dia</h4><div id="jav"></div></div></div>
+<div id="pal"><div class="cx"><input id="pin" placeholder="Ir para… (função, aba, tema, avisos)" autocomplete="off"><ul id="pul"></ul></div></div>
+<div id="toast"></div>
+<script src="../comum/dados.js"></script>
+<script>
+const Q=window.QX;
+const $=s=>document.querySelector(s);
+const MIN='−';
+const main=$('#main');
+/* ---------- formatação pt-BR ---------- */
+function f(n,d=0){if(n==null||isNaN(n))return '—';const r=+Math.abs(n).toFixed(d);const s=r.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});return (n<0&&r!==0?MIN:'')+s;}
+function dl(n,d=0,u=''){if(n==null)return '—';const r=+n.toFixed(d);if(r===0)return '= 0';return `<i class="${r>0?'up':'dn'}">${r>0?'▲':'▼'} ${f(Math.abs(r),d)}${u}</i>`;}
+function strip(h){return String(h).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();}
+function parseNum(s){s=String(s).replace(/\s|R\$/g,'').replace(MIN,'-');if(s==='')return null;if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.');}const v=parseFloat(s);return isNaN(v)?undefined:v;}
+const FN={};Q.funcoes.forEach((x,i)=>{FN[x.cod]=Object.assign({num:i+1,hash:x.cod.toLowerCase()},x);});
+const COD=Q.funcoes.map(x=>x.cod);
+/* ---------- estado ---------- */
+const S={f:'INICIO',sub:0,sel:null,drag:false,edit:null,inp:{},base:{},open:{sem:true},unread:0,helpSeen:{}};
+let DET=[],TID=0;
+/* ---------- construtores de tabela ---------- */
+const C=(t,o)=>Object.assign({t},o||{});
+function T(o){
+  const id='t'+(TID++);
+  let h=`<table class="g ${o.cls||''}" id="${id}"><thead><tr><th class="corner">${o.corner||''}</th>${o.cols.map(c=>`<th class="ch">${c}</th>`).join('')}</tr></thead><tbody>`;
+  o.rows.forEach((r,ri)=>{
+    if(r.g!==undefined){h+=`<tr class="grp${r.tog?' tog':''}"><th colspan="${o.cols.length+1}"${r.tog?` data-tog="${r.tog}"`:''}>${r.g}</th></tr>`;return;}
+    h+=`<tr><th class="rh ${r.lc||''}">${r.l}</th>`;
+    r.cells.forEach((c,ci)=>{
+      if(c==null){h+='<td class="e"></td>';return;}
+      if(typeof c!=='object')c={t:String(c)};
+      const nome=c.n||(strip(r.l)+' · '+strip(o.cols[ci]));
+      const how=c.how||r.how||o.how;
+      const hh=(c.h||`Valor: <b>${c.t}</b>`)+(how?` <span class="fx">· ƒ ${how}</span>`:'');
+      DET.push({n:nome,h:hh});
+      const cls=['c',c.c||'',c.k?'in':'',c.heat!=null?'heat':''].filter(Boolean).join(' ');
+      h+=`<td class="${cls}" data-r="${ri}" data-c="${ci}" data-i="${DET.length-1}"${c.v!=null?` data-v="${c.v}"`:''}${c.k?` data-k="${c.k}" data-raw="${c.raw!=null?c.raw:''}"`:''}${c.heat!=null?` style="--h:${c.heat}"`:''}>${c.t}</td>`;
+    });
+    h+='</tr>';
+  });
+  return h+`</tbody></table>`;
+}
+const TW=(h,st)=>`<div class="tw"${st?` style="${st}"`:''}>${h}</div>`;
+const FR=(rn,h)=>`<div class="frase"><span class="rn">${rn||1}</span><div>${h}</div></div>`;
+const ESQ=(t)=>`<div class="esq"><b>${t}</b><br>Em construção nesta exploração. A primeira aba da função está completa; esta fica para a próxima rodada.</div>`;
+/* ---------- gráficos (objetos flutuantes) ---------- */
+function line(W,H,series,labels,o){
+  o=o||{};const L=36,R=8,Tp=8,B=18;const all=[];series.forEach(s=>s.v.forEach(x=>{if(x!=null)all.push(x)}));(o.band||[]).forEach(b=>{all.push(...b.lo,...b.hi)});
+  let lo=o.min!=null?o.min:Math.min(...all),hi=o.max!=null?o.max:Math.max(...all);const pad=(hi-lo)*.1||1;if(o.min==null)lo-=pad;if(o.max==null)hi+=pad;
+  const n=labels.length;const X=i=>L+(W-L-R)*(n===1?.5:i/(n-1)),Y=v=>Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'gráfico de linhas'}">`;
+  for(let k=0;k<3;k++){const v=lo+(hi-lo)*k/2;s+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${f(v,o.d||0)}</text>`;}
+  (o.band||[]).forEach(b=>{let p='';b.lo.forEach((v,i)=>{p+=`${i?'L':'M'}${X(i)},${Y(v)}`});for(let i=b.hi.length-1;i>=0;i--)p+=`L${X(i)},${Y(b.hi[i])}`;s+=`<path class="fb" d="${p}Z"/>`;});
+  series.forEach(se=>{let p='';se.v.forEach((v,i)=>{if(v!=null)p+=`${p?'L':'M'}${X(i)},${Y(v)}`});s+=`<path class="${se.c}" d="${p}"/>`;if(se.dots)se.v.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2.4" fill="var(--acc)"/>`});});
+  const step=Math.max(1,Math.ceil(n/(o.nx||6)));labels.forEach((t,i)=>{if((i%step===0&&n-1-i>=step*.6)||i===n-1)s+=`<text x="${X(i)}" y="${H-5}" text-anchor="${i===n-1?'end':'middle'}">${t}</text>`});
+  return s+'</svg>';
+}
+function bars(W,H,groups,labels,o){ // groups: [{v:[],c:'bar1'}]
+  o=o||{};const L=34,R=6,Tp=8,B=18;const hi=Math.max(...groups.flatMap(g=>g.v))*1.1,lo=Math.min(0,...groups.flatMap(g=>g.v));const n=labels.length,k=groups.length;
+  const bw=(W-L-R)/n,Y=v=>Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'gráfico de barras'}">`;
+  for(let j=0;j<3;j++){const v=lo+(hi-lo)*j/2;s+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${f(v,o.d||0)}</text>`;}
+  groups.forEach((g,gi)=>g.v.forEach((v,i)=>{const w=bw*.7/k,x=L+i*bw+bw*.15+gi*w;const y0=Y(0),y1=Y(v);s+=`<rect class="${g.c}" x="${x}" y="${Math.min(y0,y1)}" width="${w}" height="${Math.abs(y1-y0)}"/>`}));
+  labels.forEach((t,i)=>{s+=`<text x="${L+i*bw+bw/2}" y="${H-5}" text-anchor="middle">${t}</text>`});
+  return s+'</svg>';
+}
+function OBJ(titulo,leg,svg,w){return `<div class="obj" style="width:${w||340}px"><div class="oh"><span>${titulo}</span><span class="lg">${(leg||[]).map(l=>`<span class="${l[1]}"><i class="l"></i>${l[0]}</span>`).join('')}</span></div>${svg}</div>`;}
+/* ---------- documento ---------- */
+function DOC(cap){return `<div class="doc"><nav id="toc">${cap.map((c,i)=>`<a href="#" data-cap="c${i}" class="${i?'':'on'}">${i+1}. ${c.t}</a>`).join('')}</nav><article>${cap.map((c,i)=>`<h2 id="c${i}">${i+1}. ${c.t}</h2>${c.p.map(p=>`<p>${p}</p>`).join('')}`).join('')}</article></div>`;}
+/* ---------- registro das funções ---------- */
+const VIEWS={};
+const HELP={
+ INICIO:'Resumo: um bloco por função. Clique no título do bloco (ou use 1–6) para abrir a planilha completa; clique em qualquer célula para ver de onde vem o número aqui na barra de fórmula.',
+ BAND:'Cada coluna é um mês. Linhas: chance de cada bandeira (cada série das 15 vale ≈ 7 p.p.), GSF, PLD e gatilho, depois os cenários seco, esperado e úmido.',
+ RISK:'PLD médio do dia por submercado contra o DECOMP da semana, os últimos 14 dias (média e ponta) e o perfil horário de hoje no SE.',
+ NEN:'Células azuis são entradas: digite (Enter) ou cole do Excel (Ctrl+V). Vale o nível mais específico informado; em cinza itálico, o que é derivado. NE e N saem nas mesmas colunas.',
+ HYD:'ENA em % da média de longo termo (MLT) por submercado: novembro parcial observado e dezembro a maio previsto, com a faixa p10–p90 e a variação contra a rodada anterior.',
+ MKT:'Produtos do SE no BBCE: último preço, variação no dia, mínimo e máximo, negócios e volume. À direita, o intradiário de dez/26.',
+ RES:'Uma tabela, meses alinhados: esperado dos 4 submercados (▲▼ contra a rodada anterior), ENA ao lado, SE/CO por cenário, mercado (editável) e mercado − esperado.'
+};
+/* ---------- renderização ---------- */
+function setFx(n,h){$('#nm').textContent=n;$('#fxc').innerHTML=`<span>${h}</span>`;$('#jdet').innerHTML=`<b>${n}</b><br>${h}`;}
+function defaultFx(){const v=VIEWS[S.f];const nome=S.f==='INICIO'?'Resumo':FN[S.f].nome+' · '+v.subs[S.sub];setFx(nome,HELP[S.f]);}
+function render(keep){
+  TID=0;DET=[];const v=VIEWS[S.f];
+  main.innerHTML=v.render(S.sub);main.scrollTop=keep?main.scrollTop:0;
+  $('#subs').innerHTML=v.subs.map((s,i)=>`<button class="${i===S.sub?'on':''}" data-sub="${i}">${s}</button>`).join('');
+  const ab=[['INICIO','0','Resumo']].concat(COD.map(c=>[c,String(FN[c].num),FN[c].nome]));
+  $('#abas').innerHTML=ab.map(a=>`<button class="${a[0]===S.f?'on':''}" data-f="${a[0]}"><span class="n">${a[1]}</span>${a[2]}</button>`).join('');
+  $('#subs').style.display=v.subs.length>1?'flex':'none';
+  if(keep&&S.sel&&cellAt(S.sel.t,S.sel.fr,S.sel.fc)){paint();}else{S.sel=null;defaultFx();stats();}
+  if(v.after)v.after();
+  document.title='Quantia · Planilha viva';
+}
+function go(f,sub,keepHash){
+  if(!VIEWS[f])return;S.f=f;S.sub=sub||0;S.sel=null;render();
+  const h=f==='INICIO'?'inicio':FN[f].hash;if(!keepHash&&location.hash!=='#'+h){history.replaceState(null,'','#'+h);}
+}
+function goHash(){const h=(location.hash||'').slice(1).toLowerCase();const f=h==='inicio'||h===''?'INICIO':COD.find(c=>FN[c].hash===h);go(f||'INICIO',0,true);}
+/* ---------- seleção ---------- */
+function cellAt(t,r,c){return document.querySelector(`#${t} td.c[data-r="${r}"][data-c="${c}"]`);}
+function paint(){
+  document.querySelectorAll('td.sel,td.act').forEach(e=>e.classList.remove('sel','act'));
+  const s=S.sel;if(!s)return;const r0=Math.min(s.ar,s.fr),r1=Math.max(s.ar,s.fr),c0=Math.min(s.ac,s.fc),c1=Math.max(s.ac,s.fc);
+  document.querySelectorAll(`#${s.t} td.c`).forEach(e=>{const r=+e.dataset.r,c=+e.dataset.c;if(r>=r0&&r<=r1&&c>=c0&&c<=c1)e.classList.add('sel');});
+  const a=cellAt(s.t,s.fr,s.fc);if(a){a.classList.add('act');const d=DET[+a.dataset.i];setFx(d.n,d.h);
+    const w=a.closest('.tw');if(w&&!S.drag){const ar=a.getBoundingClientRect(),wr=w.getBoundingClientRect();if(ar.left<wr.left+140)w.scrollLeft-=wr.left+140-ar.left;else if(ar.right>wr.right)w.scrollLeft+=ar.right-wr.right+6;}
+    const mr=main.getBoundingClientRect(),ar2=a.getBoundingClientRect();if(ar2.bottom>mr.bottom)main.scrollTop+=ar2.bottom-mr.bottom+8;if(ar2.top<mr.top+28)main.scrollTop-=mr.top+28-ar2.top;}
+  stats();
+}
+function setSel(t,ar,ac,fr,fc){S.sel={t,ar,ac,fr,fc};paint();}
+function selCells(){const s=S.sel;if(!s)return [];const r0=Math.min(s.ar,s.fr),r1=Math.max(s.ar,s.fr),c0=Math.min(s.ac,s.fc),c1=Math.max(s.ac,s.fc);return [...document.querySelectorAll(`#${s.t} td.c.sel, #${s.t} td.c.act`)].filter(e=>{const r=+e.dataset.r,c=+e.dataset.c;return r>=r0&&r<=r1&&c>=c0&&c<=c1;});}
+function stats(){
+  const cs=selCells();const vals=cs.map(e=>e.dataset.v).filter(x=>x!==undefined&&x!=='').map(Number);
+  let st='';if(cs.length>1&&vals.length){const sm=vals.reduce((a,b)=>a+b,0);const dd=vals.every(v=>Math.abs(v)<10&&v%1!==0)?2:1;st=`<span class="st">Soma <b>${f(sm,dd)}</b> · Média <b>${f(sm/vals.length,dd)}</b> · Mín <b>${f(Math.min(...vals),dd)}</b> · Máx <b>${f(Math.max(...vals),dd)}</b> · <b>${cs.length}</b> células</span>`;}
+  else if(cs.length>1)st=`<span class="st"><b>${cs.length}</b> células selecionadas</span>`;
+  $('#sb').innerHTML=`<span>${S.edit?'Edição':'Pronto'}</span><span class="at"><kbd>0</kbd>–<kbd>6</kbd> funções · setas movem · <kbd>Shift</kbd>+setas intervalo · <kbd>Enter</kbd> edita · <kbd>Ctrl</kbd>+<kbd>C</kbd> copia · <kbd>[</kbd><kbd>]</kbd> sub-abas · <kbd>I</kbd> janela · <kbd>M</kbd> método · <kbd>T</kbd> tema · <kbd>/</kbd> busca</span><span class="sp"></span>${st}`;
+}
+function move(dr,dc,ext){
+  if(!S.sel)return false;const s=S.sel;let r=s.fr,c=s.fc;
+  for(let k=0;k<60;k++){r+=dr;c+=dc;if(r<0||c<0||r>400||c>60)return true;if(cellAt(s.t,r,c)){if(ext){s.fr=r;s.fc=c;}else{s.ar=s.fr=r;s.ac=s.fc=c;}paint();return true;}if(dc&&!dr&&c>60)break;}
+  return true;
+}
+/* ---------- edição ---------- */
+function startEdit(td,ini){
+  if(!td||!td.dataset.k)return;S.edit={td,orig:td.innerHTML};
+  const raw=td.dataset.raw;td.innerHTML=`<input value="${ini!=null?ini:(raw!==''?String(raw).replace('.',','):'')}" aria-label="editar célula">`;
+  const i=td.querySelector('input');i.focus();i.select();stats();
+}
+function endEdit(commit,dir){
+  if(!S.edit)return;const td=S.edit.td,i=td.querySelector('input');const k=td.dataset.k;const t=td.closest('table').id,r=+td.dataset.r,c=+td.dataset.c;
+  const val=i?i.value:'';S.edit=null;
+  if(commit){const n=parseNum(val);if(n===undefined){td.innerHTML=td.dataset.raw;toast('Valor inválido');}else{setInp(k,n);}}
+  else td.innerHTML='';
+  S.sel=S.sel||{t,ar:r,ac:c,fr:r,fc:c};
+  render(true);
+  if(dir==='right')S.sel={t,ar:r,ac:c+1,fr:r,fc:c+1};else if(dir==='down')S.sel={t,ar:r+1,ac:c,fr:r+1,fc:c};else S.sel={t,ar:r,ac:c,fr:r,fc:c};
+  if(!cellAt(t,S.sel.fr,S.sel.fc))S.sel={t,ar:r,ac:c,fr:r,fc:c};paint();
+}
+function setInp(k,n){if(n===null)delete S.inp[k];else S.inp[k]=n;}
+/* ---------- avisos e janela ---------- */
+const AV=Q.alertas.map(a=>({h:a.quando.slice(-5),f:a.f,nivel:a.nivel,texto:a.texto,novo:false}));
+function drawAv(){
+  $('#jav').innerHTML=AV.map((a,i)=>`<div class="av ${a.nivel==='alto'?'alto':''} ${a.novo?'novo':''}" data-av="${a.f}"><span class="h">${a.h}</span><span><span class="f">${a.f}</span> ${a.texto}</span></div>`).join('');
+  [$('#bdg'),$('#bdg2')].forEach(b=>{b.textContent=S.unread;b.classList.toggle('zero',!S.unread);});
+}
+function janela(on){const j=$('#jan');const v=on===undefined?!j.classList.contains('on'):on;j.classList.toggle('on',v);if(v){S.unread=0;AV.forEach(a=>a.novo=false);drawAv();}}
+let nIdx=0;
+function chega(){const n=Q.novas[nIdx++%Q.novas.length];const d=new Date();const h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');AV.unshift({h,f:n.f,nivel:n.nivel,texto:n.texto,novo:true});if($('#jan').classList.contains('on')){}else S.unread++;drawAv();toast('Novo aviso · '+n.f);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1400);}
+/* ---------- tema ---------- */
+function tema(t){const r=document.documentElement;const novo=t||(r.getAttribute('data-theme')==='dark'?'light':'dark');r.setAttribute('data-theme',novo);try{localStorage.setItem('quantia-tema',novo)}catch(e){}$('#tTema').textContent=novo==='dark'?'Claro':'Escuro';}
+/* ---------- paleta de comandos ---------- */
+function itens(){
+  const a=[['0 · Resumo (planilha-painel)',()=>go('INICIO')]];
+  COD.forEach(c=>{VIEWS[c].subs.forEach((s,i)=>a.push([`${FN[c].num} · ${FN[c].nome} › ${s}`,()=>go(c,i),FN[c].pergunta]));});
+  a.push(['Alternar tema',()=>tema(),'T'],['Janela de avisos e detalhe',()=>janela(),'I'],['Metodologia desta função',()=>metodo(),'M']);
+  return a;
+}
+let palSel=0,palList=[];
+function pal(on){const p=$('#pal');p.classList.toggle('on',on);if(on){$('#pin').value='';palFiltra();$('#pin').focus();}}
+function palFiltra(){const q=$('#pin').value.trim().toLowerCase();palList=itens().filter(x=>!q||(x[0]+' '+(x[2]||'')).toLowerCase().includes(q));palSel=0;palDraw();}
+function palDraw(){$('#pul').innerHTML=palList.map((x,i)=>`<li class="${i===palSel?'on':''}" data-p="${i}">${x[0]}<span>${x[2]||''}</span></li>`).join('')||'<li>Nada encontrado</li>';}
+function metodo(){
+  if(S.f==='BAND')go('BAND',1);else if(S.f==='NEN')go('NEN',1);
+  else{janela(true);setFx('Como ler · '+(S.f==='INICIO'?'Resumo':FN[S.f].nome),HELP[S.f]);}
+}
+/* ---------- eventos ---------- */
+main.addEventListener('mousedown',e=>{
+  const td=e.target.closest('td.c');if(!td||e.target.tagName==='INPUT')return;
+  if(S.edit)endEdit(true);
+  const t=td.closest('table').id,r=+td.dataset.r,c=+td.dataset.c;
+  if(e.shiftKey&&S.sel&&S.sel.t===t){S.sel.fr=r;S.sel.fc=c;paint();}else{setSel(t,r,c,r,c);}
+  S.drag=true;e.preventDefault();
+});
+main.addEventListener('mouseover',e=>{if(!S.drag||!S.sel)return;const td=e.target.closest('td.c');if(!td||td.closest('table').id!==S.sel.t)return;S.sel.fr=+td.dataset.r;S.sel.fc=+td.dataset.c;paint();});
+document.addEventListener('mouseup',()=>{S.drag=false;});
+main.addEventListener('dblclick',e=>{const td=e.target.closest('td.c.in');if(td&&!S.edit)startEdit(td);});
+main.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return;}
+  const tg=e.target.closest('[data-tog]');if(tg){S.open[tg.dataset.tog]=!S.open[tg.dataset.tog];render(true);return;}
+  const ac=e.target.closest('[data-act]');if(ac&&VIEWS[S.f].act){VIEWS[S.f].act(ac.dataset.act);return;}
+  const cp=e.target.closest('[data-cap]');if(cp){e.preventDefault();const el=document.getElementById(cp.dataset.cap);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+main.addEventListener('scroll',()=>{const toc=$('#toc');if(!toc)return;const hs=[...main.querySelectorAll('.doc h2')];const top=main.getBoundingClientRect().top+30;let cur=0;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<=top)cur=i;});toc.querySelectorAll('a').forEach((a,i)=>a.classList.toggle('on',i===cur));});
+$('#abas').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)go(b.dataset.f);});
+$('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b){S.sub=+b.dataset.sub;S.sel=null;render();}});
+$('#bJan').onclick=()=>janela();$('#jX').onclick=()=>janela(false);$('#bTema').onclick=()=>tema();$('#bBusca').onclick=()=>pal(true);
+$('#fxi').onclick=()=>{setFx('Como ler · '+(S.f==='INICIO'?'Resumo':FN[S.f].nome),HELP[S.f]);};
+$('#jav').addEventListener('click',e=>{const a=e.target.closest('[data-av]');if(a&&VIEWS[a.dataset.av])go(a.dataset.av);});
+$('#pin').addEventListener('input',palFiltra);
+$('#pul').addEventListener('click',e=>{const li=e.target.closest('[data-p]');if(li){pal(false);palList[+li.dataset.p][1]();}});
+$('#pal').addEventListener('mousedown',e=>{if(e.target.id==='pal')pal(false);});
+document.addEventListener('copy',e=>{
+  if(S.edit||!S.sel)return;const s=S.sel;const cs=selCells();if(!cs.length)return;
+  const r0=Math.min(s.ar,s.fr),r1=Math.max(s.ar,s.fr),c0=Math.min(s.ac,s.fc),c1=Math.max(s.ac,s.fc);const lin=[];
+  for(let r=r0;r<=r1;r++){const l=[];let alg=false;for(let c=c0;c<=c1;c++){const el=cellAt(s.t,r,c);if(el){l.push(el.textContent.trim());alg=true;}else l.push('');}if(alg)lin.push(l.join('\t'));}
+  const tsv=lin.join('\n');e.clipboardData.setData('text/plain',tsv);e.preventDefault();S.lastCopy=tsv;toast(`copiado · ${cs.length} ${cs.length>1?'células':'célula'} (TSV, cole no Excel)`);
+});
+document.addEventListener('paste',e=>{
+  if(S.edit||!S.sel)return;const txt=(e.clipboardData&&e.clipboardData.getData('text/plain'))||'';if(!txt)return;
+  const s=S.sel;const r0=Math.min(s.ar,s.fr),c0=Math.min(s.ac,s.fc);let n=0;
+  txt.replace(/\r/g,'').split('\n').filter(l=>l!=='').forEach((l,i)=>l.split('\t').forEach((v,j)=>{const el=cellAt(s.t,r0+i,c0+j);if(el&&el.dataset.k){const x=parseNum(v);if(x!==undefined&&x!==null){setInp(el.dataset.k,x);n++;}}}));
+  e.preventDefault();if(n){render(true);toast(`colado · ${n} ${n>1?'células':'célula'}`);}else toast('Nada colado: selecione uma célula de entrada');
+});
+document.addEventListener('keydown',e=>{
+  const tg=e.target;
+  if(S.edit&&tg.tagName==='INPUT'){
+    if(e.key==='Enter'){e.preventDefault();endEdit(true,'down');}else if(e.key==='Tab'){e.preventDefault();endEdit(true,'right');}else if(e.key==='Escape'){e.preventDefault();endEdit(false);}
+    return;
+  }
+  if(tg.tagName==='INPUT'){
+    if(tg.id==='pin'){
+      if(e.key==='Escape')pal(false);else if(e.key==='ArrowDown'){palSel=Math.min(palList.length-1,palSel+1);palDraw();e.preventDefault();}else if(e.key==='ArrowUp'){palSel=Math.max(0,palSel-1);palDraw();e.preventDefault();}else if(e.key==='Enter'&&palList[palSel]){pal(false);palList[palSel][1]();}
+    }
+    return;
+  }
+  const k=e.key,mod=e.ctrlKey||e.metaKey;
+  if(mod&&(k==='k'||k==='K')){e.preventDefault();pal(true);return;}
+  if(mod&&(k==='c'||k==='C'||k==='v'||k==='V'||k==='a'||k==='A')){if((k==='a'||k==='A')&&S.sel){e.preventDefault();const t=S.sel.t;const all=[...document.querySelectorAll(`#${t} td.c`)];if(all.length){const rs=all.map(x=>+x.dataset.r),cs=all.map(x=>+x.dataset.c);S.sel={t,ar:Math.min(...rs),ac:Math.min(...cs),fr:Math.max(...rs),fc:Math.max(...cs)};paint();}}return;}
+  if(e.altKey)return;
+  if($('#pal').classList.contains('on')){if(k==='Escape')pal(false);return;}
+  if(k==='Escape'){if(S.sel){S.sel=null;paint();defaultFx();}else janela(false);return;}
+  if(/^[0-6]$/.test(k)&&!mod){e.preventDefault();go(k==='0'?'INICIO':COD[+k-1]);return;}
+  if(k==='['||k==='PageUp'||(mod&&k==='ArrowLeft')){e.preventDefault();subMove(-1);return;}
+  if(k===']'||k==='PageDown'||(mod&&k==='ArrowRight')){e.preventDefault();subMove(1);return;}
+  if(k==='i'||k==='I'){janela();return;}
+  if(k==='t'||k==='T'){tema();return;}
+  if(k==='m'||k==='M'||k==='?'){metodo();return;}
+  if(k==='/'){e.preventDefault();pal(true);return;}
+  if(k.startsWith('Arrow')){
+    const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+    if(S.sel){e.preventDefault();move(d[0],d[1],e.shiftKey);}
+    else if(d[1]){subMove(d[1]);}
+    else{const c=document.querySelector('td.c');if(c){e.preventDefault();setSel(c.closest('table').id,+c.dataset.r,+c.dataset.c,+c.dataset.r,+c.dataset.c);}}
+    return;
+  }
+  if(k==='Enter'&&S.sel){e.preventDefault();const td=cellAt(S.sel.t,S.sel.fr,S.sel.fc);if(td&&td.dataset.k)startEdit(td);return;}
+  if(k==='Tab'&&S.sel){e.preventDefault();move(0,e.shiftKey?-1:1,false);return;}
+  if((k==='Delete'||k==='Backspace')&&S.sel){const td=cellAt(S.sel.t,S.sel.fr,S.sel.fc);if(td&&td.dataset.k){setInp(td.dataset.k,null);render(true);}return;}
+  if(S.sel&&k.length===1&&/[0-9,.\-]/.test(k)&&!mod){const td=cellAt(S.sel.t,S.sel.fr,S.sel.fc);if(td&&td.dataset.k){e.preventDefault();startEdit(td,k);}}
+});
+function subMove(d){const v=VIEWS[S.f];const n=S.sub+d;if(n>=0&&n<v.subs.length){S.sub=n;S.sel=null;render();}}
+window.addEventListener('hashchange',goHash);
+/* ================= BANDEIRAS ================= */
+const B=Q.band,COR=['Verde','Amarela','Vermelha 1','Vermelha 2'],CC=['vd','am','v1','v2'];
+function topCor(i){const p=B.prob[i];let m=0;p.forEach((x,k)=>{if(x>p[m])m=k});return m;}
+VIEWS.BAND={subs:['Visão','Metodologia','Desempenho'],render(sub){
+  if(sub===1)return FR(1,'<b>Metodologia</b> · como a bandeira é decidida e como as probabilidades são calculadas')+DOC(Q.met);
+  if(sub===2)return FR(1,`<b>Desempenho</b> · a cor mais provável acertou ${B.desempenho.acerto}% dos ${B.desempenho.meses} meses testados`)+ESQ('Desempenho do modelo');
+  const mes=B.meses.map((m,i)=>m+(B.oficial[i]?'<small>oficial</small>':''));
+  const dv=B.prob[1][0]-B.anterior[1][0];
+  const rows=[{g:'Chance de cada bandeira (%)'}];
+  COR.forEach((c,k)=>rows.push({l:`<span class="dot ${CC[k]}"></span>${c}`,how:'parcela das 15 séries do NEWAVE mais parecidas com o ECMWF que cai na faixa desta cor no ábaco (cada série ≈ 7 p.p.)',cells:B.prob.map((p,i)=>C(f(p[k]),{v:p[k],heat:p[k]/100,c:k===topCor(i)&&p[k]>0?'key':'',n:`${c} · ${B.meses[i]}`,h:`<b>${c}</b> em ${B.meses[i]}: <b>${f(p[k])}%</b>${B.oficial[i]?' (oficial, anunciada pela ANEEL)':''}. Rodada anterior (${Q.rodada.anterior}): ${f(B.anterior[i][k])}% → ${dl(p[k]-B.anterior[i][k])} p.p.`})) }));
+  rows.push({l:'Mais provável',cells:B.prob.map((p,i)=>{const k=topCor(i);return C(`<span class="cv-${CC[k]}">${COR[k]}</span>`,{c:'t',n:`Mais provável · ${B.meses[i]}`,h:`Cor mais provável em ${B.meses[i]}: <b>${COR[k]}</b> com ${f(p[k])}%. Desde 2021, a cor mais provável acertou ${B.desempenho.acerto}% dos ${B.desempenho.meses} meses testados.`})})});
+  rows.push({g:'Entradas do modelo por mês'});
+  rows.push({l:'GSF',how:'geração hidrelétrica ÷ garantia física, média das séries',cells:B.gsf.map((x,i)=>C(f(x,2),{v:x,h:`GSF esperado de ${B.meses[i]}: <b>${f(x,2)}</b>. Acima de 0,96 a bandeira é verde com qualquer preço.`}))});
+  rows.push({l:'PLD (R$/MWh)',how:'média das séries',cells:B.pld.map((x,i)=>C(f(x),{v:x}))});
+  rows.push({l:'Gatilho (R$/MWh)',how:'X = PLD gatilho × máx(0, 1 − GSF) decide a cor',cells:B.gatilho.map((x,i)=>C(x==null?'—':f(x),{v:x,h:x==null?'Sem gatilho: o GSF está alto e a bandeira é verde com qualquer preço.':`Se o PLD passar de <b>R$ ${f(x)}</b> em ${B.meses[i]}, a cor piora.`}))});
+  rows.push({g:`Mudou desde a rodada de ${Q.rodada.anterior} (p.p.; cada série ≈ 7 p.p.)`});
+  [0,1].forEach(k=>rows.push({l:`<span class="dot ${CC[k]}"></span>${COR[k]}`,cells:B.prob.map((p,i)=>C(dl(p[k]-B.anterior[i][k]),{v:p[k]-B.anterior[i][k],h:`${COR[k]} em ${B.meses[i]}: ${f(B.anterior[i][k])}% → ${f(p[k])}%.`}))}));
+  rows.push({g:'Cenários hidrológicos (dez/26 a mai/27)'});
+  B.cenarios.forEach(cn=>{[['ENA SIN % MLT','ena',0],['GSF','gsf',2],['PLD (R$/MWh)','pld',0]].forEach(([r,k,d],j)=>rows.push({l:j?`<span style="color:var(--mut)">${r}</span>`:`<b>${cn.nome}</b> · ${r}`,lc:j?'sub':'',cells:[null].concat(cn[k].map((x,i)=>C(f(x,d),{v:x,n:`${cn.nome} · ${r} · ${B.meses[i+1]}`,h:`Cenário <b>${cn.nome}</b>, ${B.meses[i+1]}: ${r} = <b>${f(x,d)}</b>.`+(cn.nome!=='Esperado'?' Percentil '+(cn.nome.includes('P10')?'10':'90')+' das séries.':' Média das 15 séries.')})))}));});
+  const tab=T({cols:mes,corner:'Mês',rows,cls:'',how:''});
+  const ch=OBJ('Chance de Verde (%)',[['esta rodada','l1'],['anterior','l2']],line(330,150,[{v:B.prob.map(p=>p[0]),c:'s1',dots:1},{v:B.anterior.map(p=>p[0]),c:'s2'}],B.meses,{min:0,max:100,nx:7,aria:'chance de bandeira verde por mês'}),340)
+   +OBJ('PLD × gatilho (R$/MWh)',[['PLD','l1'],['gatilho','l3']],line(330,140,[{v:B.pld,c:'s1'},{v:B.gatilho,c:'s3'}],B.meses,{nx:7,aria:'PLD e gatilho por mês'}),340);
+  return FR(1,`<b>Dezembro tende a Verde (${f(B.prob[1][0])}%)</b>, com Amarela em ${f(B.prob[1][1])}%. A chance de verde em dez/26 ${dv>0?'subiu':'caiu'} ${f(Math.abs(dv))} p.p. desde ${Q.rodada.anterior}, cerca de uma série a mais. Nov/26 é oficial: Amarela.`)
+   +`<div class="lin">${TW(tab)}<div style="display:flex;flex-direction:column;gap:12px">${ch}</div></div>`;
+}};
+/* ================= PLD DIÁRIO ================= */
+const R=Q.risk,SUBS=['SE','S','NE','N'],SUBN={SE:'SE/CO',S:'S',NE:'NE',N:'N'};
+VIEWS.RISK={subs:['Visão','Semana','Revisões'],render(sub){
+  if(sub>0)return FR(1,'<b>'+VIEWS.RISK.subs[sub]+'</b>')+ESQ(VIEWS.RISK.subs[sub]);
+  const hoje=SUBS.map(s=>R.media[s][13]);const dSE=hoje[0]-R.decompSemana.SE;
+  const t1=T({cols:['Hoje 15/11','DECOMP semana','Δ R$','Δ %'],corner:'Submercado (R$/MWh)',rows:SUBS.map(s=>{const h=R.media[s][13],d=R.decompSemana[s];return {l:SUBN[s],how:'média do PLD horário de hoje (DESSEM) menos o PLD médio da semana no DECOMP ('+R.revisao+')',cells:[C(f(h,2),{v:h,c:s==='SE'?'key':'',h:`PLD médio de hoje no ${SUBN[s]}: <b>R$ ${f(h,2)}</b>. DECOMP da semana (${R.revisao}): R$ ${f(d,2)}.`}),C(f(d,2),{v:d}),C(dl(h-d,2),{v:h-d}),C(dl((h/d-1)*100,1,'%'),{v:(h/d-1)*100})]};}).concat([{g:'Limites regulatórios'},{l:'Piso',cells:[C(f(R.piso,2),{v:R.piso}),null,null,null]},{l:'Teto',cells:[C(f(R.teto,2),{v:R.teto}),null,null,null]}])});
+  const t2=T({cols:R.dias,corner:'Últimos 14 dias',cls:'cp',rows:[{l:'Média SE',how:'média dos PLD horários do dia, SE/CO',cells:R.media.SE.map((x,i)=>C(f(x),{v:x,h:`Média do PLD no SE em ${R.dias[i]}: <b>R$ ${f(x,1)}</b>.`}))},{l:'Máx. da ponta SE',how:'maior PLD horário no período de ponta',cells:R.ponta.SE.map((x,i)=>C(f(x),{v:x,h:`Ponta (máx.) no SE em ${R.dias[i]}: <b>R$ ${f(x,1)}</b>.`}))}]});
+  const hrs=R.horaSE.map((_,i)=>String(i).padStart(2,'0')+'h');
+  const t3=T({cols:hrs,corner:'Hoje, SE (R$/MWh)',cls:'cp',rows:[{l:'PLD horário',how:'PLD do DESSEM por hora; piso quando igual a '+f(R.piso,2),cells:R.horaSE.map((x,i)=>C(f(x),{v:x,c:Math.abs(x-R.piso)<.1?'alt':'',h:`${hrs[i]}: <b>R$ ${f(x,1)}</b>${Math.abs(x-R.piso)<.1?' (no piso)':''}.`}))}]});
+  const g1=OBJ('Média SE, 14 dias',[['média','l1'],['ponta','l2']],line(330,150,[{v:R.media.SE,c:'s1'},{v:R.ponta.SE,c:'s2'}],R.dias,{nx:5,aria:'média e ponta no SE nos 14 dias'}),340);
+  const g2=OBJ('Perfil horário de hoje, SE',[['R$/MWh','l1']],line(720,110,[{v:R.horaSE,c:'s1'}],hrs,{nx:12,aria:'perfil horário do PLD de hoje no SE'}),720);
+  return FR(1,`<b>O PLD do SE/CO de hoje está em R$ ${f(hoje[0],2)}</b>, ${dl(dSE,2)} ${dSE<0?'abaixo':'acima'} do DECOMP da semana (R$ ${f(R.decompSemana.SE,2)}). A ponta de hoje chega a R$ ${f(R.horaSE[19],1)}.`)
+   +`<div class="lin">${TW(t1)}${g1}</div><div class="lin"><div style="max-width:100%"><div class="tt">Últimos 14 dias · SE/CO</div>${TW(t2)}</div></div><div class="lin"><div style="max-width:100%"><div class="tt">Perfil horário de hoje · SE/CO</div>${TW(t3)}<div style="margin-top:8px">${g2}</div></div></div>`;
+}};
+/* ================= HIDROLOGIA ================= */
+const H=Q.hyd;
+VIEWS.HYD={subs:['Visão','Chuva','Similares'],render(sub){
+  if(sub>0)return FR(1,'<b>'+VIEWS.HYD.subs[sub]+'</b>')+ESQ(VIEWS.HYD.subs[sub]);
+  const cols=['nov/26<small>obs. '+H.nov.dias+' dias</small>'].concat(H.meses);
+  const rows=[];
+  H.subs.forEach((s,k)=>{
+    rows.push({g:s});
+    rows.push({l:'ENA % MLT',how:'novembro: média observada nos 14 dias; dez a mai: média das séries similares do modelo',cells:[C(f(H.nov.obs[k]),{v:H.nov.obs[k],c:'t0',h:`ENA do ${s} em novembro (parcial, ${H.nov.dias} dias): <b>${f(H.nov.obs[k])}% da MLT</b>, observado.`})].concat(H.prev[s].map((x,i)=>C(f(x),{v:x,c:(s==='SE/CO'&&i===0)?'key':'',h:`ENA do ${s} em ${H.meses[i]}: <b>${f(x)}% da MLT</b> (previsto). Faixa p10–p90: ${f(H.p10[s][i])}–${f(H.p90[s][i])}. Rodada anterior: ${f(H.rodadaAnterior[s][i])}% → ${dl(x-H.rodadaAnterior[s][i])} p.p.`})))});
+    rows.push({l:'p10 – p90',lc:'sub',cells:[null].concat(H.p10[s].map((x,i)=>C(`${f(x)}–${f(H.p90[s][i])}`,{v:x,h:`Faixa de ${H.meses[i]} no ${s}: p10 ${f(x)}% e p90 ${f(H.p90[s][i])}% da MLT.`})))});
+    rows.push({l:'Δ vs '+Q.rodada.anterior,lc:'sub',cells:[null].concat(H.prev[s].map((x,i)=>C(dl(x-H.rodadaAnterior[s][i]),{v:x-H.rodadaAnterior[s][i]})))});
+  });
+  const t1=T({cols,corner:'ENA por submercado',rows,cls:'cp'});
+  const se=H.prev['SE/CO'];
+  const g=OBJ('ENA SE/CO · % MLT',[['previsto','l1'],['p10–p90','l2'],['anterior','l3']],line(330,170,[{v:H.rodadaAnterior['SE/CO'],c:'s3'},{v:se,c:'s1',dots:1}],H.meses,{band:[{lo:H.p10['SE/CO'],hi:H.p90['SE/CO']}],nx:6,aria:'ENA do SE/CO com faixa p10 a p90'}),340);
+  const t2=T({cols:['Sub','Observado','Previsto','Δ mm'],corner:'Bacia · chuva de hoje (mm até 22h)',rows:H.chuvaHoje.map(b=>({l:b.bacia,cells:[C(b.sub,{c:'t'}),C(f(b.obs,1),{v:b.obs,h:`Chuva observada hoje na bacia do <b>${b.bacia}</b>: ${f(b.obs,1)} mm. Previsto para o dia: ${f(b.prev,1)} mm.`}),C(f(b.prev,1),{v:b.prev}),C(dl(b.obs-b.prev,1),{v:b.obs-b.prev})]}))});
+  const t3=T({cols:['Valor'],corner:'ENSO e anos similares',rows:[{l:'Fase',cells:[C(H.enso.fase,{c:'t',h:'Fase atual do ENSO: '+H.enso.fase+', tendência '+H.enso.tendencia+'.'})]},{l:'Niño 3.4 (°C)',cells:[C(f(H.enso.nino34,2),{v:H.enso.nino34})]},{l:'Tendência',cells:[C(H.enso.tendencia,{c:'t'})]},{l:'Anos similares',cells:[C(H.similares.join(' · '),{c:'t',h:'Anos de chuva mais parecidos com a previsão atual: '+H.similares.join(', ')+'.'})]}]});
+  return FR(1,`<b>ENA do SE/CO em dez/26: ${f(se[0])}% da MLT</b>, ${dl(se[0]-H.rodadaAnterior['SE/CO'][0])} p.p. contra ${Q.rodada.anterior}. O S segue úmido (nov: ${f(H.nov.obs[1])}%) e o NE seco (${f(H.nov.obs[2])}%). ${H.enso.fase}.`)
+   +`<div class="lin">${TW(t1)}${g}</div><div class="lin"><div style="max-width:100%"><div class="tt">Chuva de hoje por bacia</div>${TW(t2)}</div><div style="max-width:100%"><div class="tt">ENSO e anos similares</div>${TW(t3)}</div></div>`;
+}};
+/* ================= MERCADO ================= */
+const M=Q.mkt;
+VIEWS.MKT={subs:['Visão','Livro','Histórico'],render(sub){
+  if(sub>0)return FR(1,'<b>'+VIEWS.MKT.subs[sub]+'</b>')+ESQ(VIEWS.MKT.subs[sub]);
+  const p0=M.produtos[0];
+  const t1=T({cols:['Tipo','Último','Var. R$','Var. %','Mín','Máx','Negócios','MWm'],corner:'Produto SE (R$/MWh)',rows:M.produtos.map((p,i)=>({l:p.p,how:'último negócio do dia no BBCE; variação contra o fechamento anterior',cells:[C(p.tipo,{c:'t'}),C(f(p.ult,2),{v:p.ult,c:i===0?'key':'',h:`<b>${p.p}</b>: último R$ ${f(p.ult,2)} às ${M.hora}, ${dl(p.var,2)} no dia. Faixa do dia R$ ${f(p.min,2)}–${f(p.max,2)}; ${f(p.neg)} negócios, ${f(p.mwm)} MWm.`}),C(dl(p.var,2),{v:p.var}),C(dl(p.var/(p.ult-p.var)*100,1,'%'),{v:p.var/(p.ult-p.var)*100}),C(f(p.min,2),{v:p.min}),C(f(p.max,2),{v:p.max}),C(f(p.neg),{v:p.neg}),C(f(p.mwm),{v:p.mwm})]}))});
+  const hs=M.intradiaDez.map((_,i)=>{const m=8*60+30+i*30;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');});
+  const g=OBJ('Intradiário dez/26 (R$/MWh)',[['último','l1']],line(330,170,[{v:M.intradiaDez,c:'s1'}],M.intradiaDez.map((_,i)=>hs[i]),{nx:5,d:1,aria:'preço intradiário de dez/26'}),340);
+  const t2=T({cols:['Produto','Preço','MWm'],corner:'Últimos negócios · hora',rows:M.negocios.map(n=>({l:n.h,cells:[C(n.p,{c:'t'}),C(f(n.preco,2),{v:n.preco,h:`Negócio às ${n.h}: ${n.p} a R$ ${f(n.preco,2)}, ${f(n.mwm)} MWm.`}),C(f(n.mwm),{v:n.mwm})]}))});
+  return FR(1,`<b>O SE dez/26 negocia a R$ ${f(p0.ult,2)}</b>, ${dl(p0.var,2)} no dia, com ${f(p0.neg)} negócios (${f(p0.mwm)} MWm). Jan/27 é o que mais sobe: ${dl(M.produtos[1].var,2)}.`)
+   +`<div class="lin">${TW(t1)}${g}</div><div class="lin"><div style="max-width:100%"><div class="tt">Últimos negócios · atualizado às ${M.hora}</div>${TW(t2)}</div></div>`;
+}};
+/* ================= RESEARCH ================= */
+const RS=Q.res;
+function resTab(compact){
+  const rows=[];const ms=RS.meses;
+  const merc=i=>S.inp['m|'+i]!=null?S.inp['m|'+i]:RS.mercadoSE[i];
+  ms.forEach((_,i)=>{S.base['m|'+i]=RS.mercadoSE[i];});
+  rows.push({g:'Esperado por submercado (R$/MWh) · ▲▼ contra '+RS.anterior});
+  ['SE/CO','S','NE','N'].forEach(s=>rows.push({l:s,how:'média dos cenários do research LP; variação contra a rodada de '+RS.anterior,cells:RS.esperado[s].map((x,i)=>C(`${f(x)} ${dl(RS.deltaAnt[s][i])}`,{v:x,c:s==='SE/CO'&&i===0?'key':'',h:`Esperado do research para ${s} em ${ms[i]}: <b>R$ ${f(x)}</b> (rodada ${RS.rodada.slice(0,5)}). Rodada anterior: R$ ${f(x-RS.deltaAnt[s][i])} → ${dl(RS.deltaAnt[s][i])}.`}))}));
+  rows.push({g:'ENA prevista por submercado (% MLT)'});
+  ['SE/CO','S','NE','N'].forEach(s=>rows.push({l:s,how:'previsão do modelo hidrológico (aba Hidrologia)',cells:H.prev[s].map((x,i)=>C(f(x),{v:x,h:`ENA do ${s} em ${ms[i]}: <b>${f(x)}% da MLT</b>, p10–p90 ${f(H.p10[s][i])}–${f(H.p90[s][i])}.`}))}));
+  rows.push({g:'SE/CO por cenário (R$/MWh)'});
+  RS.cenariosSE.forEach(c=>rows.push({l:`${c.nome} <span style="color:var(--mut);font-weight:400">· ${c.tipo} · ${c.data}</span>`,cells:c.v.map((x,i)=>C(f(x),{v:x,h:`Cenário <b>${c.nome}</b> (${c.tipo}, ${c.data}): R$ ${f(x)} em ${ms[i]}.`}))}));
+  rows.push({g:'Mercado × esperado, SE/CO'});
+  rows.push({l:'Mercado SE (BBCE)',how:'entrada da mesa; o padrão é o último preço do BBCE',cells:ms.map((_,i)=>{const alt=S.inp['m|'+i]!=null&&S.inp['m|'+i]!==RS.mercadoSE[i];return C(f(merc(i)),{v:merc(i),k:'m|'+i,raw:merc(i),c:alt?'alt':'',h:`Preço de mercado do SE em ${ms[i]}: <b>R$ ${f(merc(i))}</b>${alt?' (alterado por você; original '+f(RS.mercadoSE[i])+')':''}. Célula de entrada: Enter edita, Ctrl+V cola do Excel.`})})});
+  rows.push({l:'Mercado − esperado',how:'mercado SE − esperado SE/CO; positivo: mercado paga mais que o research',cells:ms.map((_,i)=>{const d=merc(i)-RS.esperado['SE/CO'][i];return C(dl(d),{v:d,h:`Em ${ms[i]} o mercado está <b>R$ ${f(Math.abs(d))} ${d>=0?'acima':'abaixo'}</b> do esperado do research para o SE/CO.`})})});
+  return T({cols:ms,corner:'Mês',rows,cls:''});
+}
+VIEWS.RES={subs:['Visão','Cenários','Notas'],act(a){if(a==='reset'){S.inp={};render(true);}},render(sub){
+  if(sub>0)return FR(1,'<b>'+VIEWS.RES.subs[sub]+'</b>')+ESQ(VIEWS.RES.subs[sub]);
+  const t1=resTab();
+  const t2=T({cols:['30/11/26','30/11/25','Δ p.p.'],corner:'Armazenamento de partida (EAR %)',rows:['SE/CO','S','NE','N'].map(s=>({l:s,how:'energia armazenada no início de dezembro, em % da capacidade',cells:[C(f(RS.partida[s][0],1),{v:RS.partida[s][0],h:`EAR do ${s} em 30/11/26: <b>${f(RS.partida[s][0],1)}%</b>; um ano antes, ${f(RS.partida[s][1],1)}%.`}),C(f(RS.partida[s][1],1),{v:RS.partida[s][1]}),C(dl(RS.partida[s][0]-RS.partida[s][1],1),{v:RS.partida[s][0]-RS.partida[s][1]})]}))});
+  const mv=RS.meses.map((_,i)=>S.inp['m|'+i]!=null?S.inp['m|'+i]:RS.mercadoSE[i]);
+  const g=OBJ('SE/CO: esperado × mercado',[['esperado','l1'],['mercado','l3']],line(330,150,[{v:RS.esperado['SE/CO'],c:'s1'},{v:mv,c:'s3'}],RS.meses,{nx:6,aria:'esperado e mercado do SE/CO'}),340);
+  const d0=mv[0]-RS.esperado['SE/CO'][0];
+  return FR(1,`<b>O research espera R$ ${f(RS.esperado['SE/CO'][0])} para o SE/CO em dez/26</b>, ${dl(RS.deltaAnt['SE/CO'][0])} contra ${RS.anterior}; o mercado paga R$ ${f(Math.abs(d0))} ${d0>=0?'acima':'abaixo'}. Armazenamento de partida no SE/CO: ${f(RS.partida['SE/CO'][0],1)}%.`)
+   +`<div class="tg"><button class="bt" data-act="reset">Voltar mercado ao original</button><span class="nota" style="margin:0">Células azuis são entradas: Enter edita, Ctrl+V cola do Excel.</span></div>`
+   +`<div class="lin">${TW(t1)}<div style="display:flex;flex-direction:column;gap:12px">${g}${TW(t2,'')}</div></div>`;
+}};
+/* ================= DESCOLAMENTO ================= */
+const N=Q.nen,CV=N.curva;
+const SEMS=[['1S',0,6],['2S',6,12]],TRIM=[['1T',0,3],['2T',3,6],['3T',6,9],['4T',9,12]];
+const mediaSaz=(a,b)=>CV.saz.slice(a,b).reduce((x,y)=>x+y,0)/(b-a);
+function anoV(i){const v=S.inp['a|'+CV.anos[i]];return v!=null?v:null;}
+function nivel(i){ // retorna funções de valor por nível, com origem
+  const y=CV.anos[i],A=anoV(i)!=null?anoV(i):CV.ano[i];
+  const val=(chave,a,b,pais)=>{ // pais: lista de [chave,a,b] do mais específico ao menos
+    const x=S.inp[y+'|'+chave];if(x!=null)return {v:x,inf:true};
+    for(const [pk,pa,pb] of pais){const px=S.inp[y+'|'+pk];if(px!=null)return {v:px*mediaSaz(a,b)/mediaSaz(pa,pb),inf:false};}
+    return {v:A*mediaSaz(a,b),inf:false};};
+  return {A,sem:SEMS.map(([k,a,b])=>val(k,a,b,[])),trim:TRIM.map(([k,a,b])=>val(k,a,b,[SEMS[a<6?0:1]])),mes:CV.meses.map((m,j)=>val(m,j,j+1,[TRIM[Math.floor(j/3)],SEMS[j<6?0:1]]))};
+}
+function nenRes(i){const A=anoV(i)!=null?anoV(i):CV.ano[i];const dA=A-CV.ano[i];const kN=.8,kN2=.82;
+  return {se:A,ne:CV.descNE[i]+kN*dA,neMin:CV.faixaNE[i][0]+kN*dA,neMax:CV.faixaNE[i][1]+kN*dA,n:CV.descN[i]+kN2*dA,nMin:CV.faixaN[i][0]+kN2*dA,nMax:CV.faixaN[i][1]+kN2*dA,inf:anoV(i)!=null};}
+function inCell(chave,x,inf,raw,nome,h){const base=S.base[chave];const alt=inf&&base!=null&&base!==x||(inf&&base==null&&chave.indexOf('|')>0&&false);return C(f(x,x%1?2:0),{v:x,k:chave,raw:inf?raw:'',c:(inf?(alt?'alt':''):'der'),n:nome,h});}
+Object.keys(CV.informado).forEach(y=>{CV.ano.forEach((a,i)=>{});});
+CV.anos.forEach((y,i)=>{S.base['a|'+y]=CV.ano[i];if(i<3)S.inp['a|'+y]=CV.ano[i];});
+Object.entries(CV.informado).forEach(([y,o])=>Object.entries(o).forEach(([k,v])=>{S.inp[y+'|'+k]=v;}));
+VIEWS.NEN={subs:['Visão','Fundamentos','Sensibilidade'],act(a){
+  if(a==='fill'){CV.anos.forEach((y,i)=>{if(S.inp['a|'+y]==null)S.inp['a|'+y]=CV.ano[i];});render(true);toast('Todos os anos preenchidos');}
+  if(a==='reset'){S.inp={};CV.anos.forEach((y,i)=>{if(i<3)S.inp['a|'+y]=CV.ano[i];});Object.entries(CV.informado).forEach(([y,o])=>Object.entries(o).forEach(([k,v])=>{S.inp[y+'|'+k]=v;}));render(true);}
+  if(a==='clear'){S.inp={};render(true);toast('Curva limpa: valem os valores de referência');}
+},render(sub){
+  if(sub===1)return FR(1,'<b>Fundamentos</b> · por que o NE e o N descolam do SE')+DOC(Q.fundNen);
+  if(sub===2)return FR(1,'<b>Sensibilidade</b>')+ESQ('Sensibilidade');
+  const nv=CV.anos.map((_,i)=>nivel(i));const rs=CV.anos.map((_,i)=>nenRes(i));
+  const rows=[{g:'Curva do SE informada (R$/MWh) · azul = entrada, cinza itálico = derivado'}];
+  rows.push({l:'Ano',how:'preço médio do ano informado pela mesa',cells:CV.anos.map((y,i)=>{const a=anoV(i);return inCell('a|'+y,a!=null?a:CV.ano[i],a!=null,a,`SE · ${y}`,a!=null?`Entrada: curva do SE em ${y} = <b>R$ ${f(a,a%1?2:0)}</b>. Os semestres, trimestres e meses abaixo derivam dela, a menos que você informe um nível mais específico.`:`Sem entrada para ${y}: vale a referência R$ ${f(CV.ano[i])}. Digite (Enter) ou use “Preencher todos os anos”.`)})});
+  rows.push({g:(S.open.sem?'▾':'▸')+' Semestres',tog:'sem'});
+  if(S.open.sem)SEMS.forEach(([k],j)=>rows.push({l:k,lc:'sub',how:'vale o nível mais específico informado; sem entrada, deriva do nível acima com a sazonalidade',cells:CV.anos.map((y,i)=>{const x=nv[i].sem[j];return inCell(y+'|'+k,x.v,x.inf,x.v,`SE · ${k} ${y}`,x.inf?`Entrada: ${k} de ${y} = <b>R$ ${f(x.v,2)}</b> (nível mais específico informado).`:`Derivado do ano ${y} (R$ ${f(nv[i].A)}) com a sazonalidade: <b>R$ ${f(x.v,2)}</b>. Digite para informar.`)})}));
+  rows.push({g:(S.open.tri?'▾':'▸')+' Trimestres',tog:'tri'});
+  if(S.open.tri)TRIM.forEach(([k],j)=>rows.push({l:k,lc:'sub',cells:CV.anos.map((y,i)=>{const x=nv[i].trim[j];return inCell(y+'|'+k,x.v,x.inf,x.v,`SE · ${k} ${y}`,x.inf?`Entrada: ${k} de ${y} = <b>R$ ${f(x.v,2)}</b>.`:`Derivado: <b>R$ ${f(x.v,2)}</b>. Digite para informar.`)})}));
+  rows.push({g:(S.open.mes?'▾':'▸')+' Meses',tog:'mes'});
+  if(S.open.mes)CV.meses.forEach((m,j)=>rows.push({l:m,lc:'sub',cells:CV.anos.map((y,i)=>{const x=nv[i].mes[j];return inCell(y+'|'+m,x.v,x.inf,x.v,`SE · ${m}/${y.slice(2)}`,x.inf?`Entrada: ${m}/${y.slice(2)} = <b>R$ ${f(x.v,2)}</b>.`:`Derivado da curva do ${y}: <b>R$ ${f(x.v,2)}</b>.`)})}));
+  rows.push({g:'Resultado: descolamento contra o SE (R$/MWh) · mesmas colunas da entrada'});
+  const rr=(l,k,cl,how)=>rows.push({l,how,cells:rs.map((r,i)=>C(f(r[k],1),{v:r[k],c:(cl&&i===0?'key':'')+(r.inf?'':' der'),n:`${l} · ${CV.anos[i]}`,h:`${l} em ${CV.anos[i]}: <b>R$ ${f(r[k],1)}/MWh</b>${r.inf?'':' (sem entrada do ano; usa a referência)'}. SE a R$ ${f(r.se)}.`}))});
+  rr('NE justo','ne',1,'descolamento esperado do NE contra o SE, dado o SE informado (+R$ 1 no SE ≈ +R$ 0,80 no NE)');rr('NE mínimo','neMin',0,'extremo inferior da faixa (pior caso de descolamento)');rr('NE máximo','neMax',0,'extremo superior da faixa');
+  rr('N justo','n',1,'descolamento esperado do N contra o SE (+R$ 1 no SE ≈ +R$ 0,82 no N)');rr('N mínimo','nMin',0,'extremo inferior da faixa');rr('N máximo','nMax',0,'extremo superior da faixa');
+  rows.push({l:'Preço NE (SE + desc.)',how:'SE do ano + descolamento justo do NE',cells:rs.map((r,i)=>C(f(r.se+r.ne,1),{v:r.se+r.ne}))});
+  rows.push({l:'Preço N (SE + desc.)',how:'SE do ano + descolamento justo do N',cells:rs.map((r,i)=>C(f(r.se+r.n,1),{v:r.se+r.n}))});
+  const tab=T({cols:CV.anos,corner:'Produto',rows,cls:''});
+  const g=OBJ('Descolamento (R$/MWh)',[['NE','l1'],['faixa','l2'],['N','l3']],line(330,170,[{v:rs.map(r=>r.ne),c:'s1',dots:1},{v:rs.map(r=>r.n),c:'s3'}],CV.anos,{band:[{lo:rs.map(r=>r.neMin),hi:rs.map(r=>r.neMax)}],nx:5,aria:'descolamento do NE e do N por ano'}),340);
+  const tg=`<div class="tg"><button class="bt" data-act="fill">Preencher todos os anos</button><button class="bt" data-act="reset">Voltar ao exemplo</button><button class="bt" data-act="clear">Limpar curva</button><span class="nota" style="margin:0">Enter edita · Tab anda · Ctrl+V cola do Excel (selecione a primeira célula azul)</span></div>`;
+  const op=(k,t)=>`<span class="sec" data-tog="${k}">${S.open[k]?'▾':'▸'} ${t}</span>`;
+  let rec='';
+  rec+=op('rea','Realizado desde 2021')+(S.open.rea?`<div class="lin">${TW(T({cols:N.realizado.anos,corner:'Descolamento realizado',rows:[{l:'NE',cells:N.realizado.ne.map(x=>C(f(x,1),{v:x}))},{l:'N',cells:N.realizado.n.map(x=>C(f(x,1),{v:x}))}]}))}</div>`:'');
+  rec+=op('cho','Choque de +R$ 10 no SE')+(S.open.cho?`<div class="lin">${TW(T({cols:N.produtos,corner:'Δ do descolamento (R$/MWh)',rows:[{l:'NE',how:'quanto o descolamento muda se o SE sobe R$ '+N.choque.rs,cells:N.choque.ne.map(x=>C(dl(x,1),{v:x}))},{l:'N',cells:N.choque.n.map(x=>C(dl(x,1),{v:x}))}]}))}</div>`:'');
+  rec+=op('cv','Compra e venda 2027')+(S.open.cv?`<div class="lin">${TW(T({cols:['Compra','Venda'],corner:'Descolamento 2027',rows:[{l:'NE',cells:[C(f(N.compraVenda.ne2027.compra,1),{v:N.compraVenda.ne2027.compra}),C(f(N.compraVenda.ne2027.venda,1),{v:N.compraVenda.ne2027.venda})]},{l:'N',cells:[C(f(N.compraVenda.n2027.compra,1),{v:N.compraVenda.n2027.compra}),C(f(N.compraVenda.n2027.venda,1),{v:N.compraVenda.n2027.venda})]}]}))}</div>`:'');
+  return FR(1,`<b>Com o SE de 2027 a R$ ${f(rs[0].se)}, o NE descola R$ ${f(Math.abs(rs[0].ne),1)} e o N R$ ${f(Math.abs(rs[0].n),1)}</b> (faixa do NE: ${f(rs[0].neMin)} a ${f(rs[0].neMax,1)}). Edite a curva do SE e o resultado acompanha.`)
+   +tg+`<div class="lin">${TW(tab)}${g}</div>`+rec;
+}};
+/* ================= RESUMO ================= */
+function blk(cod,r,corpo){return `<section class="blk"><h3 data-go="${cod}"><kbd>${FN[cod].num}</kbd>${FN[cod].nome}<span class="r">${r}</span></h3>${corpo}</section>`;}
+VIEWS.INICIO={subs:['Resumo'],render(){
+  const blocos=[];
+  // BAND
+  const bt=T({cols:B.meses,corner:'Mês',cls:'cp',rows:[
+    {l:'Mais provável',cells:B.prob.map((p,i)=>{const k=topCor(i);return C(`<span class="cv-${CC[k]}">${['Verde','Amar.','Verm.1','Verm.2'][k]}</span>`,{c:(i===1?'key ':'')+'t',n:`Bandeira · ${B.meses[i]}`,h:`${COR[k]} é a mais provável em ${B.meses[i]} (${f(p[k])}%).`})})},
+    {l:'Chance (%)',cells:B.prob.map((p,i)=>{const k=topCor(i);return C(f(p[k]),{v:p[k],h:`Chance de ${COR[k]} em ${B.meses[i]}: ${f(p[k])}%. Rodada anterior ${f(B.anterior[i][k])}%.`})})},
+    {l:'GSF',cells:B.gsf.map(x=>C(f(x,2),{v:x}))},{l:'PLD',cells:B.pld.map(x=>C(f(x),{v:x}))}]});
+  blocos.push(blk('BAND',`${B.desempenho.acerto}% de acerto`,TW(bt)+`<p>Chance de Verde (%): esta rodada × ${Q.rodada.anterior}. Dez/26 ${dl(B.prob[1][0]-B.anterior[1][0])} p.p.</p><div class="mini">${line(500,120,[{v:B.prob.map(p=>p[0]),c:'s1',dots:1},{v:B.anterior.map(p=>p[0]),c:'s2'}],B.meses,{min:0,max:100,nx:7,aria:'chance de verde'})}</div>`));
+  // RISK
+  const rt=T({cols:['Hoje','DECOMP','Δ'],corner:'PLD R$/MWh',cls:'cp',rows:SUBS.map(s=>({l:SUBN[s],cells:[C(f(R.media[s][13],2),{v:R.media[s][13],c:s==='SE'?'key':''}),C(f(R.decompSemana[s],2),{v:R.decompSemana[s]}),C(dl(R.media[s][13]-R.decompSemana[s],2),{v:R.media[s][13]-R.decompSemana[s]})]}))});
+  blocos.push(blk('RISK','15/11/26',TW(rt)+`<div class="mini">${line(500,130,[{v:R.media.SE,c:'s1'},{v:R.ponta.SE,c:'s2'}],R.dias,{nx:4,aria:'SE 14 dias'})}</div>`));
+  // NEN
+  const idx=[0,1,2,3,4];const nt=T({cols:CV.anos,corner:'R$/MWh',cls:'cp',rows:[{l:'SE (curva)',cells:idx.map(i=>C(f(nenRes(i).se),{v:nenRes(i).se}))},{l:'NE justo',cells:idx.map(i=>C(f(nenRes(i).ne,1),{v:nenRes(i).ne,c:i===0?'key':''}))},{l:'NE mín–máx',cells:idx.map(i=>C(`${f(nenRes(i).neMin)}…${f(nenRes(i).neMax)}`,{v:nenRes(i).ne}))},{l:'N justo',cells:idx.map(i=>C(f(nenRes(i).n,1),{v:nenRes(i).n}))},{l:'N mín–máx',cells:idx.map(i=>C(`${f(nenRes(i).nMin)}…${f(nenRes(i).nMax)}`,{v:nenRes(i).n}))}]});
+  blocos.push(blk('NEN','2027–2031',TW(nt)+`<p>Compra NE 2027: R$ ${f(N.compraVenda.ne2027.compra,1)} · venda R$ ${f(N.compraVenda.ne2027.venda,1)}.</p><div class="mini">${line(500,120,[{v:idx.map(i=>nenRes(i).ne),c:'s1',dots:1},{v:idx.map(i=>nenRes(i).n),c:'s3'}],CV.anos,{band:[{lo:idx.map(i=>nenRes(i).neMin),hi:idx.map(i=>nenRes(i).neMax)}],nx:5,aria:'descolamento'})}</div>`));
+  // HYD
+  const ht=T({cols:['nov','dez','jan','fev','mar','abr','mai'],corner:'ENA % MLT',cls:'cp',rows:H.subs.map((s,k)=>({l:s,cells:[C(f(H.nov.obs[k]),{v:H.nov.obs[k]})].concat(H.prev[s].map((x,i)=>C(f(x),{v:x,c:k===0&&i===0?'key':'',h:`ENA ${s} em ${H.meses[i]}: ${f(x)}% (${dl(x-H.rodadaAnterior[s][i])} p.p. vs anterior), p10–p90 ${f(H.p10[s][i])}–${f(H.p90[s][i])}.`})))}))});
+  blocos.push(blk('HYD',H.enso.fase,TW(ht)+`<p>Nov: observado em ${H.nov.dias} dias · dez–mai: previsto. Similares: ${H.similares.slice(0,3).join(', ')}.</p><div class="mini">${line(500,120,[{v:H.rodadaAnterior['SE/CO'],c:'s3'},{v:H.prev['SE/CO'],c:'s1',dots:1}],H.meses,{band:[{lo:H.p10['SE/CO'],hi:H.p90['SE/CO']}],nx:6,aria:'ENA SE/CO'})}</div>`));
+  // MKT
+  const mt=T({cols:['Último','Var.','Neg.'],corner:'SE R$/MWh',cls:'cp',rows:M.produtos.slice(0,5).map((p,i)=>({l:p.p,cells:[C(f(p.ult,2),{v:p.ult,c:i===0?'key':''}),C(dl(p.var,2),{v:p.var}),C(f(p.neg),{v:p.neg})]}))});
+  blocos.push(blk('MKT','BBCE '+M.hora,TW(mt)+`<div class="mini">${line(500,120,[{v:M.intradiaDez,c:'s1'}],M.intradiaDez.map((_,i)=>String(8+Math.floor((30+i*30)/60)).padStart(2,'0')+':'+String((30+i*30)%60).padStart(2,'0')),{nx:5,d:0,aria:'intradiário dez/26'})}</div>`));
+  // RES
+  const mv=i=>S.inp['m|'+i]!=null?S.inp['m|'+i]:RS.mercadoSE[i];
+  const st=T({cols:RS.meses,corner:'R$/MWh',cls:'cp',rows:[...['SE/CO','S','NE','N'].map(s=>({l:'Esp. '+s,cells:RS.esperado[s].map((x,i)=>C(f(x),{v:x,c:s==='SE/CO'&&i===0?'key':'',h:`Esperado ${s} ${RS.meses[i]}: R$ ${f(x)} (${dl(RS.deltaAnt[s][i])} vs ${RS.anterior}).`}))})),{l:'Mercado SE',cells:RS.meses.map((_,i)=>C(f(mv(i)),{v:mv(i)}))},{l:'Merc. − esp.',cells:RS.meses.map((_,i)=>{const d=mv(i)-RS.esperado['SE/CO'][i];return C(dl(d),{v:d})})}]});
+  blocos.push(blk('RES','rodada '+RS.rodada.slice(0,5),TW(st)+`<p>EAR 30/11/26: SE/CO ${f(RS.partida['SE/CO'][0],1)}% (um ano antes ${f(RS.partida['SE/CO'][1],1)}%).</p><div class="mini">${line(500,120,[{v:RS.esperado['SE/CO'],c:'s1'},{v:RS.meses.map((_,i)=>mv(i)),c:'s3'}],RS.meses,{nx:6,aria:'esperado e mercado'})}</div>`));
+  return FR(0,`<b>Painel do dia 15/11/26:</b> bandeira de dez/26 tende a Verde (${f(B.prob[1][0])}%); PLD do SE/CO ${dl(R.media.SE[13]-R.decompSemana.SE,2)} abaixo do DECOMP; ENA do SE/CO em dez a ${f(H.prev['SE/CO'][0])}% da MLT; mercado SE dez/26 a R$ ${f(M.produtos[0].ult,2)}.`)+`<div class="pn">${blocos.join('')}</div>`;
+}};
+/*@@FIM@@*/
+/* ---------- partida ---------- */
+(function(){
+  let t='light';try{t=localStorage.getItem('quantia-tema')==='dark'?'dark':'light';}catch(e){}
+  tema(t);$('#rod').textContent=`Rodada ${Q.rodada.data} · anterior ${Q.rodada.anterior} · ${Q.rodada.deck}`;
+  drawAv();goHash();
+  const p=new URLSearchParams(location.search);const iv=Math.max(300,+p.get('intervalo')||30000);setInterval(chega,iv);
+  document.fonts&&document.fonts.ready&&document.fonts.ready.then(()=>{});
+})();
+</script>
+</body>
+</html>

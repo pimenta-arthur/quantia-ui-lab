@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantia · Cockpit</title>
+<meta name="description" content="Direção B da exploração de UX: cockpit moderno com barra lateral, KPIs e cartões. Dados fictícios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // tema inicial antes de pintar (escuro é o padrão)
+  (function () { var t = "dark"; try { t = localStorage.getItem("quantia-tema") || "dark"; } catch (e) {} document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; })();
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0f141b;
+  --surf: #151b24;
+  --surf2: #1b2330;
+  --surf3: #232d3c;
+  --linha: #232e3e;
+  --linha2: #2f3c51;
+  --tx: #e8edf4;
+  --tx2: #a4b0c2;
+  --tx3: #707d92;
+  --ac: #6d7dff;
+  --ac-forte: #8f9bff;
+  --ac-suave: rgba(109, 125, 255, .15);
+  --ac-tx: #ffffff;
+  --alta: #3ccf91;
+  --alta-suave: rgba(60, 207, 145, .13);
+  --baixa: #ff6b7a;
+  --baixa-suave: rgba(255, 107, 122, .13);
+  --aviso: #f5b84a;
+  --s1: #7c8cff;
+  --s2: #2ec5d3;
+  --b-verde: #23a862;
+  --b-amarela: #f0c02f;
+  --b-v1: #ec7a33;
+  --b-v2: #d23c4c;
+  --b-verde-tx: #ffffff;
+  --b-amarela-tx: #1d1a0d;
+  --b-v1-tx: #1d1209;
+  --b-v2-tx: #ffffff;
+  --sombra: 0 1px 0 rgba(255, 255, 255, .025) inset, 0 10px 30px -12px rgba(0, 0, 0, .55);
+  --sombra-alta: 0 24px 60px -12px rgba(0, 0, 0, .7);
+  --veu: rgba(5, 8, 13, .55);
+  --raio: 10px;
+  --raio-p: 7px;
+  --lateral: 228px;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f5f9;
+  --surf: #ffffff;
+  --surf2: #f7f9fc;
+  --surf3: #eef1f6;
+  --linha: #e3e8ef;
+  --linha2: #d3dae5;
+  --tx: #0f1724;
+  --tx2: #4b5768;
+  --tx3: #7a8697;
+  --ac: #4256e6;
+  --ac-forte: #3346d1;
+  --ac-suave: rgba(66, 86, 230, .09);
+  --alta: #0c8a5c;
+  --alta-suave: rgba(12, 138, 92, .09);
+  --baixa: #d2324a;
+  --baixa-suave: rgba(210, 50, 74, .08);
+  --aviso: #b7791f;
+  --s1: #4256e6;
+  --s2: #0b98a6;
+  --b-verde: #1f9d57;
+  --b-amarela: #e9b923;
+  --b-v1: #e5702a;
+  --b-v2: #c93242;
+  --sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px -6px rgba(16, 24, 40, .09);
+  --sombra-alta: 0 24px 60px -16px rgba(16, 24, 40, .28);
+  --veu: rgba(15, 23, 36, .28);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--tx);
+  font: 400 14px/1.5 var(--sans); font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--ac-forte); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+.num, td.n, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- casca ---------- */
+.app { display: grid; grid-template-columns: var(--lateral) minmax(0, 1fr); min-height: 100vh; }
+.app.recolhida { --lateral: 72px; }
+
+.lateral {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+  background: var(--surf); border-right: 1px solid var(--linha); z-index: 30; min-width: 0;
+}
+.marca { display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px; }
+.marca-sinal {
+  width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--ac), #9a6bff); color: #fff; font-weight: 600; font-size: 15px;
+}
+.marca-nome { font-weight: 600; font-size: 15px; line-height: 1.1; }
+.marca-nome small { display: block; color: var(--tx3); font-weight: 400; font-size: 11.5px; }
+.marca .menu-btn { display: none; margin-left: auto; }
+
+.nav { flex: 1; overflow-y: auto; padding: 6px 10px 12px; }
+.nav-rot { font-size: 11px; color: var(--tx3); font-weight: 500; padding: 14px 8px 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: var(--raio-p);
+  color: var(--tx2); border: 0; background: none; cursor: pointer; text-align: left; text-decoration: none !important;
+}
+.nav-item:hover { background: var(--surf2); color: var(--tx); }
+.nav-item.ativo { background: var(--ac-suave); color: var(--tx); }
+.nav-item.ativo .sigla { background: var(--ac); color: var(--ac-tx); border-color: transparent; }
+.sigla {
+  flex: none; width: 38px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  font: 500 10px/1 var(--mono); letter-spacing: .02em; color: var(--tx2); background: var(--surf2); border: 1px solid var(--linha);
+}
+.nav-nome { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tecla {
+  flex: none; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; display: inline-grid; place-items: center;
+  font: 500 11px/1 var(--mono); color: var(--tx3); border: 1px solid var(--linha2); background: transparent;
+}
+.nav-item.fora .nav-nome { color: var(--tx3); }
+.telas { list-style: none; margin: 2px 0 6px 26px; padding: 0 0 0 12px; border-left: 1px solid var(--linha2); }
+.telas a {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 6px;
+  color: var(--tx3); font-size: 13px; text-decoration: none;
+}
+.telas a:hover { color: var(--tx); background: var(--surf2); }
+.telas a.ativo { color: var(--tx); font-weight: 500; position: relative; }
+.telas a.ativo::before { content: ""; position: absolute; left: -13px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--ac); }
+
+.lateral-pe { border-top: 1px solid var(--linha); padding: 10px; display: grid; gap: 6px; }
+.pe-linha { display: flex; gap: 6px; }
+.btn-pe {
+  flex: 1; display: flex; align-items: center; gap: 8px; justify-content: center; height: 32px; border-radius: var(--raio-p);
+  border: 1px solid var(--linha); background: var(--surf2); color: var(--tx2); cursor: pointer; font-size: 12.5px; white-space: nowrap;
+}
+.btn-pe:hover { color: var(--tx); border-color: var(--linha2); }
+.dica-teclas { font-size: 11.5px; color: var(--tx3); padding: 2px 4px; line-height: 1.6; }
+.dica-teclas kbd { font: 500 10.5px var(--mono); border: 1px solid var(--linha2); border-radius: 4px; padding: 0 4px; color: var(--tx2); }
+
+/* barra recolhida: só siglas */
+.app.recolhida .marca-nome, .app.recolhida .nav-nome, .app.recolhida .nav .tecla, .app.recolhida .telas,
+.app.recolhida .nav-rot, .app.recolhida .dica-teclas, .app.recolhida .btn-pe span { display: none; }
+.app.recolhida .nav-item { justify-content: center; padding: 7px 0; }
+.app.recolhida .marca { justify-content: center; padding-inline: 0; }
+.app.recolhida .pe-linha { flex-direction: column; }
+
+/* ---------- topo do conteúdo ---------- */
+.principal { min-width: 0; }
+.topo {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px 28px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha);
+}
+.trilha { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--tx3); flex: 1; }
+.trilha b { color: var(--tx); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trilha .sep { color: var(--linha2); }
+.busca {
+  display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px 0 12px; min-width: 220px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--linha); background: var(--surf); color: var(--tx3); font-size: 13px;
+}
+.busca:hover { border-color: var(--linha2); color: var(--tx2); }
+.busca .tecla { margin-left: auto; }
+.selo {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 99px; white-space: nowrap;
+  font-size: 12px; font-weight: 500; color: var(--aviso); background: color-mix(in srgb, var(--aviso) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aviso) 35%, transparent);
+}
+.rodada { font-size: 12.5px; color: var(--tx3); white-space: nowrap; }
+.rodada b { color: var(--tx2); font-weight: 500; }
+.btn-icone {
+  width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--linha); background: var(--surf); color: var(--tx2);
+}
+.btn-icone:hover { color: var(--tx); border-color: var(--linha2); }
+
+.vista { padding: 26px 28px 64px; max-width: 1560px; }
+.cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.cab h1 { font-size: 24px; line-height: 1.25; }
+.cab p { margin: 6px 0 0; color: var(--tx2); max-width: 72ch; }
+.cab-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--linha2); background: var(--surf); color: var(--tx); font-size: 13px; font-weight: 500; text-decoration: none !important;
+}
+.btn:hover { border-color: var(--ac); }
+.btn.prim { background: var(--ac); border-color: var(--ac); color: var(--ac-tx); }
+.btn.prim:hover { background: var(--ac-forte); }
+
+/* ---------- KPIs ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi {
+  background: var(--surf); border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px 18px 15px; box-shadow: var(--sombra);
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.kpi-r { font-size: 12.5px; color: var(--tx2); font-weight: 500; }
+.kpi-v { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin-top: 2px; }
+.kpi-v .num { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.kpi-v small { font-size: 15px; font-weight: 500; color: var(--tx2); letter-spacing: 0; }
+.kpi-d { font-size: 12.5px; font-weight: 500; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kpi-c { font-size: 12.5px; color: var(--tx3); }
+.var { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 99px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.var.alta { color: var(--alta); background: var(--alta-suave); }
+.var.baixa { color: var(--baixa); background: var(--baixa-suave); }
+.var.neutra { color: var(--tx2); background: var(--surf3); }
+.var-ctx { color: var(--tx3); font-weight: 400; }
+
+/* ---------- grade de cartões ---------- */
+.grade { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c7 { grid-column: span 7; } .c6 { grid-column: span 6; }
+.c5 { grid-column: span 5; } .c4 { grid-column: span 4; } .c3 { grid-column: span 3; }
+.cartao {
+  background: var(--surf); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra);
+  min-width: 0; display: flex; flex-direction: column; scroll-margin-top: 76px;
+}
+.cartao-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; padding: 16px 18px 12px; flex-wrap: wrap; }
+.cartao-h h2 { font-size: 15px; line-height: 1.35; }
+.como { margin: 3px 0 0; font-size: 12.5px; color: var(--tx3); max-width: 80ch; }
+.cartao-b { padding: 4px 18px 18px; flex: 1; min-width: 0; }
+.cartao-pe { padding: 11px 18px; border-top: 1px solid var(--linha); font-size: 12.5px; color: var(--tx3); display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+
+.abas { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: var(--surf2); border: 1px solid var(--linha); flex-wrap: wrap; }
+.abas button {
+  border: 0; background: none; padding: 4px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--tx2); cursor: pointer;
+}
+.abas button:hover { color: var(--tx); }
+.abas button[aria-pressed="true"] { background: var(--surf); color: var(--tx); box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 0 0 1px var(--linha2); }
+
+/* tabelas */
+.rolagem { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -18px; padding: 0 18px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.t th, .t td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--linha); }
+.t th { font-size: 12px; color: var(--tx3); font-weight: 500; }
+.t th:first-child, .t td:first-child { text-align: left; padding-left: 0; }
+.t td.n { font-size: 12.5px; }
+.t tr.grupo td { padding-top: 16px; font-size: 12px; font-weight: 600; color: var(--tx2); border-bottom: 0; text-align: left; font-family: var(--sans); }
+.t tbody tr.clicavel { cursor: pointer; }
+.t tbody tr.clicavel:hover td { background: var(--surf2); }
+.t th.mes-btn { cursor: pointer; }
+.t th.mes-btn:hover { color: var(--ac-forte); }
+.t tr:last-child td { border-bottom: 0; }
+.t .fraco { color: var(--tx3); }
+
+.etq { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 5px; font-size: 11px; font-weight: 500; color: var(--tx2); background: var(--surf3); white-space: nowrap; }
+.etq.ac { color: var(--ac-forte); background: var(--ac-suave); }
+.ponto { display: inline-block; width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.p-verde { background: var(--b-verde); } .p-amarela { background: var(--b-amarela); } .p-v1 { background: var(--b-v1); } .p-v2 { background: var(--b-v2); }
+
+/* ---------- início ---------- */
+.boas {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 22px 24px; margin-bottom: 18px;
+  border-radius: 12px; border: 1px solid var(--linha);
+  background: radial-gradient(120% 140% at 0% 0%, var(--ac-suave), transparent 60%), var(--surf);
+}
+.boas h1 { font-size: 24px; }
+.boas p { margin: 6px 0 0; color: var(--tx2); max-width: 70ch; }
+.passos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.passo { display: inline-flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--tx2); padding: 5px 10px; border-radius: 99px; background: var(--surf2); border: 1px solid var(--linha); }
+.func {
+  display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; text-decoration: none !important; color: var(--tx);
+  transition: border-color .15s, transform .15s;
+}
+.func:hover { border-color: var(--ac); transform: translateY(-1px); }
+.func-top { display: flex; align-items: center; gap: 10px; }
+.func-top .sigla { width: 44px; }
+.func-top b { font-weight: 600; font-size: 14px; }
+.func-top .tecla { margin-left: auto; }
+.func-perg { color: var(--tx2); font-size: 13px; margin-top: 4px; }
+.func-sinal { font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.func-det { font-size: 12.5px; color: var(--tx3); }
+.func-det.alta { color: var(--alta); } .func-det.baixa { color: var(--baixa); }
+.func-pe { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ac-forte); font-weight: 500; }
+.func-pe .etq { font-weight: 400; }
+.alertas { list-style: none; margin: 0; padding: 0; }
+.alerta { display: grid; grid-template-columns: 92px 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+.alerta:last-child { border-bottom: 0; }
+.alerta time { font: 400 12px var(--mono); color: var(--tx3); }
+.nivel { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500; padding: 2px 7px; border-radius: 5px; justify-self: start; }
+.nivel.alto { color: var(--baixa); background: var(--baixa-suave); }
+.nivel.normal { color: var(--tx2); background: var(--surf3); }
+.alerta-tx { font-size: 13px; }
+.alerta a { font-size: 12.5px; white-space: nowrap; }
+
+/* ---------- bandeiras ---------- */
+.legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--tx2); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.prob-lista { display: grid; gap: 4px; margin-top: 10px; }
+.prob-linha {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) 128px 16px; gap: 14px; align-items: center; width: 100%;
+  padding: 7px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; background: none; border-radius: 8px; cursor: pointer; text-align: left;
+}
+.prob-linha:hover, .prob-linha.sel { background: var(--surf2); }
+.prob-mes { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; }
+.barra { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--surf3); gap: 2px; }
+.seg { display: flex; align-items: center; justify-content: center; font: 500 11px var(--mono); font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; }
+.seg.verde { background: var(--b-verde); color: var(--b-verde-tx); } .seg.amarela { background: var(--b-amarela); color: var(--b-amarela-tx); }
+.seg.v1 { background: var(--b-v1); color: var(--b-v1-tx); } .seg.v2 { background: var(--b-v2); color: var(--b-v2-tx); }
+.prob-res { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.prob-res .num { font-family: var(--mono); font-size: 12.5px; color: var(--tx2); font-weight: 400; }
+.seta-dir { color: var(--tx3); }
+.quadro td.cel { font-size: 12.5px; }
+.quadro td.cel.max { font-weight: 600; color: var(--tx); }
+.quadro td.cel.zero { color: var(--tx3); }
+
+.cont-lista { display: grid; gap: 2px; }
+.cont-linha { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--linha); font-size: 13px; }
+.cont-linha:last-child { border-bottom: 0; }
+.cont-linha .num { font-size: 13px; }
+.destaque {
+  margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--surf2); border: 1px solid var(--linha);
+  display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 13px; color: var(--tx2);
+}
+.destaque b { font-size: 18px; color: var(--tx); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.mud-trilho { position: relative; height: 8px; border-radius: 99px; background: var(--surf3); min-width: 120px; }
+.mud-trilho i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; background: var(--b-verde); opacity: .85; }
+.mud-trilho em { position: absolute; top: -3px; width: 2px; height: 14px; border-radius: 1px; background: var(--tx); }
+
+.desemp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.anel { width: 112px; height: 112px; }
+.desemp dl { margin: 0; display: grid; gap: 10px; }
+.desemp dt { font-size: 12px; color: var(--tx3); }
+.desemp dd { margin: 0; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ---------- descolamento ---------- */
+.curva { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.campo { display: grid; gap: 5px; min-width: 0; }
+.campo label { font-size: 12px; color: var(--tx2); font-weight: 500; display: flex; justify-content: space-between; gap: 6px; }
+.campo label .etq { height: 17px; font-size: 10.5px; padding: 0 5px; }
+.entrada { position: relative; }
+.entrada span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--tx3); pointer-events: none; }
+.entrada input {
+  width: 100%; height: 36px; padding: 0 10px 0 34px; border-radius: 8px; border: 1px solid var(--linha2); background: var(--surf2);
+  color: var(--tx); font: 500 14px var(--mono); font-variant-numeric: tabular-nums; text-align: right;
+}
+.entrada input:focus { outline: none; border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-suave); }
+.entrada input.derivado { color: var(--tx2); border-style: dashed; }
+.entrada input.mudou { border-color: var(--aviso); }
+.curva-pe { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 12.5px; color: var(--tx3); }
+.faixa { position: relative; height: 18px; min-width: 150px; }
+.faixa::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--surf3); border-radius: 2px; }
+.faixa .rng { position: absolute; top: 5px; height: 8px; border-radius: 99px; opacity: .38; }
+.faixa .jst { position: absolute; top: 2px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; }
+.faixa .zero { position: absolute; right: 0; top: 1px; width: 1px; height: 16px; background: var(--linha2); }
+.f-ne .rng, .f-ne .jst { background: var(--s1); } .f-n .rng, .f-n .jst { background: var(--s2); }
+.t .serie { display: inline-flex; align-items: center; gap: 6px; }
+.t th.grupo-col { text-align: center; color: var(--tx2); border-bottom: 1px solid var(--linha2); }
+.t td.sep-col, .t th.sep-col { border-left: 1px solid var(--linha); padding-left: 14px; }
+.cv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cv-bloco { padding: 12px; border-radius: 8px; background: var(--surf2); border: 1px solid var(--linha); min-width: 0; }
+.cv-bloco h3 { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.cv-bloco div { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--tx2); padding: 3px 0; gap: 8px; }
+.cv-bloco div b { font: 500 13px var(--mono); color: var(--tx); font-variant-numeric: tabular-nums; }
+details.rec summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ac-forte); font-weight: 500; margin-top: 10px; }
+details.rec summary::-webkit-details-marker { display: none; }
+details.rec summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 16px; line-height: 1; }
+details.rec[open] summary::before { transform: rotate(90deg); }
+.graf svg { display: block; width: 100%; height: auto; }
+.graf text { font-family: var(--sans); fill: var(--tx3); font-size: 11px; }
+.graf text.v { font-family: var(--mono); fill: var(--tx2); font-size: 10.5px; }
+
+.dl-movel { display: none; }
+.dl-prod { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linha); padding: 10px 0; cursor: pointer; }
+.dl-prod:last-child { border-bottom: 0; }
+.dl-cab { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px; }
+.dl-cab b { font-weight: 600; }
+.dl-lin { display: grid; grid-template-columns: 44px 58px minmax(0, 1fr); gap: 2px 10px; align-items: center; font-size: 12.5px; padding: 3px 0; }
+.dl-lin .num { font-size: 12.5px; }
+.dl-lin .fraco { color: var(--tx3); text-align: right; }
+.dl-lin .faixa { grid-column: 2 / -1; min-width: 0; }
+/* ---------- metodologia ---------- */
+.doc { display: grid; grid-template-columns: 240px minmax(0, 72ch); gap: 56px; align-items: start; justify-content: center; }
+.indice { position: sticky; top: 84px; }
+.indice h2 { font-size: 12px; color: var(--tx3); font-weight: 500; margin-bottom: 10px; }
+.indice ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--linha2); }
+.indice a { display: flex; gap: 10px; padding: 7px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--tx3); font-size: 13px; text-decoration: none; line-height: 1.4; }
+.indice a:hover { color: var(--tx); }
+.indice a.ativo { color: var(--tx); border-left-color: var(--ac); font-weight: 500; }
+.indice a .num { font-size: 12px; color: var(--tx3); }
+.indice .btn { margin-top: 18px; }
+.artigo { font-size: 16px; line-height: 1.72; color: var(--tx); }
+.artigo .lead { font-size: 18px; color: var(--tx2); line-height: 1.6; margin: 10px 0 0; }
+.cap { padding-top: 34px; scroll-margin-top: 70px; }
+.cap + .cap { border-top: 1px solid var(--linha); margin-top: 34px; }
+.cap-n { font-size: 12.5px; color: var(--ac-forte); font-weight: 500; }
+.cap h2 { font-size: 22px; margin: 4px 0 10px; line-height: 1.3; }
+.cap p { margin: 0 0 14px; }
+.formula {
+  margin: 18px 0; padding: 16px 18px; border-radius: 10px; background: var(--surf); border: 1px solid var(--linha); box-shadow: var(--sombra);
+}
+.formula code { font: 500 16px var(--mono); color: var(--tx); display: block; }
+.formula small { display: block; margin-top: 8px; font-size: 13px; color: var(--tx3); line-height: 1.5; }
+.nota { margin: 18px 0; padding: 12px 16px; border-left: 3px solid var(--ac); background: var(--ac-suave); border-radius: 0 8px 8px 0; font-size: 14.5px; color: var(--tx2); }
+.doc-pe { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--linha); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+
+/* ---------- aviso (fora da exploração) ---------- */
+.vazio { max-width: 560px; margin: 60px auto; text-align: center; padding: 36px 28px; }
+.vazio .sigla { margin: 0 auto 14px; width: 56px; height: 30px; font-size: 12px; }
+.vazio h1 { font-size: 20px; }
+.vazio p { color: var(--tx2); }
+.vazio .func-sinal { margin: 18px 0 4px; }
+
+/* ---------- gaveta, véu, paleta, aviso ---------- */
+.veu { position: fixed; inset: 0; background: var(--veu); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.veu.on { opacity: 1; pointer-events: auto; }
+.gaveta {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); z-index: 70; background: var(--surf);
+  border-left: 1px solid var(--linha2); box-shadow: var(--sombra-alta); transform: translateX(104%); transition: transform .24s cubic-bezier(.2, .8, .2, 1);
+  display: flex; flex-direction: column;
+}
+.gaveta.on { transform: none; }
+.gaveta-h { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--linha); }
+.gaveta-h h2 { font-size: 18px; }
+.gaveta-h p { margin: 3px 0 0; font-size: 12.5px; color: var(--tx3); }
+.gaveta-h .btn-icone { margin-left: auto; flex: none; width: auto; padding: 0 10px; gap: 6px; display: inline-flex; align-items: center; font-size: 12px; }
+.gaveta-b { padding: 18px 20px 28px; overflow-y: auto; flex: 1; }
+.g-sec { margin-bottom: 22px; }
+.g-sec h3 { font-size: 12.5px; color: var(--tx3); font-weight: 500; margin-bottom: 10px; }
+.g-grande { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.g-grande .ponto { width: 14px; height: 14px; border-radius: 4px; }
+.g-prob { display: grid; grid-template-columns: 92px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 13px; padding: 4px 0; }
+.g-prob .trilho { height: 8px; border-radius: 99px; background: var(--surf3); overflow: hidden; }
+.g-prob .trilho i { display: block; height: 100%; border-radius: 99px; }
+.g-prob .num { text-align: right; font-size: 12.5px; }
+.g-pares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.g-par { padding: 10px 12px; border-radius: 8px; background: var(--surf2); border: 1px solid var(--linha); }
+.g-par span { display: block; font-size: 11.5px; color: var(--tx3); }
+.g-par b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.g-par small { display: block; font-size: 11.5px; color: var(--tx3); margin-top: 2px; }
+.g-nav { display: flex; justify-content: space-between; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--linha); }
+
+.paleta-veu { position: fixed; inset: 0; z-index: 80; background: var(--veu); display: none; align-items: flex-start; justify-content: center; padding: 12vh 16px 16px; }
+.paleta-veu.on { display: flex; }
+.paleta { width: min(580px, 100%); background: var(--surf); border: 1px solid var(--linha2); border-radius: 12px; box-shadow: var(--sombra-alta); overflow: hidden; }
+.paleta input { width: 100%; height: 50px; border: 0; border-bottom: 1px solid var(--linha); background: transparent; color: var(--tx); padding: 0 18px; font: 400 15px var(--sans); outline: none; }
+.paleta ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow-y: auto; }
+.paleta li button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; border: 0; background: none; cursor: pointer; text-align: left; font-size: 13.5px; }
+.paleta li button.sel { background: var(--ac-suave); }
+.paleta li .grupo { margin-left: auto; font-size: 12px; color: var(--tx3); }
+.paleta .vazio-p { padding: 18px; color: var(--tx3); font-size: 13px; }
+.paleta-pe { display: flex; gap: 14px; padding: 9px 14px; border-top: 1px solid var(--linha); font-size: 11.5px; color: var(--tx3); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; z-index: 90; pointer-events: none;
+  background: var(--surf3); color: var(--tx); border: 1px solid var(--linha2); border-radius: 9px; padding: 10px 16px; font-size: 13px; box-shadow: var(--sombra-alta);
+  transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px);
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- responsivo ---------- */
+@media (max-width: 1240px) {
+  .c8, .c7, .c6, .c5, .c4 { grid-column: span 12; }
+  .c3 { grid-column: span 6; }
+  .grade.inicio .c4 { grid-column: span 6; }
+  .curva { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1080px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+  .rodada { display: none; }
+}
+@media (max-width: 860px) {
+  .app, .app.recolhida { display: block; --lateral: auto; }
+  .lateral { position: sticky; top: 0; height: auto; border-right: 0; border-bottom: 1px solid var(--linha); }
+  .marca { padding: 10px 16px; }
+  .app.recolhida .marca-nome { display: block; }
+  .app.recolhida .marca { justify-content: flex-start; padding: 10px 16px; }
+  .marca .menu-btn { display: grid; }
+  .nav, .lateral-pe { display: none; }
+  .lateral.aberta .nav { display: block; max-height: calc(100vh - 60px); border-top: 1px solid var(--linha); }
+  .app.recolhida .nav-nome, .app.recolhida .nav .tecla, .app.recolhida .nav-rot { display: block; }
+  .app.recolhida .telas { display: block; }
+  .app.recolhida .nav-item { justify-content: flex-start; padding: 7px 8px; }
+  .topo { position: static; padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
+  .trilha { flex-basis: 100%; }
+  .busca { min-width: 0; flex: 1; white-space: nowrap; }
+  .busca .tecla, .busca .longo-b { display: none; }
+  .passos { display: none; }
+  .vista { padding: 18px 16px 56px; }
+  .grade.inicio .c4, .c3 { grid-column: span 12; }
+  .curva { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .indice { position: static; padding: 14px 16px; border: 1px solid var(--linha); border-radius: 10px; background: var(--surf); }
+  .indice .btn { display: none; }
+  .boas { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .alerta { grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; }
+  .alerta .alerta-tx { grid-column: 1 / -1; }
+  .alerta a { grid-column: 1 / -1; }
+  .cab h1, .boas h1 { font-size: 21px; }
+  .artigo { font-size: 15.5px; }
+}
+@media (max-width: 560px) {
+  .kpis { gap: 10px; grid-template-columns: minmax(0, 1fr); }
+  .kpi { padding: 13px 14px; }
+  .kpi-v { font-size: 21px; }
+  .kpi-v small { font-size: 13px; }
+  .prob-linha { grid-template-columns: 62px minmax(0, 1fr) 16px; row-gap: 4px; }
+  .prob-res { grid-column: 2 / 3; grid-row: 2; font-size: 12.5px; }
+  .prob-linha .seta-dir { grid-row: 1 / 3; grid-column: 3; }
+  .prob-mes { flex-direction: column; align-items: flex-start; gap: 2px; grid-row: 1 / 3; }
+  .cartao-h, .cartao-b, .cartao-pe { padding-left: 14px; padding-right: 14px; }
+  .rolagem { margin: 0 -14px; padding: 0 14px; }
+  .desemp { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .cv { grid-template-columns: minmax(0, 1fr); }
+  .selo .longo { display: none; }
+  #t-previsto .rolagem { display: none; }
+  .dl-movel { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="lateral" id="lateral" aria-label="Navegação">
+    <div class="marca">
+      <div class="marca-sinal" aria-hidden="true">Q</div>
+      <div class="marca-nome">Quantia<small>Mesa de energia</small></div>
+      <button class="btn-icone menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" title="Menu">☰</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="lateral-pe">
+      <div class="pe-linha">
+        <button class="btn-pe" id="temaBtn2" title="Alternar tema (T)">◐ <span>Tema</span></button>
+        <button class="btn-pe" id="recolheBtn" title="Recolher a barra ([)">⇤ <span>Recolher</span></button>
+      </div>
+      <div class="dica-teclas"><kbd>0</kbd>–<kbd>6</kbd> funções · <kbd>←</kbd><kbd>→</kbd> telas · <kbd>?</kbd> metodologia · <kbd>Ctrl K</kbd> busca</div>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <header class="topo">
+      <div class="trilha" id="trilha"></div>
+      <button class="busca" id="buscaBtn" aria-label="Buscar funções e telas (Ctrl+K)">⌕ <span>Buscar<span class="longo-b"> função ou tela</span></span><span class="tecla">Ctrl K</span></button>
+      <span class="selo" title="Todos os números desta página são fictícios">● Dados fictícios<span class="longo">&nbsp;· protótipo</span></span>
+      <span class="rodada" id="rodada"></span>
+      <button class="btn-icone" id="temaBtn" title="Alternar tema (T)" aria-label="Alternar tema">◐</button>
+    </header>
+    <main id="conteudo" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="veu" id="veu"></div>
+<aside class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-labelledby="gTitulo" aria-hidden="true">
+  <div class="gaveta-h">
+    <div><h2 id="gTitulo"></h2><p id="gSub"></p></div>
+    <button class="btn-icone" id="gFechar" aria-label="Fechar detalhe">Fechar <span class="tecla">Esc</span></button>
+  </div>
+  <div class="gaveta-b" id="gCorpo"></div>
+  <div class="g-nav" id="gNav"></div>
+</aside>
+
+<div class="paleta-veu" id="paletaVeu">
+  <div class="paleta" role="dialog" aria-label="Buscar">
+    <input id="paletaIn" placeholder="Buscar função, tela ou comando…" autocomplete="off" aria-label="Buscar">
+    <ul id="paletaLista"></ul>
+    <div class="paleta-pe"><span>↑ ↓ escolher</span><span>Enter abrir</span><span>Esc fechar</span></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../comum/dados.js"></script>
+<script>
+(function () {
+"use strict";
+var QX = window.QX, B = QX.band, N = QX.nen;
+var MENOS = "−";
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+/* ---------- formatos pt-BR ---------- */
+function num(v, d) { d = d || 0; var s = Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }); return (v < 0 && s.replace(/[0,.]/g, "") !== "" ? MENOS : "") + s; }
+function sin(v, d) { return (v > 0 ? "+" : v < 0 ? MENOS : "±") + num(Math.abs(v), d); }
+function rs(v, d) { return (v < 0 ? MENOS : "") + "R$ " + num(Math.abs(v), d); }
+function seta(v) { return v > 0 ? "▲" : v < 0 ? "▼" : "="; }
+function varc(v) { return v > 0 ? "alta" : v < 0 ? "baixa" : "neutra"; }
+function chip(v, txt, ctx) { return '<span class="var ' + varc(v) + '">' + seta(v) + " " + txt + "</span>" + (ctx ? '<span class="var-ctx">' + ctx + "</span>" : ""); }
+
+var CORES = ["Verde", "Amarela", "Vermelha 1", "Vermelha 2"];
+var CCLS = ["verde", "amarela", "v1", "v2"];
+function maisProv(p) { var m = 0; for (var i = 1; i < p.length; i++) if (p[i] > p[m]) m = i; return m; }
+function pontoCor(i) { return '<span class="ponto p-' + CCLS[i] + '" aria-hidden="true"></span>'; }
+
+/* ---------- mapa de navegação ---------- */
+var porCod = {}; QX.funcoes.forEach(function (f) { porCod[f.cod] = f; });
+var NAV = [
+  { cod: "BAND", tecla: "1", rota: "band", telas: [
+    { id: "resumo", n: "Resumo" }, { id: "chance", n: "Chance por mês" }, { id: "cenarios", n: "Cenários" },
+    { id: "mudou", n: "O que mudou" }, { id: "conta", n: "Adicional na conta" }, { id: "desempenho", n: "Desempenho" },
+    { rota: "met", n: "Metodologia", tecla: "?" } ] },
+  { cod: "NEN", tecla: "2", rota: "nen", telas: [
+    { id: "resumo", n: "Resumo" }, { id: "curva", n: "Curva do SE" }, { id: "previsto", n: "Descolamento previsto" },
+    { id: "realizado", n: "Realizado desde 2021" }, { id: "extras", n: "Choque e compra/venda" } ] },
+  { cod: "RISK", tecla: "3", rota: "risk", telas: [] },
+  { cod: "HYD", tecla: "4", rota: "hyd", telas: [] },
+  { cod: "MKT", tecla: "5", rota: "mkt", telas: [] },
+  { cod: "RES", tecla: "6", rota: "res", telas: [] }
+];
+NAV.forEach(function (n) { n.f = porCod[n.cod]; });
+function navDe(rota) { for (var i = 0; i < NAV.length; i++) { if (NAV[i].rota === rota) return NAV[i]; } if (rota === "met") return NAV[0]; return null; }
+function hrefTela(nv, t) { return "#" + (t.rota ? t.rota : nv.rota + (t.id === "resumo" ? "" : "/" + t.id)); }
+
+var estado = { rota: null, sub: null };
+
+/* ---------- barra lateral ---------- */
+function desenhaNav() {
+  var h = '<a class="nav-item' + (estado.rota === "inicio" ? " ativo" : "") + '" href="#inicio"><span class="sigla">⌂</span><span class="nav-nome">Início</span><span class="tecla">0</span></a>';
+  h += '<div class="nav-rot">Funções</div>';
+  NAV.forEach(function (nv) {
+    var ativa = navDe(estado.rota) === nv && estado.rota !== "inicio";
+    var fora = !nv.telas.length;
+    h += '<a class="nav-item' + (ativa ? " ativo" : "") + (fora ? " fora" : "") + '" href="#' + nv.rota + '" title="' + nv.f.longo + (fora ? " · fora desta exploração" : "") + '">' +
+      '<span class="sigla">' + nv.cod + '</span><span class="nav-nome">' + nv.f.nome + '</span><span class="tecla">' + nv.tecla + "</span></a>";
+    if (ativa && nv.telas.length) {
+      h += '<ul class="telas">' + nv.telas.map(function (t) {
+        var at = t.rota ? estado.rota === t.rota : (estado.rota === nv.rota && (estado.sub || "resumo") === t.id);
+        return '<li><a href="' + hrefTela(nv, t) + '" data-tela="' + (t.rota || t.id) + '"' + (at ? ' class="ativo"' : "") + "><span>" + t.n + "</span>" + (t.tecla ? '<span class="tecla">' + t.tecla + "</span>" : "") + "</a></li>";
+      }).join("") + "</ul>";
+    }
+  });
+  $("#nav").innerHTML = h;
+}
+function marcaTelaNav(id) {
+  $$("#nav .telas a").forEach(function (a) { a.classList.toggle("ativo", a.dataset.tela === id); });
+}
+
+function trilha() {
+  var nv = navDe(estado.rota), partes = [];
+  if (estado.rota === "inicio") partes = ["Início"];
+  else if (nv) {
+    partes = [nv.f.nome];
+    var t = nv.telas.filter(function (x) { return x.rota ? x.rota === estado.rota : estado.rota === nv.rota && (estado.sub || "resumo") === x.id; })[0];
+    if (t) partes.push(t.n);
+  }
+  $("#trilha").innerHTML = '<span>Quantia</span>' + partes.map(function (p, i) { return '<span class="sep">/</span>' + (i === partes.length - 1 ? "<b>" + p + "</b>" : "<span>" + p + "</span>"); }).join("");
+}
+
+/* ---------- blocos comuns ---------- */
+function kpi(o) {
+  return '<div class="kpi"><div class="kpi-r">' + o.r + '</div><div class="kpi-v">' + o.v + "</div>" +
+    (o.d ? '<div class="kpi-d">' + o.d + "</div>" : "") + '<div class="kpi-c">' + o.c + "</div></div>";
+}
+function cartao(o) {
+  return '<section class="cartao ' + (o.cls || "c12") + '" id="t-' + o.id + '" data-spy="' + o.id + '">' +
+    '<header class="cartao-h"><div><h2>' + o.t + '</h2><p class="como">' + o.como + "</p></div>" + (o.dir || "") + "</header>" +
+    '<div class="cartao-b">' + o.b + "</div>" + (o.pe ? '<div class="cartao-pe">' + o.pe + "</div>" : "") + "</section>";
+}
+function abas(nome, ops, atual) {
+  return '<div class="abas" role="group" aria-label="' + nome + '">' + ops.map(function (o) {
+    return '<button data-aba="' + nome + '" data-v="' + o[0] + '" aria-pressed="' + (o[0] === atual) + '">' + o[1] + "</button>";
+  }).join("") + "</div>";
+}
+
+/* =========================================================
+   INÍCIO
+   ========================================================= */
+function vInicio() {
+  var cards = NAV.map(function (nv) {
+    var f = nv.f, fora = !nv.telas.length;
+    var tom = f.tom === "sobe" ? "alta" : f.tom === "desce" ? "baixa" : "";
+    return '<a class="cartao func c4" href="#' + nv.rota + '">' +
+      '<div class="func-top"><span class="sigla">' + f.cod + "</span><b>" + f.nome + '</b><span class="tecla" title="Atalho">' + nv.tecla + "</span></div>" +
+      '<div class="func-perg">' + f.pergunta + "</div>" +
+      '<div class="func-sinal">' + f.sinal.replace(/-/g, MENOS) + "</div>" +
+      '<div class="func-det ' + tom + '">' + f.detalhe.replace(/(\d)–(\d)/g, "$1–$2") + "</div>" +
+      '<div class="func-pe"><span>Abrir ' + f.nome.toLowerCase() + " →</span>" + (fora ? '<span class="etq">fora desta exploração</span>' : '<span class="etq ac">' + (nv.telas.length) + " telas</span>") + "</div></a>";
+  }).join("");
+  var al = QX.alertas.map(function (a) {
+    var nv = navDe(NAV.filter(function (n) { return n.cod === a.f; })[0].rota);
+    return '<li class="alerta"><time>' + a.quando + '</time><span class="nivel ' + a.nivel + '">' + (a.nivel === "alto" ? "! Alto" : "Normal") + "</span>" +
+      '<span class="alerta-tx"><span class="etq">' + a.f + "</span> " + a.texto.replace(/-/g, MENOS) + '</span><a href="#' + nv.rota + '">Ver em ' + nv.f.nome + " →</a></li>";
+  }).join("");
+  return '<div class="vista">' +
+    '<section class="boas"><div><h1>Bom dia. O que a mesa precisa saber hoje</h1>' +
+    "<p>Cada cartão responde uma pergunta com o número da rodada de " + QX.rodada.data + ". Abra um cartão para ver o porquê e o detalhe; a barra à esquerda mostra sempre onde você está.</p>" +
+    '<div class="passos"><span class="passo"><span class="tecla">1</span>–<span class="tecla">6</span> abrem uma função</span><span class="passo"><span class="tecla">←</span><span class="tecla">→</span> passam pelas telas</span><span class="passo"><span class="tecla">0</span> volta aqui</span><span class="passo"><span class="tecla">?</span> metodologia</span></div></div>' +
+    '<a class="btn prim" href="#band">Começar por Bandeiras →</a></section>' +
+    '<div class="grade inicio">' + cards +
+    cartao({ id: "alertas", cls: "c12", t: "Alertas da rodada", como: "Os mais recentes primeiro. “Alto” pede atenção hoje; clique para ir à função.", b: '<ul class="alertas">' + al + "</ul>",
+      pe: "<span>Rodada " + QX.rodada.data + " · anterior " + QX.rodada.anterior + "</span><span>Deck " + QX.rodada.deck + " · ECMWF " + QX.rodada.ecmwf + "</span>" }) +
+    "</div></div>";
+}
+
+/* =========================================================
+   BANDEIRAS
+   ========================================================= */
+var bandModo = "barras", cenFiltro = "todos";
+function vBand() {
+  var i1 = 1, p = B.prob[i1], m = maisProv(p), pa = B.anterior[i1];
+  var dV = p[0] - pa[0];
+  var primVerde = -1; for (var i = 0; i < B.meses.length; i++) if (!B.oficial[i] && maisProv(B.prob[i]) === 0) { primVerde = i; break; }
+  var primAnt = -1; for (i = 0; i < B.meses.length; i++) if (!B.oficial[i] && maisProv(B.anterior[i]) === 0) { primAnt = i; break; }
+  var ultVerde = primVerde; for (i = primVerde; i < B.meses.length; i++) if (maisProv(B.prob[i]) === 0) ultVerde = i; else break;
+  var D = B.desempenho;
+  var kp = '<div class="kpis" id="t-resumo" data-spy="resumo">' +
+    kpi({ r: "Bandeira mais provável em " + B.meses[i1], v: pontoCor(m) + " " + CORES[m] + ' <small class="num">' + p[m] + "%</small>",
+      d: chip(dV, num(Math.abs(dV)) + " p.p.", "chance de verde vs " + QX.rodada.anterior), c: CORES[1] + " " + p[1] + "% · nenhuma chance de vermelha" }) +
+    kpi({ r: "GSF e PLD de " + B.meses[i1], v: '<span class="num">' + num(B.gsf[i1], 2) + '</span> <small>GSF</small> <span class="num">' + rs(B.pld[i1]) + "</span>",
+      d: chip(B.gsf[i1] - B.gsf[0], num(Math.abs(B.gsf[i1] - B.gsf[0]), 2) + " no GSF", "vs " + B.meses[0]),
+      c: "Gatilho " + rs(B.gatilho[i1]) + ": folga de " + rs(B.gatilho[i1] - B.pld[i1]) + " até piorar a cor" }) +
+    kpi({ r: "Primeira bandeira verde", v: pontoCor(0) + " " + B.meses[primVerde], d: chip(primAnt - primVerde, primAnt === primVerde ? "igual" : "mudou", "à rodada de " + QX.rodada.anterior),
+      c: "Verde segue como mais provável até " + B.meses[ultVerde] + " (" + B.prob[ultVerde][0] + "%)" }) +
+    kpi({ r: "Acerto histórico do modelo", v: '<span class="num">' + D.acerto + "%</span> <small>dos meses</small>",
+      d: '<span class="var neutra">' + Math.round(D.acerto * D.meses / 100) + " de " + D.meses + " meses</span>", c: "Erro médio do GSF projetado: " + num(D.erroGsf, 3) }) +
+    "</div>";
+
+  var legenda = '<div class="legenda">' + CORES.map(function (c, k) { return "<span>" + pontoCor(k) + c + "</span>"; }).join("") + "</div>";
+  var chance = cartao({ id: "chance", cls: "c8", t: "Chance de cada bandeira, mês a mês",
+    como: "Cada barra soma 100%: a parcela de cada cor é a chance de ela sair. À direita, a cor mais provável escrita. Clique num mês para o detalhe.",
+    dir: abas("bandModo", [["barras", "Barras"], ["quadro", "Quadro"]], bandModo),
+    b: legenda + '<div id="chanceCorpo">' + (bandModo === "barras" ? chanceBarras() : chanceQuadro()) + "</div>",
+    pe: "<span>" + B.meses[0] + " já é oficial (anunciada pela ANEEL); os demais são previsão.</span><span>1 série ≈ 7 p.p.</span>" });
+
+  var conta = cartao({ id: "conta", cls: "c4", t: "Quanto cada bandeira soma na conta",
+    como: "Adicional cobrado por 100 kWh consumidos, segundo a cor do mês.",
+    b: '<div class="cont-lista">' + CORES.map(function (c, k) {
+      var v = B.adicional[c]; return '<div class="cont-linha">' + pontoCor(k) + "<span>" + c + '</span><span class="num">' + (v ? rs(v, 3) : "sem adicional") + "</span></div>";
+    }).join("") + "</div>" +
+    '<div class="destaque"><span>Adicional esperado em ' + B.meses[i1] + "<br><small>média ponderada pela chance</small></span><b>" + rs(esperado(i1), 2) + "</b></div>" });
+
+  var cen = cartao({ id: "cenarios", cls: "c12", t: "Cenários hidrológicos: esperado, seco e úmido",
+    como: "Mesmos meses nas mesmas colunas. Seco e úmido são os percentis 10 e 90 das 15 séries; ENA em % da média de longo termo (MLT).",
+    dir: abas("cenFiltro", [["todos", "Todos"], ["ena", "ENA"], ["gsf", "GSF"], ["pld", "PLD"]], cenFiltro),
+    b: '<div class="rolagem" id="cenCorpo">' + tabelaCenarios() + "</div>",
+    pe: "<span>Clique no mês do cabeçalho para abrir o detalhe.</span><span>GSF abaixo de 0,96 (em âmbar) é a zona em que o preço passa a decidir a cor.</span>" });
+
+  var mud = cartao({ id: "mudou", cls: "c7", t: "O que mudou desde a rodada de " + QX.rodada.anterior,
+    como: "Chance de verde em cada mês: a barra é a rodada atual, o traço é a anterior.", b: tabelaMudou() });
+
+  var acertos = Math.round(D.acerto * D.meses / 100);
+  var R = 46, C = 2 * Math.PI * R, fr = D.acerto / 100;
+  var anel = '<svg class="anel" viewBox="0 0 112 112" role="img" aria-label="Acerto de ' + D.acerto + '%"><circle cx="56" cy="56" r="' + R + '" fill="none" stroke="var(--surf3)" stroke-width="10"/>' +
+    '<circle cx="56" cy="56" r="' + R + '" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * fr).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 56 56)"/>' +
+    '<text x="56" y="61" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="var(--tx)">' + D.acerto + "%</text></svg>";
+  var des = cartao({ id: "desempenho", cls: "c5", t: "Desempenho do modelo no passado",
+    como: "Projeções refeitas só com o que se sabia em cada data, comparadas à bandeira oficial.",
+    b: '<div class="desemp">' + anel + "<dl><div><dt>Cor mais provável acertou</dt><dd>" + acertos + " de " + D.meses + " meses</dd></div><div><dt>Erro médio do GSF projetado</dt><dd class=\"num\">" + num(D.erroGsf, 3) + "</dd></div><div><dt>Como foi testado</dt><dd><a href=\"#met/4\">Ler o capítulo 4 da metodologia →</a></dd></div></dl></div>" });
+
+  return '<div class="vista"><div class="cab"><div><h1>Forecast de bandeiras</h1><p>Qual cor a ANEEL deve anunciar nos próximos meses e com que chance. Rodada de ' + QX.rodada.data + ", comparada à de " + QX.rodada.anterior + ".</p></div>" +
+    '<div class="cab-acoes"><a class="btn" href="#met">Como o modelo funciona <span class="tecla">?</span></a><button class="btn" data-mes="1">Detalhe de ' + B.meses[1] + "</button></div></div>" +
+    kp + '<div class="grade">' + chance + conta + cen + mud + des + "</div></div>";
+}
+function esperado(i) { var p = B.prob[i], s = 0; CORES.forEach(function (c, k) { s += p[k] / 100 * B.adicional[c]; }); return s; }
+function chanceBarras() {
+  return '<div class="prob-lista">' + B.meses.map(function (mes, i) {
+    var p = B.prob[i], m = maisProv(p);
+    var segs = p.map(function (v, k) { return v ? '<span class="seg ' + CCLS[k] + '" style="flex:' + v + " 1 0" + '" title="' + CORES[k] + " " + v + '%">' + (v >= 12 ? v + "%" : "") + "</span>" : ""; }).join("");
+    return '<button class="prob-linha" data-mes="' + i + '" aria-label="' + mes + ": " + CORES[m] + " " + p[m] + '%, abrir detalhe">' +
+      '<span class="prob-mes">' + mes + (B.oficial[i] ? ' <span class="etq ac">oficial</span>' : "") + "</span>" +
+      '<span class="barra">' + segs + "</span>" +
+      '<span class="prob-res">' + pontoCor(m) + CORES[m] + ' <span class="num">' + p[m] + "%</span></span>" +
+      '<span class="seta-dir" aria-hidden="true">›</span></button>';
+  }).join("") + "</div>";
+}
+function chanceQuadro() {
+  var h = '<div class="rolagem"><table class="t quadro"><thead><tr><th>Cor</th>' + B.meses.map(function (m, i) { return '<th class="mes-btn" data-mes="' + i + '">' + m + (B.oficial[i] ? "*" : "") + "</th>"; }).join("") + "</tr></thead><tbody>";
+  CORES.forEach(function (c, k) {
+    h += "<tr><td><span class=\"serie\">" + pontoCor(k) + c + "</span></td>" + B.meses.map(function (m, i) {
+      var v = B.prob[i][k], mx = maisProv(B.prob[i]) === k;
+      var bg = v ? "background:color-mix(in srgb, var(--b-" + CCLS[k] + ") " + Math.round(v * 0.35) + "%, transparent)" : "";
+      return '<td class="n cel' + (mx ? " max" : "") + (v ? "" : " zero") + '" style="' + bg + '">' + (mx ? "● " : "") + v + "%</td>";
+    }).join("") + "</tr>";
+  });
+  return h + '</tbody></table></div><p class="como" style="margin-top:10px">● marca a cor mais provável de cada mês; * mês oficial.</p>';
+}
+function tabelaCenarios() {
+  var ms = B.meses.slice(1);
+  var h = '<table class="t"><thead><tr><th>Cenário</th>' + ms.map(function (m, i) { return '<th class="mes-btn" data-mes="' + (i + 1) + '">' + m + "</th>"; }).join("") + "</tr></thead><tbody>";
+  var grupos = [["ena", "ENA do SIN · % MLT", function (v) { return num(v) + "%"; }], ["gsf", "GSF", function (v) { return num(v, 2); }], ["pld", "PLD · R$/MWh", function (v) { return num(v); }]];
+  grupos.forEach(function (g) {
+    if (cenFiltro !== "todos" && cenFiltro !== g[0]) return;
+    h += '<tr class="grupo"><td colspan="' + (ms.length + 1) + '">' + g[1] + "</td></tr>";
+    B.cenarios.forEach(function (c, ci) {
+      h += "<tr><td" + (ci ? ' class="fraco"' : "") + ">" + c.nome + "</td>" + c[g[0]].map(function (v) {
+        var alerta = g[0] === "gsf" && v < 0.96 ? ' style="color:var(--aviso)"' : "";
+        return '<td class="n"' + alerta + ">" + g[2](v) + "</td>";
+      }).join("") + "</tr>";
+    });
+  });
+  return h + "</tbody></table>";
+}
+function tabelaMudou() {
+  var mudCor = 0, maxD = [0, ""];
+  var h = '<div class="rolagem"><table class="t"><thead><tr><th>Mês</th><th>Anterior</th><th>Atual</th><th>Variação</th><th style="width:40%;text-align:left">Chance de verde</th><th>Mais provável</th></tr></thead><tbody>';
+  B.meses.forEach(function (m, i) {
+    var a = B.anterior[i][0], b = B.prob[i][0], d = b - a, ma = maisProv(B.anterior[i]), mb = maisProv(B.prob[i]);
+    if (ma !== mb) mudCor++;
+    if (Math.abs(d) > Math.abs(maxD[0])) maxD = [d, m];
+    h += '<tr class="clicavel" data-mes="' + i + '"><td>' + m + '</td><td class="n fraco">' + a + '%</td><td class="n">' + b + "%</td><td>" +
+      (d ? chip(d, num(Math.abs(d)) + " p.p.") : '<span class="var neutra">= sem mudança</span>') + "</td>" +
+      '<td><div class="mud-trilho"><i style="width:' + b + '%"></i><em style="left:calc(' + a + '% - 1px)"></em></div></td>' +
+      "<td><span class=\"serie\">" + pontoCor(mb) + CORES[mb] + (ma !== mb ? " (era " + CORES[ma] + ")" : "") + "</span></td></tr>";
+  });
+  h += "</tbody></table></div>";
+  return h + '<p class="como" style="margin-top:10px">' + (mudCor ? mudCor + " mês(es) mudaram de cor mais provável." : "Nenhum mês mudou de cor mais provável. A maior variação é de " + maxD[0] + " p.p., em " + maxD[1] + " (≈ uma série a mais no verde).") + "</p>";
+}
+function gavetaMes(i) {
+  var p = B.prob[i], m = maisProv(p), pa = B.anterior[i], ci = i - 1;
+  var h = '<div class="g-sec"><h3>Cor mais provável</h3><div class="g-grande">' + pontoCor(m) + CORES[m] + ' <span class="num" style="font-family:var(--sans)">' + p[m] + "%</span></div></div>";
+  h += '<div class="g-sec"><h3>Chance de cada cor · atual (anterior)</h3>' + CORES.map(function (c, k) {
+    return '<div class="g-prob"><span class="serie" style="display:flex;gap:6px;align-items:center">' + pontoCor(k) + c + '</span><span class="trilho"><i style="width:' + p[k] + "%;background:var(--b-" + CCLS[k] + ')"></i></span><span class="num">' + p[k] + '%<br><small class="fraco" style="color:var(--tx3)">(' + pa[k] + "%)</small></span></div>";
+  }).join("") + "</div>";
+  var g = B.gatilho[i];
+  h += '<div class="g-sec"><h3>Os dois números da regra</h3><div class="g-pares">' +
+    '<div class="g-par"><span>GSF projetado</span><b>' + num(B.gsf[i], 2) + "</b><small>" + (B.gsf[i] > 0.96 ? "acima de 0,96: verde com qualquer preço" : "abaixo de 0,96: o preço decide") + "</small></div>" +
+    '<div class="g-par"><span>PLD projetado</span><b>' + rs(B.pld[i]) + "</b><small>R$/MWh, média do mês</small></div>" +
+    '<div class="g-par"><span>PLD gatilho</span><b>' + (g ? rs(g) : "—") + "</b><small>" + (g ? "acima dele a cor piora" : "não há: verde com qualquer preço") + "</small></div>" +
+    '<div class="g-par"><span>Folga até o gatilho</span><b>' + (g ? rs(g - B.pld[i]) : "—") + "</b><small>" + (g ? "quanto o PLD pode subir" : "sem gatilho neste mês") + "</small></div></div></div>";
+  if (ci >= 0) {
+    h += '<div class="g-sec"><h3>Cenários neste mês</h3><div class="rolagem" style="margin:0;padding:0"><table class="t"><thead><tr><th>Cenário</th><th>ENA % MLT</th><th>GSF</th><th>PLD</th></tr></thead><tbody>' +
+      B.cenarios.map(function (c) { return "<tr><td>" + c.nome + '</td><td class="n">' + num(c.ena[ci]) + '%</td><td class="n">' + num(c.gsf[ci], 2) + '</td><td class="n">' + num(c.pld[ci]) + "</td></tr>"; }).join("") + "</tbody></table></div></div>";
+  }
+  h += '<div class="g-sec"><h3>Adicional esperado na conta</h3><div class="g-grande" style="font-size:20px">' + rs(esperado(i), 2) + ' <small style="font-size:13px;color:var(--tx3);font-weight:400">por 100 kWh</small></div></div>';
+  abreGaveta(B.meses[i] + " · Bandeira " + (B.oficial[i] ? "oficial" : "prevista"), B.oficial[i] ? "Anunciada pela ANEEL; mostrada para comparação." : "Previsão da rodada de " + QX.rodada.data, h,
+    i > 0 ? function () { gavetaMes(i - 1); } : null, i < B.meses.length - 1 ? function () { gavetaMes(i + 1); } : null, B.meses[i - 1], B.meses[i + 1]);
+  $$("[data-mes]").forEach(function (el) { el.classList.toggle("sel", +el.dataset.mes === i); });
+}
+
+/* =========================================================
+   DESCOLAMENTO
+   ========================================================= */
+var curva = N.se.slice();
+function vNen() {
+  var dNE = N.ne.justo[0] - N.realizado.ne[4], dN = N.n.justo[0] - N.realizado.n[4];
+  var kp = '<div class="kpis" id="t-resumo" data-spy="resumo">' +
+    kpi({ r: "Descolamento NE · 2027", v: '<span class="num">' + rs(N.ne.justo[0], 2) + "</span>", d: chip(dNE, num(Math.abs(dNE), 2), "vs realizado 2025 (" + num(N.realizado.ne[4], 1) + ")"), c: "Faixa de " + num(N.ne.min[0], 2) + " a " + num(N.ne.max[0], 2) + " R$/MWh" }) +
+    kpi({ r: "Descolamento N · 2027", v: '<span class="num">' + rs(N.n.justo[0], 2) + "</span>", d: chip(dN, num(Math.abs(dN), 2), "vs realizado 2025 (" + num(N.realizado.n[4], 1) + ")"), c: "Faixa de " + num(N.n.min[0], 2) + " a " + num(N.n.max[0], 2) + " R$/MWh" }) +
+    kpi({ r: "SE · 2027 (curva informada)", v: '<span class="num">' + rs(N.se[0]) + "</span> <small>/MWh</small>", d: '<span class="var neutra">1S27 ' + rs(N.se[1]) + " · 2S27 " + rs(N.se[2]) + "</span>", c: "Semestres derivados do ano; edite na curva abaixo" }) +
+    kpi({ r: "Se o SE subir R$ " + N.choque.rs, v: '<span class="num">' + sin(N.choque.ne[0], 2) + "</span> <small>no NE 2027</small>", d: chip(N.choque.n[0], num(N.choque.n[0], 2) + " no N 2027"), c: "Variação do descolamento com o choque" }) +
+    "</div>";
+
+  var campos = N.produtos.map(function (p, i) {
+    return '<div class="campo"><label for="se' + i + '">' + p + ' <span class="etq' + (N.seOrigem[i] === "informado" ? " ac" : "") + '">' + N.seOrigem[i] + "</span></label>" +
+      '<div class="entrada"><span>R$</span><input id="se' + i + '" data-i="' + i + '" inputmode="decimal" value="' + num(curva[i]) + '" class="' + (N.seOrigem[i] === "derivado" ? "derivado" : "") + '" aria-label="SE ' + p + ' em R$/MWh"></div></div>';
+  }).join("");
+  var entrada = cartao({ id: "curva", cls: "c12", t: "Curva do SE que entra no cálculo",
+    como: "Preço do SE/CO por produto, em R$/MWh. Os semestres derivam do ano (tracejado); edite um valor e clique em recalcular.",
+    b: '<div class="curva">' + campos + '</div><div class="curva-pe"><span id="curvaMsg">Curva da rodada de ' + QX.rodada.data + '.</span><span style="display:flex;gap:8px"><button class="btn" id="curvaRest">Restaurar</button><button class="btn prim" id="curvaCalc">Recalcular descolamento</button></span></div>' });
+
+  var lo = -80;
+  function faixa(cls, mn, mx, j) {
+    var x = function (v) { return ((v - lo) / (0 - lo) * 100).toFixed(1) + "%"; };
+    return '<div class="faixa ' + cls + '" aria-hidden="true"><span class="zero"></span><span class="rng" style="left:' + x(mn) + ";right:calc(100% - " + x(mx) + ')"></span><span class="jst" style="left:' + x(j) + '"></span></div>';
+  }
+  var t = '<div class="rolagem"><table class="t"><thead><tr><th rowspan="2">Produto</th><th rowspan="2">SE</th>' +
+    '<th colspan="3" class="grupo-col sep-col"><span class="serie"><span class="ponto" style="background:var(--s1)"></span>Nordeste (NE)</span></th>' +
+    '<th colspan="3" class="grupo-col sep-col"><span class="serie"><span class="ponto" style="background:var(--s2)"></span>Norte (N)</span></th></tr>' +
+    '<tr><th class="sep-col">Justo</th><th>Mín – máx</th><th style="text-align:left">Faixa</th><th class="sep-col">Justo</th><th>Mín – máx</th><th style="text-align:left">Faixa</th></tr></thead><tbody>';
+  N.produtos.forEach(function (p, i) {
+    t += '<tr class="clicavel" data-prod="' + i + '"><td><b style="font-weight:500">' + p + '</b></td><td class="n fraco">' + num(N.se[i]) + "</td>" +
+      '<td class="n sep-col"><b style="font-weight:500">' + num(N.ne.justo[i], 2) + '</b></td><td class="n fraco">' + num(N.ne.min[i], 1) + " – " + num(N.ne.max[i], 1) + "</td><td>" + faixa("f-ne", N.ne.min[i], N.ne.max[i], N.ne.justo[i]) + "</td>" +
+      '<td class="n sep-col"><b style="font-weight:500">' + num(N.n.justo[i], 2) + '</b></td><td class="n fraco">' + num(N.n.min[i], 1) + " – " + num(N.n.max[i], 1) + "</td><td>" + faixa("f-n", N.n.min[i], N.n.max[i], N.n.justo[i]) + "</td></tr>";
+  });
+  t += "</tbody></table></div>";
+  t += '<div class="dl-movel">' + N.produtos.map(function (p, i) {
+    var lin = function (nome, cor, o, cls) { return '<div class="dl-lin"><span class="serie"><span class="ponto" style="background:' + cor + '"></span>' + nome + '</span><b class="num">' + num(o.justo[i], 2) + '</b><span class="num fraco">' + num(o.min[i], 1) + " a " + num(o.max[i], 1) + "</span>" + faixa(cls, o.min[i], o.max[i], o.justo[i]) + "</div>"; };
+    return '<button class="dl-prod" data-prod="' + i + '"><span class="dl-cab"><b>' + p + '</b><span class="fraco">SE ' + rs(N.se[i]) + ' ›</span></span>' + lin("NE", "var(--s1)", N.ne, "f-ne") + lin("N", "var(--s2)", N.n, "f-n") + "</button>";
+  }).join("") + "</div>";
+  var prev = cartao({ id: "previsto", cls: "c12", t: "Descolamento previsto do NE e do N contra o SE",
+    como: "Diferença de preço contra o SE em R$/MWh (negativo = mais barato que o SE). O traço é o valor justo; a barra clara, a faixa mín–máx. Escala de −80 a 0.",
+    b: t, pe: "<span>Clique num produto para ver os preços resultantes e o choque.</span><span>NE e N lado a lado, nas mesmas linhas de produto.</span>" });
+
+  var real = cartao({ id: "realizado", cls: "c6", t: "Descolamento realizado desde 2021",
+    como: "Média anual do que de fato aconteceu, em R$/MWh. Barras para baixo = submercado mais barato que o SE.",
+    b: graficoRealizado() + '<div class="legenda" style="margin-top:8px"><span><span class="ponto" style="background:var(--s1)"></span>NE</span><span><span class="ponto" style="background:var(--s2)"></span>N</span></div>' });
+
+  var cho = cartao({ id: "extras", cls: "c3", t: "Choque de +R$ " + N.choque.rs + " no SE",
+    como: "Quanto o descolamento varia se a curva do SE subir R$ " + N.choque.rs + ".",
+    b: '<div class="cv"><div class="cv-bloco"><h3><span class="ponto" style="background:var(--s1)"></span>NE 2027</h3><div>Variação<b>' + sin(N.choque.ne[0], 2) + '</b></div></div><div class="cv-bloco"><h3><span class="ponto" style="background:var(--s2)"></span>N 2027</h3><div>Variação<b>' + sin(N.choque.n[0], 2) + "</b></div></div></div>" +
+      '<details class="rec"><summary>Todos os produtos</summary><div class="rolagem" style="margin-top:8px"><table class="t"><thead><tr><th>Produto</th><th>NE</th><th>N</th></tr></thead><tbody>' +
+      N.produtos.map(function (p, i) { return "<tr><td>" + p + '</td><td class="n">' + sin(N.choque.ne[i], 2) + '</td><td class="n">' + sin(N.choque.n[i], 2) + "</td></tr>"; }).join("") + "</tbody></table></div></details>" });
+  var cvd = N.compraVenda;
+  var cv = cartao({ id: "compravenda", cls: "c3", t: "Compra e venda em 2027",
+    como: "Descolamento de referência para comprar e para vender, em R$/MWh.",
+    b: '<div class="cv" style="grid-template-columns:minmax(0,1fr)"><div class="cv-bloco"><h3><span class="ponto" style="background:var(--s1)"></span>NE 2027</h3><div>Compra<b>' + num(cvd.ne2027.compra, 2) + "</b></div><div>Venda<b>" + num(cvd.ne2027.venda, 2) + "</b></div></div>" +
+      '<div class="cv-bloco"><h3><span class="ponto" style="background:var(--s2)"></span>N 2027</h3><div>Compra<b>' + num(cvd.n2027.compra, 2) + "</b></div><div>Venda<b>" + num(cvd.n2027.venda, 2) + "</b></div></div></div>" });
+
+  return '<div class="vista"><div class="cab"><div><h1>Descolamento do NE e do N</h1><p>Quanto o preço do Nordeste e do Norte deve ficar abaixo do SE em cada produto, com a faixa de incerteza. Parte da curva do SE informada pela mesa.</p></div>' +
+    '<div class="cab-acoes"><button class="btn" data-prod="0">Detalhe de 2027</button></div></div>' +
+    kp + '<div class="grade">' + entrada + prev + real + cho + cv + "</div></div>";
+}
+function graficoRealizado() {
+  var R = N.realizado, W = 560, H = 230, top = 22, base = 22, esq = 34, dir = 8, lo = -45;
+  var y = function (v) { return base + (v / lo) * (H - base - top); };
+  var gw = (W - esq - dir) / R.anos.length, bw = Math.min(30, gw * 0.3);
+  var s = '<div class="graf"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Descolamento realizado do NE e do N de 2021 a 2025">';
+  [0, -15, -30, -45].forEach(function (v) {
+    s += '<line x1="' + esq + '" x2="' + (W - dir) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--linha' + (v ? "" : "2") + ')" stroke-width="1"/>';
+    s += '<text x="' + (esq - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + num(v) + "</text>";
+  });
+  R.anos.forEach(function (a, i) {
+    var cx = esq + gw * i + gw / 2;
+    [["ne", "var(--s1)", -bw - 2], ["n", "var(--s2)", 2]].forEach(function (q) {
+      var v = R[q[0]][i], x = cx + q[2];
+      s += '<rect x="' + x.toFixed(1) + '" y="' + y(0) + '" width="' + bw.toFixed(1) + '" height="' + (y(v) - y(0)).toFixed(1) + '" rx="3" fill="' + q[1] + '"><title>' + q[0].toUpperCase() + " " + a + ": " + num(v, 1) + "</title></rect>";
+      s += '<text class="v" x="' + (x + bw / 2).toFixed(1) + '" y="' + (y(v) + 13).toFixed(1) + '" text-anchor="middle">' + num(v, 1) + "</text>";
+    });
+    s += '<text x="' + cx + '" y="' + (base - 7) + '" text-anchor="middle">' + a + "</text>";
+  });
+  return s + "</svg></div>";
+}
+function gavetaProd(i) {
+  var p = N.produtos[i], se = N.se[i];
+  var bloco = function (nome, cor, o, ch) {
+    return '<div class="g-sec"><h3><span class="serie" style="display:inline-flex;gap:6px;align-items:center"><span class="ponto" style="background:' + cor + '"></span>' + nome + "</span></h3>" +
+      '<div class="g-pares"><div class="g-par"><span>Descolamento justo</span><b>' + num(o.justo[i], 2) + "</b><small>R$/MWh contra o SE</small></div>" +
+      '<div class="g-par"><span>Preço resultante</span><b>' + rs(se + o.justo[i], 2) + "</b><small>SE " + rs(se) + " " + MENOS + " " + num(Math.abs(o.justo[i]), 2) + "</small></div>" +
+      '<div class="g-par"><span>Faixa mín – máx</span><b>' + num(o.min[i], 1) + " a " + num(o.max[i], 1) + "</b><small>amplitude " + num(o.max[i] - o.min[i], 1) + "</small></div>" +
+      '<div class="g-par"><span>Com SE +R$ ' + N.choque.rs + "</span><b>" + sin(ch[i], 2) + "</b><small>variação do descolamento</small></div></div></div>";
+  };
+  var h = '<div class="g-sec"><h3>Curva do SE neste produto</h3><div class="g-grande" style="font-size:22px">' + rs(se) + ' <span class="etq">' + N.seOrigem[i] + "</span></div></div>" +
+    bloco("Nordeste (NE)", "var(--s1)", N.ne, N.choque.ne) + bloco("Norte (N)", "var(--s2)", N.n, N.choque.n);
+  abreGaveta("Produto " + p, "Descolamento previsto · rodada de " + QX.rodada.data, h,
+    i > 0 ? function () { gavetaProd(i - 1); } : null, i < N.produtos.length - 1 ? function () { gavetaProd(i + 1); } : null, N.produtos[i - 1], N.produtos[i + 1]);
+}
+
+/* =========================================================
+   METODOLOGIA
+   ========================================================= */
+function vMet() {
+  var ind = QX.met.map(function (c, i) { return '<li><a href="#met/' + (i + 1) + '" data-cap="' + (i + 1) + '"><span class="num">' + (i + 1) + "</span><span>" + c.t + "</span></a></li>"; }).join("");
+  var caps = QX.met.map(function (c, i) {
+    var extra = "";
+    if (i === 0) extra = '<div class="formula"><code>X = PLD gatilho × máx(0, 1 ' + MENOS + " GSF)</code><small>Exemplo com números fictícios: PLD de R$ 165 e GSF de 0,88 dão X = 165 × 0,12 = 19,80. Com GSF de 0,97, 1 " + MENOS + " GSF é negativo e X = 0: verde.</small></div>";
+    if (i === 2) extra = '<div class="nota"><b>Na prática:</b> 15 séries → cada série ≈ 7 p.p. Uma variação menor que 7 p.p. entre rodadas não existe; uma de 7 ou 8 p.p. é uma série que trocou de faixa.</div>';
+    if (i === 3) extra = '<div class="nota">Veja os números no cartão <a href="#band/desempenho">Desempenho do modelo</a> da Visão de Bandeiras.</div>';
+    return '<section class="cap" id="cap-' + (i + 1) + '" data-spy="' + (i + 1) + '"><span class="cap-n">Capítulo ' + (i + 1) + "</span><h2>" + c.t + "</h2>" +
+      c.p.map(function (p, k) { return "<p>" + p.replace(/1 − GSF/g, "1 " + MENOS + " GSF") + "</p>" + (k === 0 && i === 0 ? "" : ""); }).join("") + extra + "</section>";
+  }).join("");
+  return '<div class="vista"><div class="doc"><nav class="indice" aria-label="Capítulos"><h2>Nesta metodologia</h2><ol>' + ind + '</ol><a class="btn" href="#band">← Voltar às bandeiras</a></nav>' +
+    '<article class="artigo"><span class="cap-n">Forecast de bandeiras · metodologia</span><h1 style="font-size:30px;line-height:1.2;margin-top:6px">Como prevemos a bandeira tarifária</h1>' +
+    '<p class="lead">Um texto para ler de cima a baixo, em cerca de 3 minutos: a regra da ANEEL, de onde vêm os cenários, como viram probabilidade e como o modelo foi testado.</p>' +
+    caps + '<div class="doc-pe"><a href="#band">← Visão de Bandeiras</a><span style="color:var(--tx3)">Texto de exemplo · dados fictícios</span></div></article></div></div>';
+}
+
+/* ---------- fora desta exploração ---------- */
+function vFora(nv) {
+  var f = nv.f;
+  return '<div class="vista"><div class="cartao vazio"><span class="sigla">' + f.cod + "</span><h1>" + f.longo + "</h1><p>Esta função existe no app, mas está fora desta exploração de interface.</p>" +
+    '<div class="func-sinal">' + f.sinal + '</div><div class="func-det">' + f.detalhe + "</div>" +
+    '<p style="margin-top:22px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn" href="#inicio">← Início <span class="tecla">0</span></a><a class="btn prim" href="#band">Ver Bandeiras <span class="tecla">1</span></a></p></div></div>';
+}
+
+/* =========================================================
+   GAVETA
+   ========================================================= */
+var gav = { prev: null, next: null, origem: null };
+function abreGaveta(t, sub, corpo, prev, next, nPrev, nNext) {
+  if (!$("#gaveta").classList.contains("on")) gav.origem = document.activeElement;
+  $("#gTitulo").textContent = t; $("#gSub").textContent = sub; $("#gCorpo").innerHTML = corpo; $("#gCorpo").scrollTop = 0;
+  gav.prev = prev; gav.next = next;
+  $("#gNav").innerHTML = '<button class="btn" id="gPrev"' + (prev ? "" : " disabled style=\"opacity:.4\"") + ">← " + (nPrev || "") + '</button><button class="btn" id="gNext"' + (next ? "" : " disabled style=\"opacity:.4\"") + ">" + (nNext || "") + " →</button>";
+  $("#gaveta").classList.add("on"); $("#gaveta").setAttribute("aria-hidden", "false"); $("#veu").classList.add("on");
+  $("#gFechar").focus({ preventScroll: true });
+}
+function fechaGaveta() {
+  if (!$("#gaveta").classList.contains("on")) return false;
+  $("#gaveta").classList.remove("on"); $("#gaveta").setAttribute("aria-hidden", "true"); $("#veu").classList.remove("on");
+  $$(".sel[data-mes]").forEach(function (e) { e.classList.remove("sel"); });
+  if (gav.origem && gav.origem.focus) gav.origem.focus({ preventScroll: true });
+  return true;
+}
+$("#gFechar").onclick = fechaGaveta; $("#veu").onclick = fechaGaveta;
+$("#gNav").addEventListener("click", function (e) { if (e.target.id === "gPrev" && gav.prev) gav.prev(); if (e.target.id === "gNext" && gav.next) gav.next(); });
+
+/* =========================================================
+   ROTEAMENTO
+   ========================================================= */
+function rota() {
+  var h = (location.hash || "#inicio").slice(1).split("/");
+  var r = h[0] || "inicio", sub = h[1] || null;
+  if (!navDe(r) && r !== "inicio") r = "inicio";
+  var mudou = r !== estado.rota;
+  estado.rota = r; estado.sub = sub;
+  fechaGaveta();
+  if (mudou) {
+    var nv = navDe(r), html;
+    if (r === "inicio") html = vInicio();
+    else if (r === "band") html = vBand();
+    else if (r === "nen") html = vNen();
+    else if (r === "met") html = vMet();
+    else html = vFora(nv);
+    $("#conteudo").innerHTML = html;
+    liga();
+  }
+  desenhaNav(); trilha();
+  $("#lateral").classList.remove("aberta"); $("#menuBtn").setAttribute("aria-expanded", "false");
+  var alvo = sub ? document.getElementById((r === "met" ? "cap-" : "t-") + sub) : null;
+  if (alvo) { spyPausa = Date.now(); alvo.scrollIntoView({ block: "start", behavior: mudou ? "auto" : "smooth" }); }
+  else if (mudou) window.scrollTo(0, 0);
+  if (alvo && r === "met") $$(".indice a").forEach(function (x) { x.classList.toggle("ativo", x.dataset.cap === sub); });
+  else if (alvo) marcaTelaNav(sub);
+  else spy(true);
+}
+window.addEventListener("hashchange", rota);
+function irPara(h) { if (location.hash === h) rota(); else location.hash = h; }
+
+/* ---------- ligações de cada vista ---------- */
+function liga() {
+  var c = $("#conteudo");
+  c.onclick = function (e) {
+    var ab = e.target.closest("[data-aba]");
+    if (ab) {
+      if (ab.dataset.aba === "bandModo") { bandModo = ab.dataset.v; $("#chanceCorpo").innerHTML = bandModo === "barras" ? chanceBarras() : chanceQuadro(); }
+      if (ab.dataset.aba === "cenFiltro") { cenFiltro = ab.dataset.v; $("#cenCorpo").innerHTML = tabelaCenarios(); }
+      $$('[data-aba="' + ab.dataset.aba + '"]').forEach(function (b) { b.setAttribute("aria-pressed", b === ab); });
+      return;
+    }
+    var m = e.target.closest("[data-mes]"); if (m) { gavetaMes(+m.dataset.mes); return; }
+    var p = e.target.closest("[data-prod]"); if (p) { gavetaProd(+p.dataset.prod); return; }
+    if (e.target.closest("#curvaCalc")) { aviso("Protótipo: o recálculo não roda aqui. Os números mostrados são da rodada de " + QX.rodada.data + "."); return; }
+    if (e.target.closest("#curvaRest")) { curva = N.se.slice(); $$(".curva input").forEach(function (inp, i) { inp.value = num(curva[i]); inp.classList.remove("mudou"); }); $("#curvaMsg").textContent = "Curva restaurada para a da rodada."; }
+  };
+  c.oninput = function (e) {
+    if (!e.target.matches(".curva input")) return;
+    var i = +e.target.dataset.i, v = parseFloat(e.target.value.replace(/\./g, "").replace(",", "."));
+    e.target.classList.toggle("mudou", !isNaN(v) && v !== N.se[i]);
+    var n = $$(".curva input.mudou").length;
+    $("#curvaMsg").innerHTML = n ? '<span style="color:var(--aviso)">● ' + n + " valor(es) alterado(s): os resultados abaixo ainda são da curva original.</span>" : "Curva da rodada de " + QX.rodada.data + ".";
+  };
+}
+
+/* ---------- rolagem: tela atual na barra e capítulo no índice ---------- */
+var spyPausa = 0;
+function spy(forca) {
+  var els = $$("[data-spy]"); if (!els.length) return;
+  var atual = els[0].dataset.spy;
+  for (var i = 0; i < els.length; i++) { if (els[i].getBoundingClientRect().top < 160) atual = els[i].dataset.spy; }
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) atual = els[els.length - 1].dataset.spy;
+  if (estado.rota === "met") {
+    if (!forca && Date.now() - spyPausa < 700) return;
+    $$(".indice a").forEach(function (a) { a.classList.toggle("ativo", a.dataset.cap === atual); });
+  } else if (estado.rota === "band" || estado.rota === "nen") {
+    if (!forca && Date.now() - spyPausa < 700) return;
+    if (atual === "compravenda") atual = "extras";
+    marcaTelaNav(atual); estado.sub = atual === "resumo" ? null : atual; trilha();
+  }
+}
+var spyT = null;
+window.addEventListener("scroll", function () { if (spyT) return; spyT = setTimeout(function () { spyT = null; spy(false); }, 80); }, { passive: true });
+
+/* ---------- tema e barra recolhida ---------- */
+function tema(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("quantia-tema", t); } catch (e) {}
+}
+function alternaTema() { tema(document.documentElement.dataset.theme === "light" ? "dark" : "light"); }
+$("#temaBtn").onclick = alternaTema; $("#temaBtn2").onclick = alternaTema;
+function recolhe() {
+  var r = $("#app").classList.toggle("recolhida");
+  $("#recolheBtn").innerHTML = (r ? "⇥" : "⇤") + " <span>Recolher</span>";
+  try { localStorage.setItem("quantia-b-recolhida", r ? "1" : "0"); } catch (e) {}
+}
+try { if (localStorage.getItem("quantia-b-recolhida") === "1") { $("#app").classList.add("recolhida"); $("#recolheBtn").innerHTML = "⇥ <span>Recolher</span>"; } } catch (e) {}
+$("#recolheBtn").onclick = recolhe;
+$("#menuBtn").onclick = function () { var a = $("#lateral").classList.toggle("aberta"); this.setAttribute("aria-expanded", a); };
+$("#rodada").innerHTML = "Rodada <b>" + QX.rodada.data + "</b>";
+
+var tAviso;
+function aviso(t) { var el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tAviso); tAviso = setTimeout(function () { el.classList.remove("on"); }, 3200); }
+
+/* ---------- busca (Ctrl+K) ---------- */
+var itens = [{ n: "Início", g: "Visão geral", h: "#inicio", k: "0" }];
+NAV.forEach(function (nv) {
+  itens.push({ n: nv.f.nome, g: nv.f.longo, h: "#" + nv.rota, k: nv.tecla, s: nv.cod });
+  nv.telas.forEach(function (t) { if (t.id !== "resumo") itens.push({ n: t.n, g: nv.f.nome, h: hrefTela(nv, t), s: nv.cod }); });
+});
+QX.met.forEach(function (c, i) { itens.push({ n: c.t, g: "Metodologia · capítulo " + (i + 1), h: "#met/" + (i + 1), s: "MET" }); });
+itens.push({ n: "Alternar tema claro/escuro", g: "Comando", acao: alternaTema, k: "T" });
+itens.push({ n: "Recolher ou abrir a barra lateral", g: "Comando", acao: recolhe, k: "[" });
+var pSel = 0, pLista = [];
+function sem(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function filtraPaleta() {
+  var q = sem($("#paletaIn").value.trim());
+  pLista = itens.filter(function (it) { return !q || sem(it.n + " " + it.g + " " + (it.s || "")).indexOf(q) >= 0; });
+  pSel = Math.min(pSel, Math.max(0, pLista.length - 1));
+  $("#paletaLista").innerHTML = pLista.length ? pLista.map(function (it, i) {
+    return '<li><button data-i="' + i + '"' + (i === pSel ? ' class="sel"' : "") + '><span class="sigla">' + (it.s || "·") + "</span><span>" + it.n + '</span><span class="grupo">' + it.g + "</span>" + (it.k ? '<span class="tecla">' + it.k + "</span>" : "") + "</button></li>";
+  }).join("") : '<li class="vazio-p">Nada encontrado.</li>';
+  var s = $("#paletaLista .sel"); if (s) s.scrollIntoView({ block: "nearest" });
+}
+function abrePaleta() { $("#paletaVeu").classList.add("on"); $("#paletaIn").value = ""; pSel = 0; filtraPaleta(); $("#paletaIn").focus(); }
+function fechaPaleta() { if (!$("#paletaVeu").classList.contains("on")) return false; $("#paletaVeu").classList.remove("on"); return true; }
+function escolhe(i) { var it = pLista[i]; if (!it) return; fechaPaleta(); if (it.acao) it.acao(); else irPara(it.h); }
+$("#buscaBtn").onclick = abrePaleta;
+$("#paletaIn").oninput = function () { pSel = 0; filtraPaleta(); };
+$("#paletaIn").onkeydown = function (e) {
+  if (e.key === "ArrowDown") { pSel = Math.min(pSel + 1, pLista.length - 1); filtraPaleta(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { pSel = Math.max(pSel - 1, 0); filtraPaleta(); e.preventDefault(); }
+  else if (e.key === "Enter") { escolhe(pSel); e.preventDefault(); }
+};
+$("#paletaLista").onclick = function (e) { var b = e.target.closest("button[data-i]"); if (b) escolhe(+b.dataset.i); };
+$("#paletaVeu").onclick = function (e) { if (e.target === this) fechaPaleta(); };
+
+/* ---------- teclado ---------- */
+function telasDaFuncao() {
+  var nv = navDe(estado.rota); if (!nv || !nv.telas.length || estado.rota === "inicio") return null;
+  return nv.telas.map(function (t) { return hrefTela(nv, t); });
+}
+document.addEventListener("keydown", function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!fechaPaleta()) abrePaleta(); return; }
+  if (e.key === "Escape") { if (fechaPaleta() || fechaGaveta()) e.preventDefault(); $("#lateral").classList.remove("aberta"); return; }
+  var a = document.activeElement;
+  if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($("#paletaVeu").classList.contains("on")) return;
+  var k = e.key;
+  if (k === "0") irPara("#inicio");
+  else if (/^[1-6]$/.test(k)) irPara("#" + NAV.filter(function (n) { return n.tecla === k; })[0].rota);
+  else if (k === "9" || k === "?") irPara("#met");
+  else if (k === "t" || k === "T") alternaTema();
+  else if (k === "[") recolhe();
+  else if (k === "ArrowLeft" || k === "ArrowRight") {
+    if ($("#gaveta").classList.contains("on")) { var f = k === "ArrowLeft" ? gav.prev : gav.next; if (f) f(); e.preventDefault(); return; }
+    var ts = telasDaFuncao(); if (!ts) return;
+    var aqui = "#" + estado.rota + (estado.sub && estado.rota !== "met" ? "/" + estado.sub : "");
+    var i = ts.indexOf(aqui); if (i < 0) i = estado.rota === "met" ? ts.indexOf("#met") : 0;
+    var j = Math.max(0, Math.min(ts.length - 1, i + (k === "ArrowRight" ? 1 : -1)));
+    if (j !== i) { e.preventDefault(); irPara(ts[j]); }
+  } else return;
+});
+
+rota();
+})();
+</script>
+</body>
+</html>
