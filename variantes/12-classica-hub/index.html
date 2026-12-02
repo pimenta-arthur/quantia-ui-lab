@@ -14,7 +14,7 @@
      · inspetor fixo à direita (340 px, tecla I) com Alertas (aviso novo a cada 30 s; ?intervalo=2000 para teste)
        e Detalhe; fechado, o conteúdo usa a largura toda; no celular vai para baixo do conteúdo;
      · densidade moderada: nas funções, seções lado a lado quando cabem.
-     Fica de fora do terminal: fita, caixa alta, códigos de painel, rodapé de atalhos. Dados fictícios (../10-exploracao/comum/dados.js). -->
+     Fica de fora do terminal: fita, caixa alta, códigos de painel, rodapé de atalhos. Dados fictícios (../10-exploracao/comum/dados.js e, para as abas além da Visão, dados12.js). -->
 <title>Quantia · clássica hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,7 +101,7 @@ main > * { min-width: 0; }
 .cab-linha { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: end; justify-content: space-between; }
 
 /* seções */
-.secao { display: grid; gap: 14px; min-width: 0; }
+.secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .secao > h2 { font-size: 1.3rem; }
 .secao .sub { color: var(--ink-2); font-size: 0.95rem; max-width: 80ch; }
 .leg { font-size: 0.85rem; color: var(--ink-3); max-width: 90ch; }
@@ -220,7 +220,7 @@ details.rec .rolagem { border: 0; border-radius: 0; }
 .doc article { display: grid; gap: 0; }
 .cap { display: grid; grid-template-columns: 3rem 1fr; gap: 8px 16px; padding: 26px 0; border-top: 1px solid var(--rule); }
 .cap:first-child { border-top: 0; padding-top: 0; }
-.cap .n { font-weight: 600; font-size: 1.8rem; color: var(--accent); line-height: 1; font-family: var(--f-data); }
+.cap > .n { font-weight: 600; font-size: 1.8rem; color: var(--accent); line-height: 1; font-family: var(--f-data); }
 .cap > div { display: grid; gap: 12px; min-width: 0; }
 .cap h2 { font-size: 1.35rem; }
 .cap p { line-height: 1.7; }
@@ -228,10 +228,6 @@ details.rec .rolagem { border: 0; border-radius: 0; }
 .nota { font-size: 0.92rem; color: var(--ink-2); background: var(--accent-soft); border-radius: 4px; padding: 12px 16px; }
 .doc .fim { min-height: 50vh; }
 @media (max-width: 860px) { .doc { grid-template-columns: minmax(0, 1fr); gap: 20px; } .doc nav { position: static; display: flex; flex-wrap: wrap; gap: 4px 12px; } .doc nav .rotulo { width: 100%; margin: 0; } .doc nav a { border-left: 0; padding: 2px 0; border-bottom: 2px solid transparent; } .doc nav a[aria-current="true"] { border-bottom-color: var(--accent); } .cap { grid-template-columns: minmax(0, 1fr); } }
-
-/* esqueleto */
-.esq { background: var(--surface); border: 1px dashed var(--rule); border-radius: 8px; padding: 28px; display: grid; gap: 10px; max-width: 80ch; }
-.esq ul { margin: 0; padding-left: 1.2rem; color: var(--ink-2); display: grid; gap: 4px; }
 
 /* descolamento: entrada da curva, um ano por linha (como a 10O · clássica enxuta) */
 .curva-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
@@ -276,6 +272,47 @@ table.ct { table-layout: fixed; width: 100%; font-size: 0.9rem; border-collapse:
 .ct td.lim button { background: none; border: 0; color: var(--ink-3); cursor: pointer; font-size: 0.95rem; padding: 2px 4px; border-radius: 4px; }
 .ct td.lim button:hover { color: var(--ink); background: var(--bg); }
 .ct input.ent { padding: 3px 4px; }
+/* filtros em botões (abas além da Visão) */
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.88rem; color: var(--ink-2); min-width: 0; }
+.filtros .f-rot { white-space: nowrap; }
+.filtros .niv { max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.barra-f > * { min-width: 0; max-width: 100%; }
+.niv button { flex: none; white-space: nowrap; }
+.barra-f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.rola-svg { overflow-x: auto; min-width: 0; }
+.rola-alta { max-height: 560px; overflow-y: auto; }
+.rola-alta thead th { position: sticky; top: 0; z-index: 1; box-shadow: inset 0 -1px 0 var(--rule); }
+.sq { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.sq.vd { background: var(--vd); } .sq.am { background: var(--am); } .sq.v1 { background: var(--v1); } .sq.v2 { background: var(--v2); }
+.erro-m { color: var(--desce); font-weight: 600; }
+td.q { text-align: right; font-family: var(--f-data); font-variant-numeric: tabular-nums; font-size: 0.84rem; padding: 7px 4px; white-space: nowrap; }
+.hora-t { table-layout: fixed; min-width: 1080px; }
+.hora-t col.c0 { width: 6.5rem; }
+.hora-t thead th { text-align: right; padding: 6px 4px; font-size: 0.76rem; }
+.hora-t thead th:first-child { text-align: left; }
+td.piso { color: var(--ink-3); }
+.selo { font-size: 0.75rem; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--rule)); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.versoes-l { list-style: none; margin: 0; padding: 0; display: grid; }
+.versoes-l li { display: grid; gap: 2px; padding: 10px 0 10px 14px; border-left: 2px solid var(--rule); position: relative; font-size: 0.92rem; }
+.versoes-l li::before { content: ""; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink-3); }
+.versoes-l li.on::before { background: var(--accent); border-color: var(--accent); }
+.versoes-l .q1 { font-family: var(--f-data); font-size: 0.8rem; color: var(--ink-3); display: flex; gap: 8px; flex-wrap: wrap; }
+.versoes-l .txt { color: var(--ink-2); }
+/* cadastro do Research */
+.cad-t { table-layout: fixed; min-width: 1320px; }
+.cad-t td { padding: 5px 4px; }
+.cad-t th, .cad-t thead th { padding: 6px 4px; }
+.cad-t input.cad { font: 0.9rem var(--f-body); text-align: left; width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 6px; }
+.cad-t input.cad.num { font-family: var(--f-data); text-align: right; }
+.cad-t input.cad.mud { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 60%, var(--rule)); }
+.cad-t input.cad.av { border-style: dashed; border-color: var(--desce); }
+.cad-t .niv button { padding: 3px 7px; font-size: 0.82rem; }
+.cad-t tr[data-lin] > td:not([rowspan]) { border-bottom: 0; padding-bottom: 2px; }
+.cad-t td.quem { font-size: 0.8rem; color: var(--ink-3); line-height: 1.3; }
+.cad-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.cad-barra .estado { font-size: 0.86rem; color: var(--ink-3); margin-left: auto; }
+.avisos { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; font-size: 0.9rem; color: var(--ink-2); }
+.avisos li::marker { color: var(--desce); }
 .ct td:not(:nth-child(2)) > input.ent { font-size: 0.82rem; }
 .ct .fr { position: sticky; z-index: 2; background: var(--surface); }
 .ct .fr-lim { right: 0; } .ct .fr-fx { right: 30px; } .ct .fr-n { right: 160px; } .ct .fr-ne { right: 272px; }
@@ -430,9 +467,10 @@ svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; 
 <div class="dica" id="dica" hidden></div>
 
 <script src="../10-exploracao/comum/dados.js"></script>
+<script src="dados12.js"></script>
 <script>
 (() => {
-const Q = window.QX;
+const Q = window.QX, Q2 = window.Q12;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MENOS = "−";
@@ -453,7 +491,7 @@ const ABAS = {
   mkt: [["visao", "Visão"], ["negocios", "Negócios"]],
   res: [["morning", "Morning Call"], ["cadastro", "Cadastro"], ["versoes", "Versões"]],
 };
-const DOC_TECLA = { band: "metodologia", risk: "metodologia", nen: "fundamentos", hyd: "metodologia" };
+const DOC_TECLA = { band: "metodologia", risk: "metodologia", nen: "metodologia", hyd: "metodologia" };
 const R = Q.rodada;
 const META = `<span>Rodada ${R.data}</span><span>anterior ${R.anterior}</span><span>deck ${R.deck}</span><span>ECMWF ${R.ecmwf}</span><span class="ficticio">dados fictícios</span>`;
 const META_RES = `<span class="ficticio">dados fictícios</span>`;
@@ -462,6 +500,15 @@ const META_RES = `<span class="ficticio">dados fictícios</span>`;
 let DET = {}, detN = 0;
 const dk = o => { const k = "d" + (++detN); DET[k] = o; return k; };
 const K = (o) => `data-k="${dk(o)}"`;
+
+/* ---------- filtros: sempre botões (estado da sessão; trocar redesenha a aba no mesmo ponto da rolagem) ---------- */
+const FIL = { bandMes: "0", bandMed: "pld", riskDia: "hoje", riskSub: "SE", nenAno: "2027", nenSub: "NE", hydBacia: "0", hydSub: "SE/CO", mktProd: "Todos", verA: "3", verB: "4" };
+const botoes = (k, ops, rot) => `<span class="niv" role="group" aria-label="${rot}">${ops.map(([v, n]) => `<button data-fil="${k}" data-v="${v}" aria-pressed="${String(FIL[k]) === String(v)}">${n}</button>`).join("")}</span>`;
+const filtro = (rot, html) => `<div class="filtros"><span class="f-rot">${rot}</span>${html}</div>`;
+const H2 = h => String(h).padStart(2, "0") + "h";
+const med = a => a.reduce((s, v) => s + v, 0) / a.length;
+const soma = a => a.reduce((s, v) => s + v, 0);
+const MESES6 = Q.hyd.meses;   // dez/26 a mai/27 (os mesmos das outras tabelas)
 
 /* ---------- SVG helpers ---------- */
 const sx = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
@@ -926,24 +973,6 @@ function documento(caps, titulo, extra = {}) {
   return `<div class="doc"><nav aria-label="Capítulos"><span class="rotulo">${titulo}</span>${caps.map((c, i) => `<a href="#cap-${i + 1}" data-cap="${i + 1}">${i + 1}. ${c.t}</a>`).join("")}</nav>
     <article>${caps.map((c, i) => `<section class="cap" id="cap-${i + 1}"><span class="n">${i + 1}</span><div><h2>${c.t}</h2>${c.p.map(p => `<p>${esc(p)}</p>`).join("")}${extra[i] || ""}</div></section>`).join("")}<div class="fim"></div></article></div>`;
 }
-function esqueleto(nomeAba, itens) {
-  return `<div class="esq"><p class="rotulo">Em construção nesta exploração</p><h2 style="font-size:1.2rem">${nomeAba}</h2><p class="sub">Esta aba ainda não foi desenhada. Aqui vai entrar:</p><ul>${itens.map(i => `<li>${i}</li>`).join("")}</ul></div>`;
-}
-const ESQ = {
-  "band/cenarios": ["as 15 séries escolhidas, mês a mês, com a cor de cada uma", "ábaco GSF × PLD com o ponto de cada cenário"],
-  "band/historico": ["projeção × bandeira oficial nos 46 meses do teste", "acerto por horizonte (1, 2 e 3 meses à frente)"],
-  "risk/hora": ["PLD horário dos quatro submercados, hoje e amanhã (DESSEM)", "horas no piso e no teto"],
-  "risk/semana": ["DECOMP da semana × média realizada, por revisão", "semana a semana desde o início do mês"],
-  "risk/metodologia": ["como o DESSEM forma o preço horário", "piso, teto e a relação com o DECOMP"],
-  "nen/compra": ["compra e venda por produto, de 2027 a 2031", "âncora no realizado: em quantos meses a venda se apoia"],
-  "nen/metodologia": ["passos do modelo, da curva do SE ao preço do NE e do N", "testes e limites"],
-  "hyd/chuva": ["chuva de hoje por bacia, hora a hora", "acumulado do mês × previsto"],
-  "hyd/clima": ["ENSO e outros índices, com a previsão dos próximos meses", "anos parecidos: como foi a ENA em cada um"],
-  "hyd/metodologia": ["como os anos parecidos são escolhidos", "de onde vem a faixa p10–p90"],
-  "mkt/negocios": ["todos os negócios do dia, com filtro por produto em botões", "volume por hora"],
-  "res/cadastro": ["cadastro de cenários: nome, tipo (Base ou Sensibilidade), data e premissas", "quem publicou e quando"],
-  "res/versoes": ["versões do research lado a lado", "o que mudou de uma para outra"],
-};
 const CAB = {
   band: ["Forecast Bandeiras · nov/26 a mai/27", "Qual vai ser a bandeira tarifária?", `<span>15 séries do NEWAVE parecidas com o ECMWF</span>`],
   risk: ["Risk Lab DESSEM · hoje e os últimos 14 dias", "Onde está o PLD do dia e da semana?", `<span>DECOMP ${Q.risk.revisao}</span>`],
@@ -953,15 +982,584 @@ const CAB = {
   res: ["Research LP · dez/26 a mai/27", "O que o research espera para o preço?", `<span>rodada ${Q.res.rodada} · anterior ${Q.res.anterior}</span>`],
 };
 const VISAO = { band: bandVisao, risk: riskVisao, nen: nenVisao, hyd: hydVisao, mkt: mktVisao, res: resVisao };
+const PAGINA = {};   // as outras abas: "função/aba" → função que devolve o HTML (preenchido abaixo, aba por aba)
+const ACOES = {};    // botões com data-acao (cadastro do Research)
+const tileK = (r, v, d, o) => `<div class="tile k" ${K(o)}><span class="r">${r}</span><span class="v">${v}</span><span class="d">${d}</span></div>`;
+
+/* ================= PLD DIÁRIO · Por hora (DESSEM) ================= */
+const SUBS4 = [["SE/CO", "SE"], ["S", "S"], ["NE", "NE"], ["N", "N"]];
+const DIAS_H = { hoje: "hoje, 15/11", amanha: "amanhã, 16/11" };
+const noPiso = v => v <= Q.risk.piso + 0.05;
+const mediaDia = (dia, k) => dia === "hoje" ? Q.risk.media[k][13] : med(Q2.risk.hora.amanha[k]);
+PAGINA["risk/hora"] = () => {
+  const r = Q.risk, dia = FIL.riskDia, D = Q2.risk.hora[dia], Hj = Q2.risk.hora.hoje, outro = dia === "hoje" ? "amanha" : "hoje";
+  const detH = (n, k, h) => ({ t: `${n} · ${DIAS_H[dia]} às ${H2(h)}`, l: [["PLD horário", rs(D[k][h])], [dia === "hoje" ? "Amanhã na mesma hora" : "Hoje na mesma hora", rs(Q2.risk.hora[outro][k][h])], ["DECOMP da semana", rs(r.decompSemana[k])], ["Contra o DECOMP", dl(D[k][h] - r.decompSemana[k], 2)]], n: noPiso(D[k][h]) ? `Hora no piso (R$ ${nf(r.piso, 2)}).` : "" });
+  const tiles = `<div class="tiles">${SUBS4.map(([n, k]) => { const v = D[k], im = v.indexOf(Math.max(...v)), np = v.filter(noPiso).length; return tileK(`${n} · pico de ${dia === "hoje" ? "hoje" : "amanhã"}`, N(rs(v[im])), `às ${H2(im)} · média ${nf(mediaDia(dia, k), 2)} · ${np} ${np === 1 ? "hora" : "horas"} no piso`, { t: `${n} · ${DIAS_H[dia]}`, l: [["Média do dia", rs(mediaDia(dia, k))], ["Pico", `${rs(v[im])} às ${H2(im)}`], ["Menor", rs(Math.min(...v))], ["Horas no piso", String(np)], ["DECOMP da semana", rs(r.decompSemana[k])]] }); }).join("")}</div>`;
+  const maxAll = Math.max(...Object.values(Hj).flat(), ...Object.values(Q2.risk.hora.amanha).flat());
+  const fundo = v => noPiso(v) ? "" : `background:color-mix(in srgb, var(--accent) ${Math.round(6 + (v - r.piso) / (maxAll - r.piso) * 40)}%, transparent)`;
+  const horas = [...Array(24).keys()];
+  const linhas = SUBS4.map(([n, k]) => `<tr><th>${n}</th>${horas.map(h => `<td class="q k ${noPiso(D[k][h]) ? "piso" : ""}" style="${fundo(D[k][h])}" ${K(detH(n, k, h))}>${nf(D[k][h], 0)}</td>`).join("")}</tr>`).join("");
+  const dif = dia === "amanha" ? `<tr class="grupo"><th colspan="25">Amanhã contra hoje</th></tr>` + SUBS4.filter(([, k]) => k !== "S").map(([n, k]) => `<tr><th>${n === "SE/CO" ? "SE/CO e S" : n}</th>${horas.map(h => { const d = D[k][h] - Hj[k][h]; return `<td class="q ${Math.abs(d) < 0.05 ? "fraco" : ""}">${Math.abs(d) < 0.05 ? "=" : (d > 0 ? "▲" : "▼") + nf(Math.abs(d), 0)}</td>`; }).join("")}</tr>`).join("") : "";
+  const tab = `<div class="rolagem"><table class="hora-t"><colgroup><col class="c0">${"<col>".repeat(24)}</colgroup><thead><tr><th>R$/MWh</th>${horas.map(h => `<th>${H2(h)}</th>`).join("")}</tr></thead><tbody>${linhas}${dif}</tbody></table></div>`;
+  // gráfico das 24 horas
+  const W = 760, Hh = 280, L = 44, B = 24, x = sx(0, 23, L + 10, W - 70), y = sx(0, 200, Hh - B, 10);
+  let s = "";
+  [0, 50, 100, 150, 200].forEach(t => { s += `<line x1="${L}" x2="${W - 60}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`; });
+  s += `<line x1="${L}" x2="${W - 60}" y1="${y(r.piso)}" y2="${y(r.piso)}" stroke="var(--ink)" stroke-dasharray="2 3"/>`;
+  const SER = [["SE", "SE/CO e S", "var(--accent)", ""], ["N", "N", "var(--ink-2)", ""], ["NE", "NE", "var(--serie-2)", "5 3"]];
+  SER.forEach(([k, n, c, da]) => { s += `<path d="${path(D[k].map((v, h) => [x(h), y(v)]))}" fill="none" stroke="${c}" stroke-width="2.2" ${da ? `stroke-dasharray="${da}"` : ""}/>`; const v = D[k][23]; s += `<text x="${x(23) + 6}" y="${y(v) + (k === "NE" ? 12 : k === "N" ? 0 : -4)}" class="forte halo">${n}</text>`; });
+  const im = D.SE.indexOf(Math.max(...D.SE)); s += `<text x="${x(im)}" y="${y(D.SE[im]) - 8}" text-anchor="middle" class="forte halo">${nf(D.SE[im], 2)}</text>`;
+  horas.forEach(h => { if (h % 3 === 0 || h === 23) s += `<text x="${x(h)}" y="${Hh - 6}" text-anchor="middle">${H2(h)}</text>`; s += `<rect class="hit" x="${x(h) - (x(1) - x(0)) / 2}" y="0" width="${x(1) - x(0)}" height="${Hh - B}" data-dica="${H2(h)}: SE/CO ${nf(D.SE[h], 2)} · NE ${nf(D.NE[h], 2)} · N ${nf(D.N[h], 2)}" ${K(detH("SE/CO", "SE", h))}/>`; });
+  const graf = `<div class="graf"><div class="legenda"><span><i class="l" style="border-color:var(--accent)"></i>SE/CO e S (mesmo preço)</span><span><i class="l" style="border-color:var(--ink-2)"></i>N</span><span><i class="t" style="border-color:var(--serie-2)"></i>NE</span><span><i class="t" style="border-color:var(--ink)"></i>piso ${nf(r.piso, 2)}</span></div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="PLD horário dos submercados, ${DIAS_H[dia]}">${s}</svg></div>`;
+  const conta = (a, f) => a.filter(f).length, noTeto = v => v >= r.teto - 0.05;
+  const hm = Q2.risk.horasMes, ha = Q2.risk.horasAno;
+  const linhaPT = (rot, f, chave) => SUBS4.map(([n, k]) => `<tr><th>${n}</th><td class="n k" ${K({ t: `${n} · horas ${rot}`, l: [["Hoje", String(conta(Hj[k], f))], ["Amanhã", String(conta(Q2.risk.hora.amanha[k], f))], ["01 a 14/11", String(hm[chave][k])], ["2026 até 14/11", nf(ha[chave][k])]] })}>${conta(Hj[k], f)}</td><td class="n">${conta(Q2.risk.hora.amanha[k], f)}</td><td class="n">${hm[chave][k]}</td><td class="n">${nf(ha[chave][k])}</td></tr>`).join("");
+  const pt = `<div class="rolagem"><table><thead><tr><th>Horas</th><th class="n">hoje</th><th class="n">amanhã</th><th class="n">01–14/11</th><th class="n">2026</th></tr></thead><tbody>
+    <tr class="grupo"><th colspan="5">No piso (R$ ${nf(r.piso, 2)})</th></tr>${linhaPT("no piso", noPiso, "piso")}
+    <tr class="grupo"><th colspan="5">No teto (R$ ${nf(r.teto, 2)})</th></tr>${linhaPT("no teto", noTeto, "teto")}</tbody></table></div>`;
+  return `${tiles}
+  <div class="barra-f">${filtro("Dia", botoes("riskDia", [["hoje", "Hoje · 15/11"], ["amanha", "Amanhã · 16/11"]], "Dia do DESSEM"))}<span class="leg">O DESSEM de amanhã saiu às 12h de hoje; os dois dias ficam nas mesmas colunas de hora.</span></div>
+  <div class="lado"><section class="secao"><h2>O preço de cada hora, ${DIAS_H[dia]}</h2>${graf}<p class="leg">${dia === "hoje" ? `O NE passa a maior parte do dia no piso; o pico de todos é às ${H2(im)}, quando o sol some e a carga ainda está alta.` : `Amanhã o SE/CO fica ${nf(mediaDia("hoje", "SE") - mediaDia("amanha", "SE"), 2)} abaixo de hoje na média, com mais horas no piso de madrugada.`}</p></section>
+  <section class="secao"><h2>Horas no piso e no teto</h2>${pt}<p class="leg">Nenhuma hora no teto em novembro; no ano, só em set/26, no auge da seca.</p></section></div>
+  <section class="secao"><h2>Os quatro submercados, hora a hora</h2>${tab}<p class="leg">R$/MWh, de 00h a 23h. Quanto mais forte o azul, mais caro; em cinza, as horas no piso. Clique numa hora (ou ande com as setas e tecle Enter) para comparar com ${dia === "hoje" ? "amanhã" : "hoje"} e com o DECOMP.</p></section>`;
+};
+
+/* ================= PLD DIÁRIO · Semana (DECOMP × realizado) ================= */
+function diasNov(k) { const a = Q2.risk.diasAntes; return { dias: a.dias.concat(Q.risk.dias), v: a[k].concat(Q.risk.media[k]) }; }
+PAGINA["risk/semana"] = () => {
+  const sub = FIL.riskSub, nome = SUBS4.find(x => x[1] === sub)[0], S = Q2.risk.semanas, DC = Q2.risk.decomp, { dias, v } = diasNov(sub);
+  const semDe = i => Math.floor(i / 7);   // 31/10 a 06/11 = RV0, e assim por diante
+  const real = S.map((_, w) => { const idx = v.map((_, i) => i).filter(i => semDe(i) === w); return idx.length ? { m: med(idx.map(i => v[i])), n: idx.length } : null; });
+  const detW = w => ({ t: `${nome} · ${S[w].rv} (${S[w].de} a ${S[w].ate})`, l: [["DECOMP da semana", DC[S[w].rv] ? rs(DC[S[w].rv][sub]) : "–"], ["Média realizada", real[w] ? rs(real[w].m) : "semana por vir"], ["Dias com preço", real[w] ? `${real[w].n} de 7` : "0"], ...(real[w] && DC[S[w].rv] ? [["Realizado − DECOMP", dl(real[w].m - DC[S[w].rv][sub], 2)]] : [])] });
+  const tiles = `<div class="tiles">${[0, 1, 2].map(w => { const d = DC[S[w].rv][sub], m = real[w].m; return tileK(`${S[w].rv} · ${S[w].de} a ${S[w].ate}${real[w].n < 7 ? ` · ${real[w].n} dias` : ""}`, N(rs(m)), `${dl(m - d, 2)} contra o DECOMP (${nf(d, 2)})`, detW(w)); }).join("")}
+    ${sub === "SE" || sub === "S" ? tileK("RV2 para as próximas semanas", N(rs(Q2.risk.visaoSE.RV2[3])), `21 a 27/11; e ${nf(Q2.risk.visaoSE.RV2[4], 2)} de 28/11 a 04/12`, { t: "O que a RV2 diz adiante", l: S.map((s, w) => [`${s.rv} · ${s.de} a ${s.ate}`, Q2.risk.visaoSE.RV2[w] ? rs(Q2.risk.visaoSE.RV2[w]) : "–"]) }) : tileK("Média de novembro até hoje", N(rs(med(v.slice(2)))), `de 01 a 15/11, ${nome}`, { t: `${nome} · novembro até hoje`, l: [["Média 01–15/11", rs(med(v.slice(2)))], ["Maior dia", rs(Math.max(...v.slice(2)), 0)], ["Menor dia", rs(Math.min(...v.slice(2)))]] })}</div>`;
+  // gráfico dia a dia, com o DECOMP em degraus
+  const nd = 21, W = 900, Hh = 280, L = 44, B = 24, bw = (W - L) / nd, max = Math.max(200, ...v) * 1.1, y = sx(0, max, Hh - B, 10);
+  let s = "";
+  for (let t = 0; t <= max; t += 50) s += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  s += `<rect x="${L + 16 * bw}" y="10" width="${5 * bw}" height="${Hh - B - 10}" fill="var(--vazio)" opacity="0.6"/><text x="${L + 18.5 * bw}" y="26" text-anchor="middle">por vir</text>`;
+  v.forEach((a, i) => { const x = L + i * bw, hoje = i === v.length - 1;
+    s += `<rect x="${x + bw * 0.2}" y="${y(a)}" width="${bw * 0.6}" height="${Hh - B - y(a)}" rx="2" fill="var(--accent)" opacity="${hoje ? 1 : 0.7}"/>`;
+    s += `<rect class="hit" x="${x}" y="0" width="${bw}" height="${Hh - B}" data-dica="${dias[i]}: ${nf(a, i === v.length - 1 ? 2 : 0)}" ${K({ t: `${nome} · ${dias[i]}`, l: [["PLD médio do dia", rs(a)], ["Semana", `${S[semDe(i)].rv} (${S[semDe(i)].de} a ${S[semDe(i)].ate})`], ["DECOMP da semana", rs(DC[S[semDe(i)].rv][sub])], ["Contra o DECOMP", dl(a - DC[S[semDe(i)].rv][sub], 2)]] })}/>`; });
+  ["RV0", "RV1", "RV2"].forEach((rv, w) => { const yd = y(DC[rv][sub]), x0 = L + w * 7 * bw, x1 = x0 + 7 * bw;
+    s += `<line x1="${x0}" x2="${x1}" y1="${yd}" y2="${yd}" stroke="var(--ink)" stroke-width="2" pointer-events="none"/><text x="${x0 + 4}" y="${yd - 6}" class="forte halo">${rv} ${nf(DC[rv][sub], 2)}</text>`;
+    s += `<line x1="${x0}" x2="${x0}" y1="10" y2="${Hh - B}" stroke="var(--ink-3)" stroke-dasharray="2 3" pointer-events="none"/>`; });
+  for (let i = 1; i < nd; i += 2) { const dd = i < dias.length ? dias[i] : `${String(i).padStart(2, "0")}/11`; s += `<text x="${L + i * bw + bw / 2}" y="${Hh - 6}" text-anchor="middle" class="${i === 15 ? "forte" : ""}">${i === 15 ? "hoje" : dd.slice(0, 5)}</text>`; }
+  const graf = `<div class="graf"><div class="legenda"><span><i style="background:var(--accent)"></i>PLD médio do dia</span><span><i class="l" style="border-color:var(--ink)"></i>DECOMP da semana (revisão)</span></div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="PLD diário e DECOMP por semana, ${nome}">${s}</svg></div>`;
+  const tab = `<div class="rolagem"><table><thead><tr><th>Revisão</th><th>Semana</th><th class="n">DECOMP</th><th class="n">Realizado</th><th class="n">Diferença</th></tr></thead><tbody>${[0, 1, 2].map(w => { const d = DC[S[w].rv][sub], m = real[w].m; return `<tr><th>${S[w].rv}</th><td class="fraco num" style="white-space:nowrap">${S[w].de}–${S[w].ate}${real[w].n < 7 ? ` <span class="etq">${real[w].n} dias</span>` : ""}</td><td class="n">${nf(d, 2)}</td><td class="n k" ${K(detW(w))}><strong>${nf(m, 2)}</strong></td><td class="n">${dl(m - d, 2)}<span class="p">${nf((m - d) / d * 100, 1)}%</span></td></tr>`; }).join("")}</tbody></table></div>`;
+  const VS = Q2.risk.visaoSE, rvs = ["RV0", "RV1", "RV2"];
+  const mat = `<div class="rolagem"><table class="grade" style="min-width:720px"><colgroup><col class="c0">${"<col>".repeat(5)}</colgroup><thead><tr><th>SE/CO, R$/MWh</th>${S.map(s => `<th class="n">${s.rv}<span class="p">${s.de} a ${s.ate}</span></th>`).join("")}</tr></thead><tbody>
+    ${rvs.map((rv, ri) => `<tr><th>Visto na ${rv}</th>${VS[rv].map((x, w) => { if (x == null) return `<td class="n fraco">–</td>`; const ant = ri ? VS[rvs[ri - 1]][w] : null; return `<td class="n k" ${K({ t: `${S[w].rv} vista na ${rv}`, l: [["DECOMP", rs(x)], ...(ant != null ? [["Na " + rvs[ri - 1], rs(ant)], ["Mudança", dl(x - ant, 2)]] : []), ...(real[w] && w <= 2 ? [["Realizado", rs(diasNov("SE").v.filter((_, i) => semDe(i) === w).reduce((a, b, _, A) => a + b / A.length, 0))]] : [])] })}>${w === ri ? `<strong>${nf(x, 2)}</strong>` : nf(x, 2)}${ant != null ? `<span class="p">${dl(x - ant, 1)}</span>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    <tr><th>Realizado</th>${S.map((_, w) => { const r2 = diasNov("SE").v.filter((_, i) => semDe(i) === w); return `<td class="n">${r2.length ? `<strong>${nf(med(r2), 2)}</strong>${r2.length < 7 ? `<span class="p">${r2.length} dias</span>` : ""}` : `<span class="fraco">por vir</span>`}</td>`; }).join("")}</tr></tbody></table></div>`;
+  const diaria = `<div class="rolagem"><table class="grade" style="min-width:1180px">${colsMeses(16)}<thead><tr><th>Média do dia (R$/MWh)</th>${dias.map((d, i) => `<th class="n">${i === dias.length - 1 ? "hoje" : d}</th>`).join("")}</tr></thead><tbody>${SUBS4.map(([n, k]) => `<tr><th>${n}</th>${diasNov(k).v.map((x, i) => `<td class="n k" ${K({ t: `${n} · ${dias[i]}`, l: [["PLD médio", rs(x)], ["DECOMP da semana", rs(DC[S[semDe(i)].rv][k])]] })}>${nf(x, i === dias.length - 1 ? 1 : 0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `${tiles}
+  <div class="barra-f">${filtro("Submercado", botoes("riskSub", SUBS4.map(([n, k]) => [k, n]), "Submercado"))}</div>
+  <div class="lado"><section class="secao"><h2>Dia a dia desde 31/10, com o DECOMP de cada semana</h2>${graf}<p class="leg">Cada degrau é o preço que a revisão do DECOMP deu para a sua semana operativa (sábado a sexta). Em novembro, o realizado ficou abaixo do DECOMP nas três semanas.</p></section>
+  <section class="secao"><h2>DECOMP × realizado, por revisão</h2>${tab}<p class="leg">${nome}. A RV2 ainda tem só 2 dias: a diferença pode fechar até sexta.</p></section></div>
+  <section class="secao"><h2>Como cada revisão viu as semanas de novembro</h2>${mat}<p class="leg">Em negrito, o DECOMP da própria semana; embaixo, ▲▼ contra a revisão anterior. Só no SE/CO, onde a mesa negocia.</p></section>
+  <details class="rec"><summary>Os quatro submercados, dia a dia desde 31/10</summary>${diaria}</details>`;
+};
+
+/* ================= HIDROLOGIA · Chuva hoje ================= */
+const BAC = Q.hyd.chuvaHoje.map((c, i) => ({ ...c, hora: Q2.hyd.chuvaHora[i], mes: Q2.hyd.mes[i] }));
+const acum = a => { let t = 0; return a.map(v => t += v); };
+const detBac = b => { const o = soma(b.mes.obs), p = soma(b.mes.prev.slice(0, 15)); return { t: `Chuva · ${b.bacia} (${b.sub})`, l: [["Hoje até 22h", nf(b.obs, 1) + " mm"], ["Previsto hoje", nf(b.prev, 1) + " mm"], ["Novembro até 15/11", nf(o, 1) + " mm"], ["Previsto até 15/11", nf(p, 1) + " mm"], ["Diferença no mês", dl(o - p, 1, " mm")], ["Previsto no mês", nf(soma(b.mes.prev), 0) + " mm"], ["Normal de novembro", b.mes.normal + " mm"]] }; };
+PAGINA["hyd/chuva"] = () => {
+  const bi = +FIL.hydBacia, b = BAC[bi], acima = BAC.filter(x => x.obs >= x.prev);
+  const pcN = x => soma(x.mes.obs) / (x.mes.normal / 2) * 100;
+  const maior = BAC.reduce((a, x) => pcN(x) > pcN(a) ? x : a), menor = BAC.reduce((a, x) => pcN(x) < pcN(a) ? x : a), mx = BAC.reduce((a, x) => x.obs > a.obs ? x : a);
+  const tiles = `<div class="tiles">
+    ${tileK("Choveu mais que o previsto hoje", `${N(acima.length)} de ${BAC.length} bacias`, acima.map(x => x.bacia).join(", "), { t: "Hoje: observado × previsto", l: BAC.map(x => [x.bacia, `${nf(x.obs, 1)} de ${nf(x.prev, 1)} mm`]) })}
+    ${tileK(`Mais chuva hoje · ${mx.bacia}`, `${N(nf(mx.obs, 1))} mm`, `${dl(mx.obs - mx.prev, 1, " mm")} contra o previsto (${nf(mx.prev, 1)})`, detBac(mx))}
+    ${tileK(`Mês mais chuvoso · ${maior.bacia}`, N(nf(pcN(maior), 0) + "%"), `da normal até 15/11 (${nf(soma(maior.mes.obs), 0)} mm)`, detBac(maior))}
+    ${tileK(`Mês mais seco · ${menor.bacia}`, N(nf(pcN(menor), 0) + "%"), `da normal até 15/11 (${nf(soma(menor.mes.obs), 0)} mm)`, detBac(menor))}</div>`;
+  const horas = [...Array(24).keys()], mxH = Math.max(...BAC.flatMap(x => x.hora.obs));
+  const fundo = v => v > 0 ? `background:color-mix(in srgb, var(--accent) ${Math.round(6 + v / mxH * 44)}%, transparent)` : "";
+  const tab = `<div class="rolagem"><table class="hora-t" style="min-width:1170px"><colgroup><col style="width:7.6rem">${"<col>".repeat(24)}<col style="width:4rem"><col style="width:4.4rem"></colgroup><thead><tr><th>mm por hora</th>${horas.map(h => `<th>${H2(h)}</th>`).join("")}<th>até 22h</th><th>previsto</th></tr></thead><tbody>
+    ${BAC.map(x => `<tr><th>${x.bacia} <span class="fraco">${x.sub}</span></th>${horas.map(h => h < 23 ? `<td class="q k ${x.hora.obs[h] ? "" : "fraco"}" style="${fundo(x.hora.obs[h])}" ${K({ t: `${x.bacia} · ${H2(h)}`, l: [["Observado", nf(x.hora.obs[h], 1) + " mm"], ["Previsto", nf(x.hora.prev[h], 1) + " mm"], ["Acumulado até aqui", nf(soma(x.hora.obs.slice(0, h + 1)), 1) + " mm"]] })}>${x.hora.obs[h] ? nf(x.hora.obs[h], 1) : "0"}</td>` : `<td class="q fraco">–</td>`).join("")}<td class="q k" ${K(detBac(x))}><strong>${nf(x.obs, 1)}</strong></td><td class="q">${nf(x.prev, 1)} ${x.obs >= x.prev ? "▲" : "▼"}</td></tr>`).join("")}</tbody></table></div>`;
+  // hora a hora da bacia escolhida
+  const W = 620, Hh = 240, L = 36, B = 24, mxb = Math.max(...b.hora.obs, ...b.hora.prev) * 1.2, bw = (W - L) / 24, y = sx(0, mxb, Hh - B, 10);
+  let s = "";
+  const passo = mxb > 6 ? 2 : 1;
+  for (let t = 0; t <= mxb; t += passo) s += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  horas.forEach(h => { const x = L + h * bw;
+    if (h < 23) s += `<rect x="${x + 3}" y="${y(b.hora.obs[h])}" width="${bw - 6}" height="${Hh - B - y(b.hora.obs[h])}" rx="2" fill="var(--accent)"/>`;
+    s += `<line x1="${x + 2}" x2="${x + bw - 2}" y1="${y(b.hora.prev[h])}" y2="${y(b.hora.prev[h])}" stroke="var(--ink)" stroke-width="2"/>`;
+    if (h % 3 === 0 || h === 23) s += `<text x="${x + bw / 2}" y="${Hh - 6}" text-anchor="middle">${H2(h)}</text>`;
+    s += `<rect class="hit" x="${x}" y="0" width="${bw}" height="${Hh - B}" data-dica="${H2(h)}: ${h < 23 ? nf(b.hora.obs[h], 1) + " mm" : "ainda sem dado"} · previsto ${nf(b.hora.prev[h], 1)}" ${K({ t: `${b.bacia} · ${H2(h)}`, l: [["Observado", h < 23 ? nf(b.hora.obs[h], 1) + " mm" : "ainda sem dado"], ["Previsto", nf(b.hora.prev[h], 1) + " mm"]] })}/>`; });
+  const gH = `<div class="graf"><div class="legenda"><span><i style="background:var(--accent)"></i>observado</span><span><i class="l" style="border-color:var(--ink)"></i>previsto</span></div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Chuva hora a hora em ${b.bacia}">${s}</svg></div>`;
+  // acumulado do mês
+  const ao = acum(b.mes.obs), ap = acum(b.mes.prev), W2 = 520, mxa = Math.max(b.mes.normal, ...ap, ...ao) * 1.08, x2 = sx(1, 30, L + 6, W2 - 60), y2 = sx(0, mxa, Hh - B, 10);
+  let s2 = "";
+  for (let t = 0; t <= mxa; t += mxa > 250 ? 100 : 50) s2 += `<line x1="${L}" x2="${W2 - 50}" y1="${y2(t)}" y2="${y2(t)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y2(t) + 4}" text-anchor="end">${t}</text>`;
+  s2 += `<line x1="${L}" x2="${W2 - 50}" y1="${y2(b.mes.normal)}" y2="${y2(b.mes.normal)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/><text x="${L + 4}" y="${y2(b.mes.normal) - 5}" class="halo">normal de novembro: ${b.mes.normal} mm</text>`;
+  s2 += `<path d="${path(ap.map((v, i) => [x2(i + 1), y2(v)]))}" fill="none" stroke="var(--ink-2)" stroke-width="1.8" stroke-dasharray="5 3"/><text x="${x2(30) + 4}" y="${y2(ap[29]) + 4}">${nf(ap[29], 0)}</text>`;
+  s2 += `<path d="${path(ao.map((v, i) => [x2(i + 1), y2(v)]))}" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="${x2(15)}" cy="${y2(ao[14])}" r="4" fill="var(--accent)"/><text x="${x2(15)}" y="${y2(ao[14]) - 9}" text-anchor="middle" class="forte halo">${nf(ao[14], 0)}</text>`;
+  [1, 8, 15, 22, 30].forEach(d => { s2 += `<text x="${x2(d)}" y="${Hh - 6}" text-anchor="middle" class="${d === 15 ? "forte" : ""}">${d === 15 ? "hoje" : String(d).padStart(2, "0") + "/11"}</text>`; });
+  b.mes.prev.forEach((_, i) => { s2 += `<rect class="hit" x="${x2(i + 1) - 7}" y="0" width="14" height="${Hh - B}" data-dica="${String(i + 1).padStart(2, "0")}/11: ${i < 15 ? `observado ${nf(ao[i], 1)} mm · ` : ""}previsto ${nf(ap[i], 1)} mm" ${K({ t: `${b.bacia} · até ${String(i + 1).padStart(2, "0")}/11`, l: [...(i < 15 ? [["Observado acumulado", nf(ao[i], 1) + " mm"], ["Chuva do dia", nf(b.mes.obs[i], 1) + " mm"]] : []), ["Previsto acumulado", nf(ap[i], 1) + " mm"], ["Normal do mês", b.mes.normal + " mm"]] })}/>`; });
+  const gM = `<div class="graf"><div class="legenda"><span><i class="l" style="border-color:var(--accent)"></i>observado</span><span><i class="t" style="border-color:var(--ink-2)"></i>previsto (ECMWF de 01/11)</span><span><i class="t" style="border-color:var(--ink-3)"></i>normal</span></div><svg viewBox="0 0 ${W2} ${Hh}" role="img" aria-label="Chuva acumulada em novembro em ${b.bacia}">${s2}</svg></div>`;
+  const tabM = `<div class="rolagem"><table style="min-width:820px"><thead><tr><th>Bacia</th><th class="n">observado 01–15/11</th><th class="n">previsto 01–15/11</th><th class="n">diferença</th><th class="n">previsto no mês</th><th class="n">normal de novembro</th><th class="n">% da normal até hoje</th></tr></thead><tbody>${BAC.map(x => { const o = soma(x.mes.obs), p = soma(x.mes.prev.slice(0, 15)); return `<tr><th>${x.bacia} <span class="fraco">${x.sub}</span></th><td class="n k" ${K(detBac(x))}><strong>${nf(o, 1)}</strong></td><td class="n">${nf(p, 1)}</td><td class="n">${dl(o - p, 1)}</td><td class="n">${nf(soma(x.mes.prev), 0)}</td><td class="n fraco">${x.mes.normal}</td><td class="n">${nf(pcN(x), 0)}%</td></tr>`; }).join("")}</tbody></table></div>`;
+  return `${tiles}
+  <section class="secao"><h2>Hora a hora, em cada bacia</h2>${tab}<p class="leg">mm por hora, de 00h a 23h; 23h ainda sem dado. Quanto mais forte o azul, mais chuva. ▲▼: o dia contra o previsto.</p></section>
+  <section class="secao"><h2>${b.bacia}: o dia e o mês</h2>
+    <div class="barra-f">${filtro("Bacia", botoes("hydBacia", BAC.map((x, i) => [i, x.bacia]), "Bacia"))}</div>
+    <div class="g2"><div class="secao">${gH}<p class="leg">Hoje: ${nf(b.obs, 1)} mm até 22h, de ${nf(b.prev, 1)} previstos para o dia.</p></div>
+    <div class="secao">${gM}<p class="leg">Novembro: ${nf(ao[14], 0)} mm até hoje, ${dl(ao[14] - ap[14], 0, " mm")} contra o previsto para a data.</p></div></div></section>
+  <section class="secao"><h2>Acumulado do mês × previsto, todas as bacias</h2>${tabM}<p class="leg">mm. % da normal até hoje = observado ÷ metade da normal de novembro.</p></section>`;
+};
+
+/* ================= HIDROLOGIA · Clima ================= */
+const faseEnso = v => v >= 1.5 ? "El Niño forte" : v >= 1 ? "El Niño moderado" : v >= 0.5 ? "El Niño fraco" : v > -0.5 ? "neutro" : "La Niña";
+const sinal = (v, d = 2) => (v > 0 ? "+" : v < 0 ? MENOS : "") + nf(Math.abs(v), d);
+PAGINA["hyd/clima"] = () => {
+  const h = Q.hyd, E = Q2.hyd.enso, SIM = Q2.hyd.similares, sub = FIL.hydSub, ES = Q2.hyd.enaSimilares[sub];
+  const tiles = `<div class="tiles">
+    ${tileK("Niño 3.4 em novembro", N(sinal(E.obs[10]) + " °C"), `${faseEnso(E.obs[10])} · ${h.enso.tendencia}`, { t: "Niño 3.4", l: [["Agora (nov/26)", sinal(E.obs[10]) + " °C"], ["Fase", faseEnso(E.obs[10])], ["Pico previsto", "nov/26"], ["mar/27", sinal(E.prev[3]) + " °C"]] })}
+    ${tileK("Niño 3.4 em mar/27", N(sinal(E.prev[3]) + " °C"), `${faseEnso(E.prev[3])}; neutro em mai/27 (${sinal(E.prev[5])})`, { t: "Niño 3.4 previsto", l: MESES6.map((m, i) => [m, `${sinal(E.prev[i])} (${sinal(E.p10[i])} a ${sinal(E.p90[i])})`]) })}
+    ${tileK("Anos parecidos", N(SIM.length), SIM.map(s => s.ano).join(", "), { t: "Anos parecidos", l: SIM.map(s => [s.ano, `peso ${s.peso}% · Niño ${sinal(s.nino, 1)}`]) })}
+    ${tileK("Chuva de outubro no SIN", N(Q2.hyd.chuvaOut2026 + "%"), "da normal: entra na escolha dos anos parecidos", { t: "Chuva de outubro", l: [["2026", Q2.hyd.chuvaOut2026 + "%"], ...SIM.map(s => [s.ano, s.chuvaOut + "%"])] })}</div>`;
+  // Niño 3.4: observado e previsto
+  const ms = [...E.meses, ...MESES6], n = ms.length, W = 760, Hh = 260, L = 40, B = 24, x = sx(0, n - 1, L + 10, W - 110), y = sx(-0.6, 2, Hh - B, 10), i0 = E.obs.length - 1;
+  let s = "";
+  [-0.5, 0, 0.5, 1, 1.5, 2].forEach(t => { s += `<line x1="${L}" x2="${W - 100}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? "var(--ink-3)" : "var(--rule)"}"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${sinal(t, 1)}</text>`; });
+  [[0.5, "fraco"], [1, "moderado"], [1.5, "forte"]].forEach(([t, r]) => { s += `<text x="${W - 96}" y="${y(t) - 4}">El Niño ${r}</text>`; });
+  const band = E.p90.map((v, i) => [x(i0 + 1 + i), y(v)]).concat(E.p10.map((v, i) => [x(i0 + 1 + i), y(v)]).reverse());
+  s += `<path d="${path([[x(i0), y(E.obs[i0])], ...band.slice(0, 6), ...band.slice(6), [x(i0), y(E.obs[i0])]])} Z" fill="var(--faixa)"/>`;
+  s += `<path d="${path(E.obs.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="${path([[x(i0), y(E.obs[i0])], ...E.prev.map((v, i) => [x(i0 + 1 + i), y(v)])])}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>`;
+  s += `<circle cx="${x(i0)}" cy="${y(E.obs[i0])}" r="4.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/><text x="${x(i0)}" y="${y(E.obs[i0]) - 10}" text-anchor="middle" class="forte halo">${sinal(E.obs[i0])}</text>`;
+  ms.forEach((m, i) => { if (i % 2 === 0 || i === i0) s += `<text x="${x(i)}" y="${Hh - 6}" text-anchor="middle" class="${i === i0 ? "forte" : ""}">${m}</text>`;
+    const v = i <= i0 ? E.obs[i] : E.prev[i - i0 - 1]; s += `<rect class="hit" x="${x(i) - (x(1) - x(0)) / 2}" y="0" width="${x(1) - x(0)}" height="${Hh - B}" data-dica="${m}: ${sinal(v)} °C${i > i0 ? " (previsto)" : ""}" ${K({ t: `Niño 3.4 · ${m}`, l: [[i > i0 ? "Previsto" : "Observado", sinal(v) + " °C"], ...(i > i0 ? [["p10–p90", `${sinal(E.p10[i - i0 - 1])} a ${sinal(E.p90[i - i0 - 1])}`]] : []), ["Fase", faseEnso(v)]] })}/>`; });
+  const gE = `<div class="graf"><div class="legenda"><span><i class="l" style="border-color:var(--ink)"></i>observado</span><span><i class="t" style="border-color:var(--accent)"></i>previsto</span><span><i style="background:var(--faixa)"></i>p10–p90</span></div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Niño 3.4 de jan/26 a mai/27">${s}</svg></div>`;
+  const IND = [{ nome: "Niño 3.4", atual: E.obs[10], prev: E.prev, efeito: "El Niño: chuva acima da média no Sul e abaixo no Norte e no Nordeste" }, ...Q2.hyd.indices];
+  const tabI = `<div class="rolagem"><table class="grade">${colsMeses(7)}<thead><tr><th>Índice (°C ou desvio)</th><th class="n">agora</th>${MESES6.map(m => `<th class="n">${m}</th>`).join("")}</tr></thead><tbody>${IND.map(o => `<tr><th style="white-space:normal">${o.nome}<span class="p" style="font-family:var(--f-body)">${o.efeito}</span></th><td class="n"><strong>${sinal(o.atual)}</strong></td>${o.prev.map((v, i) => `<td class="n k" ${K({ t: `${o.nome} · ${MESES6[i]}`, l: [["Previsto", sinal(v)], ["Agora", sinal(o.atual)], ["Mudança", dl(Math.round((v - o.atual) * 100) / 100, 2)]], n: o.efeito })}>${sinal(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  // anos parecidos
+  const W2 = 1100, H2b = 250, x2 = sx(0, 5, L + 30, W2 - 80), mxv = Math.max(...ES.flat(), ...h.p90[sub]) * 1.05, mnv = Math.min(...ES.flat(), ...h.p10[sub]) * 0.92, y2 = sx(mnv, mxv, H2b - B, 10);
+  let s2 = "";
+  for (let t = Math.ceil(mnv / 20) * 20; t <= mxv; t += 20) s2 += `<line x1="${L}" x2="${W2 - 50}" y1="${y2(t)}" y2="${y2(t)}" stroke="${t === 100 ? "var(--ink-3)" : "var(--rule)"}" ${t === 100 ? 'stroke-dasharray="3 3"' : ""}/><text x="${L - 6}" y="${y2(t) + 4}" text-anchor="end">${t}</text>`;
+  s2 += `<path d="${path(h.p90[sub].map((v, i) => [x2(i), y2(v)]).concat(h.p10[sub].map((v, i) => [x2(i), y2(v)]).reverse()))} Z" fill="var(--faixa)"/>`;
+  const ordFim = SIM.map((o, k) => ({ k, v: ES[k][5] })).sort((a, b) => b.v - a.v);
+  SIM.forEach((o, k) => { s2 += `<path d="${path(ES[k].map((v, i) => [x2(i), y2(v)]))}" fill="none" stroke="var(--serie-2)" stroke-width="1.5"/>`; const pos = ordFim.findIndex(z => z.k === k), yy = y2(ordFim[0].v) + pos * 13; s2 += `<text x="${x2(5) + 6}" y="${Math.max(y2(ES[k][5]) + 4, Math.min(yy, H2b - B))}">${o.ano}</text>`; });
+  s2 += `<path d="${path(h.prev[sub].map((v, i) => [x2(i), y2(v)]))}" fill="none" stroke="var(--accent)" stroke-width="2.8"/>`;
+  MESES6.forEach((m, i) => { s2 += `<text x="${x2(i)}" y="${H2b - 6}" text-anchor="middle">${m}</text><rect class="hit" x="${x2(i) - 24}" y="0" width="48" height="${H2b - B}" data-dica="${m}: previsto ${h.prev[sub][i]}% · ${SIM.map((o, k) => o.ano + " " + ES[k][i]).join(" · ")}" ${K({ t: `${sub} · ${m} nos anos parecidos`, l: [["Previsto 2026/27", h.prev[sub][i] + "%"], ...SIM.map((o, k) => [o.ano + ` (peso ${o.peso}%)`, ES[k][i] + "%"])] })}/>`; });
+  const gS = `<div class="graf"><div class="legenda"><span><i class="l" style="border-color:var(--accent)"></i>previsto 2026/27</span><span><i class="l" style="border-color:var(--serie-2)"></i>cada ano parecido</span><span><i style="background:var(--faixa)"></i>p10–p90</span></div><svg viewBox="0 0 ${W2} ${H2b}" role="img" aria-label="ENA nos anos parecidos, ${sub}">${s2}</svg></div>`;
+  const pond = MESES6.map((_, i) => soma(SIM.map((o, k) => ES[k][i] * o.peso)) / 100);
+  const tabS = `<div class="rolagem"><table class="grade">${colsMeses(7)}<thead><tr><th>${sub}, % da MLT</th><th class="n">peso</th>${MESES6.map(m => `<th class="n">${m.slice(0, 3)}</th>`).join("")}</tr></thead><tbody>
+    ${SIM.map((o, k) => `<tr><th>${o.ano} <span class="fraco">Niño ${sinal(o.nino, 1)} · out ${o.chuvaOut}%</span></th><td class="n fraco">${o.peso}%</td>${ES[k].map((v, i) => `<td class="n k" ${K({ t: `${sub} · ${MESES6[i].slice(0, 3)} de ${o.ano}/${String(+o.ano.slice(2) + 1).padStart(2, "0").slice(-2)}`, l: [["ENA", v + "% MLT"], ["Previsto 2026/27", h.prev[sub][i] + "%"], ["Diferença", dl(v - h.prev[sub][i], 0, " p.p.")], ["Peso do ano", o.peso + "%"]] })}>${v}%</td>`).join("")}</tr>`).join("")}
+    <tr class="grupo"><th colspan="8">Resultado</th></tr>
+    <tr><th>Média ponderada</th><td class="n fraco">100%</td>${pond.map(v => `<td class="n">${nf(v, 0)}%</td>`).join("")}</tr>
+    <tr><th><strong>Previsto 2026/27</strong> <span class="fraco">(p10–p90)</span></th><td class="n fraco"></td>${h.prev[sub].map((v, i) => `<td class="n"><strong>${v}%</strong><span class="p">${h.p10[sub][i]}–${h.p90[sub][i]}</span></td>`).join("")}</tr></tbody></table></div>`;
+  return `${tiles}
+  <div class="lado"><section class="secao"><h2>O El Niño chegou ao pico e enfraquece até o outono</h2>${gE}<p class="leg">Anomalia da temperatura do mar no Pacífico central (Niño 3.4), em °C. Acima de +0,5 é El Niño.</p></section>
+  <aside class="bloco porque"><h3>O que isso muda na chuva</h3><ol>
+    <li>Com El Niño, a chuva tende a ficar <strong>acima da média no Sul</strong> e abaixo no Norte e no Nordeste.</li>
+    <li>No SE/CO o efeito é fraco; pesa mais o <strong>Atlântico quente</strong> na costa, que traz umidade no verão.</li>
+    <li>Por isso a previsão do SE/CO sobe devagar, de ${h.prev["SE/CO"][0]}% em dez/26 a ${h.prev["SE/CO"][5]}% em mai/27, e a do NE fica abaixo da média.</li></ol></aside></div>
+  <section class="secao"><h2>ENSO e outros índices, com a previsão</h2>${tabI}<p class="leg">Os meses ficam nas mesmas colunas da Visão.</p></section>
+  <section class="secao"><h2>Anos parecidos: como foi a ENA em cada um</h2>
+    <div class="barra-f">${filtro("Submercado", botoes("hydSub", h.subs.map(x => [x, x]), "Submercado"))}</div>
+    ${gS}${tabS}<p class="leg">A previsão é a média dos anos parecidos, pesada pela semelhança. O ano de 1997 é o mais parecido (peso ${SIM[0].peso}%). Cada linha mostra de dezembro daquele ano a maio do seguinte.</p></section>`;
+};
+
+/* ================= RESEARCH · Cadastro de cenários (editável, guardado neste navegador) ================= */
+const CAD_CHAVE = "quantia-12-cadastro", CAMPOS = ["nome", "tipo", "data", "v0", "v1", "v2", "v3", "v4", "v5", "premissas"];
+const copia = o => JSON.parse(JSON.stringify(o));
+const cadSalvo = () => { try { const x = JSON.parse(ls.get(CAD_CHAVE)); if (x && Array.isArray(x.linhas)) return x; } catch (e) { } return { linhas: copia(Q2.res.cadastro), quando: null }; };
+let CAD = null;
+const cadIni = () => { if (!CAD) CAD = copia(cadSalvo().linhas); };
+const valCampo = (l, c) => c[0] === "v" && c.length === 2 ? l.v[+c[1]] : l[c];
+const txtV = v => v == null || v === "" ? "" : typeof v === "number" ? fmtIn(v) : String(v);
+function mudou(i, c) { const S = cadSalvo().linhas[i]; if (!S) return true; return txtV(valCampo(CAD[i], c)) !== txtV(valCampo(S, c)); }
+const linhaMudou = i => CAMPOS.some(c => mudou(i, c)) || CAD.length !== cadSalvo().linhas.length && i >= cadSalvo().linhas.length;
+function avisosCad() {
+  const A = [], ruim = new Set(), [hd, hm, ha] = [15, 11, 26];
+  CAD.forEach((l, i) => {
+    const n = `Linha ${i + 1}${l.nome ? ` (${l.nome})` : ""}`, av = (c, t) => { A.push(`${n}: ${t}`); ruim.add(i + ":" + c); };
+    if (!String(l.nome || "").trim()) av("nome", "falta o nome.");
+    else if (CAD.some((o, j) => j !== i && String(o.nome).trim().toLowerCase() === String(l.nome).trim().toLowerCase())) av("nome", "nome repetido.");
+    if (l.tipo !== "Base" && l.tipo !== "Sensibilidade") av("tipo", `tipo “${l.tipo || "vazio"}” não é Base nem Sensibilidade.`);
+    const m = String(l.data || "").match(/^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/);
+    if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] < 1 || +m[1] > 31) av("data", "data fora do formato dd/mm/aa.");
+    else { const a = +m[3] % 100; if (a * 10000 + +m[2] * 100 + +m[1] > ha * 10000 + hm * 100 + hd) av("data", "data depois de hoje (15/11/26)."); }
+    l.v.forEach((v, k) => { const x = typeof v === "number" ? v : parseNum(v); if (x == null) av("v" + k, `${MESES6[k]} não é número.`); else if (x < Q.risk.piso || x > Q.risk.teto) av("v" + k, `${MESES6[k]} fora do piso–teto (${nf(Q.risk.piso, 2)} a ${nf(Q.risk.teto, 2)}).`); });
+    if (!String(l.premissas || "").trim()) av("premissas", "faltam as premissas.");
+  });
+  const acha = nm => CAD.findIndex(l => String(l.nome).trim().toLowerCase() === nm);
+  const [ii, ie, is] = ["inferior", "esperado", "superior"].map(acha);
+  if (ii >= 0 && ie >= 0 && is >= 0) MESES6.forEach((m, k) => { const [a, b, c] = [ii, ie, is].map(i => { const v = CAD[i].v[k]; return typeof v === "number" ? v : parseNum(v); }); if (a != null && b != null && c != null && !(a <= b && b <= c)) { A.push(`${m}: fora da ordem inferior ≤ esperado ≤ superior.`); ruim.add(ie + ":v" + k); } });
+  return { A, ruim };
+}
+const numV = v => typeof v === "number" ? v : parseNum(v);
+const detCad = i => { const l = CAD[i], e = CAD.find(o => String(o.nome).trim().toLowerCase() === "esperado");
+  return { t: l.nome || `Linha ${i + 1}`, l: [["Tipo", l.tipo || "–"], ["Data", l.data || "–"], ...MESES6.map((m, k) => { const v = numV(l.v[k]), ev = e && numV(e.v[k]); return [m, v == null ? "não é número" : `${rs(v, 0)}${e && e !== l && ev != null ? ` (${dl(Math.round(v - ev))})` : ""}`]; }), ["Publicado por", l.autor || "–"], ["Quando", l.quando || "ainda não salvo"]], n: l.premissas || "" }; };
+function cadTabela() {
+  const { ruim } = avisosCad();
+  const inp = (i, c, extra = "") => `<input class="cad ${c[0] === "v" && c.length === 2 ? "num" : ""} ${mudou(i, c) ? "mud" : ""} ${ruim.has(i + ":" + c) ? "av" : ""}" data-i="${i}" data-c="${c}" value="${esc(txtV(valCampo(CAD[i], c)))}" ${extra} aria-label="${c === "nome" ? "Nome" : c === "data" ? "Data" : c === "premissas" ? "Premissas" : MESES6[+c[1]]} da linha ${i + 1}" autocomplete="off" spellcheck="false">`;
+  const linhas = CAD.map((l, i) => `<tr data-lin="${i}"><td>${inp(i, "nome")}</td><td><span class="niv" role="group" aria-label="Tipo da linha ${i + 1}">${["Base", "Sensibilidade"].map(t => `<button data-acao="cadTipo" data-i="${i}" data-v="${t}" aria-pressed="${l.tipo === t}">${t}</button>`).join("")}</span></td><td>${inp(i, "data", 'inputmode="numeric" placeholder="dd/mm/aa"')}</td>${MESES6.map((_, k) => `<td>${inp(i, "v" + k, 'inputmode="decimal"')}</td>`).join("")}<td rowspan="2" class="lim" style="vertical-align:middle"><button class="btn ic" data-acao="cadRemove" data-i="${i}" title="Remover a linha ${i + 1}" aria-label="Remover a linha ${i + 1}">×</button></td></tr>
+    <tr data-lin2="${i}"><td colspan="3" class="quem">${l.autor ? `publicado por ${esc(l.autor)} · ${esc(l.quando)}` : "ainda não salvo"}${linhaMudou(i) ? ` <span class="selo">alterado</span>` : ""}</td><td colspan="6">${inp(i, "premissas", 'placeholder="premissas"')}</td></tr>`).join("");
+  return `<table class="cad-t" style="min-width:900px"><colgroup><col style="width:12rem"><col style="width:12.5rem"><col style="width:6.4rem">${"<col>".repeat(6)}<col style="width:3rem"></colgroup><thead><tr><th>Nome</th><th>Tipo</th><th>Data</th>${MESES6.map(m => `<th class="n">${m}</th>`).join("")}<th></th></tr></thead><tbody>${linhas}</tbody></table>`;
+}
+function cadEstado() {
+  const { A } = avisosCad(), S = cadSalvo(), nMud = CAD.reduce((t, _, i) => t + (linhaMudou(i) ? 1 : 0), 0) + Math.max(0, S.linhas.length - CAD.length);
+  return { A, nMud, txt: nMud ? `${nMud} ${nMud === 1 ? "linha alterada" : "linhas alteradas"}, ainda não salvas` : S.quando ? `Salvo neste navegador em ${S.quando}` : "Igual ao exemplo; nada alterado" };
+}
+function cadAtualiza() {   // depois de digitar: avisos, marcas e contadores, sem redesenhar a tabela (o foco fica onde está)
+  const box = $("#cad-grade"); if (!box) return;
+  const { ruim } = avisosCad(), e = cadEstado();
+  box.querySelectorAll("input.cad").forEach(el => { const i = +el.dataset.i, c = el.dataset.c; el.classList.toggle("mud", mudou(i, c)); el.classList.toggle("av", ruim.has(i + ":" + c)); });
+  $("#cad-avisos").innerHTML = e.A.length ? `<ul class="avisos">${e.A.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p class="leg">Nenhum aviso.</p>`;
+  $("#cad-estado").textContent = e.txt; $("#cad-n-av").textContent = e.A.length; $("#cad-n-mud").textContent = e.nMud;
+}
+PAGINA["res/cadastro"] = () => {
+  cadIni();
+  const e = cadEstado(), nB = CAD.filter(l => l.tipo === "Base").length, nS = CAD.filter(l => l.tipo === "Sensibilidade").length;
+  const ult = CAD.filter(l => l.quando).sort((a, b) => { const k = q => q.replace(/(\d{2})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})/, "$3$2$1$4$5"); return k(b.quando).localeCompare(k(a.quando)); })[0];
+  const tiles = `<div class="tiles">
+    ${tileK("Cenários cadastrados", N(CAD.length), `${nB} Base · ${nS} Sensibilidade`, { t: "Cenários cadastrados", l: CAD.map(l => [l.nome || "(sem nome)", l.tipo || "–"]) })}
+    ${tileK("Última publicação", N(ult ? ult.quando.slice(0, 8) : "–"), ult ? `${ult.quando.slice(9)} · ${esc(ult.autor)} · ${esc(ult.nome)}` : "nada publicado", ult ? detCad(CAD.indexOf(ult)) : { t: "Última publicação", l: [] })}
+    <div class="tile"><span class="r">Avisos</span><span class="v"><span class="num" id="cad-n-av">${e.A.length}</span></span><span class="d">avisam, mas não impedem salvar</span></div>
+    <div class="tile"><span class="r">Alterações não salvas</span><span class="v"><span class="num" id="cad-n-mud">${e.nMud}</span></span><span class="d">em azul-claro na tabela</span></div></div>`;
+  return `${tiles}
+  <section class="secao"><h2>Os cenários do research, editáveis</h2>
+    <div class="cad-barra"><button class="btn" data-acao="cadNova">+ Nova linha</button><button class="btn prim" data-acao="cadSalvar">Salvar</button><button class="btn" data-acao="cadDescartar">Descartar alterações</button><button class="btn" data-acao="cadRestaurar">Restaurar o exemplo</button><span class="estado" id="cad-estado">${e.txt}</span></div>
+    <div class="rolagem" id="cad-grade">${cadTabela()}</div>
+    <p class="leg">SE/CO em R$/MWh, nos mesmos meses da Morning Call. Clique numa célula para ver o cenário no inspetor. Enter desce para a linha seguinte; colar do Excel preenche a partir da célula, na ordem Nome, Tipo, Data, dez/26 a mai/27, Premissas.</p></section>
+  <div class="lado"><section class="secao"><h2>Avisos</h2><div class="bloco" id="cad-avisos">${e.A.length ? `<ul class="avisos">${e.A.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p class="leg">Nenhum aviso.</p>`}</div><p class="leg">Nome vazio ou repetido, tipo desconhecido, data inválida ou futura, valor fora do piso–teto e fora da ordem inferior ≤ esperado ≤ superior. Borda tracejada vermelha na célula.</p></section>
+  <aside class="bloco porque"><h3>Quem publicou e quando</h3><ol>
+    <li>Ao salvar, cada linha alterada passa a ter <strong>você</strong> como autor, com a data e a hora.</li>
+    <li>Fica guardado <strong>só neste navegador</strong>; “Restaurar o exemplo” volta aos cenários da rodada de ${Q.res.rodada.slice(0, 8)}.</li>
+    <li>A Morning Call continua mostrando a rodada publicada pelo research.</li></ol></aside></div>`;
+};
+const agoraTxt = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const redesenhaCad = () => { const y = scrollY; render(); scrollTo(0, y); };
+Object.assign(ACOES, {
+  cadTipo: b => { CAD[+b.dataset.i].tipo = b.dataset.v; redesenhaCad(); },
+  cadNova: () => { CAD.push({ nome: "", tipo: "Sensibilidade", data: "15/11/26", v: ["", "", "", "", "", ""], premissas: "", autor: "", quando: "" }); redesenhaCad(); const el = document.querySelector(`input.cad[data-i="${CAD.length - 1}"][data-c="nome"]`); if (el) el.focus(); },
+  cadRemove: b => { CAD.splice(+b.dataset.i, 1); redesenhaCad(); },
+  cadSalvar: () => { const q = agoraTxt(); CAD.forEach((l, i) => { if (linhaMudou(i)) { l.autor = "você"; l.quando = q; } l.v = l.v.map(v => { const x = numV(v); return x == null ? v : x; }); }); ls.set(CAD_CHAVE, JSON.stringify({ linhas: CAD, quando: q })); CAD = copia(CAD); redesenhaCad(); },
+  cadDescartar: () => { CAD = copia(cadSalvo().linhas); redesenhaCad(); },
+  cadRestaurar: () => { try { localStorage.removeItem(CAD_CHAVE); } catch (e) { } CAD = null; redesenhaCad(); },
+});
+function setCampo(i, c, v) { const l = CAD[i]; if (c[0] === "v" && c.length === 2) l.v[+c[1]] = v; else if (c === "tipo") l.tipo = /^b/i.test(v.trim()) ? "Base" : /^s/i.test(v.trim()) ? "Sensibilidade" : v.trim(); else l[c] = v; }
+document.addEventListener("input", e => { const t = e.target; if (t.matches && t.matches("input.cad")) { setCampo(+t.dataset.i, t.dataset.c, t.value); cadAtualiza(); } });
+["focusin", "click"].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t.matches && t.matches("input.cad") && CAD[+t.dataset.i]) mostraDetalhe(detCad(+t.dataset.i), true); }));
+document.addEventListener("keydown", e => { const t = e.target; if (!t.matches || !t.matches("input.cad") || e.key !== "Enter") return; e.preventDefault(); const n = document.querySelector(`input.cad[data-i="${+t.dataset.i + 1}"][data-c="${t.dataset.c}"]`); if (n) n.focus(); else t.blur(); });
+document.addEventListener("paste", e => {
+  const t = e.target; if (!t.matches || !t.matches("input.cad")) return;
+  const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\t\n]/.test(txt.trim())) return;
+  e.preventDefault();
+  const m = txt.replace(/\r/g, "").replace(/\n$/, "").split("\n").map(l => l.split("\t")), i0 = +t.dataset.i, c0 = CAMPOS.indexOf(t.dataset.c);
+  m.forEach((lin, r) => { const i = i0 + r; if (!CAD[i]) CAD.push({ nome: "", tipo: "", data: "", v: ["", "", "", "", "", ""], premissas: "", autor: "", quando: "" }); lin.forEach((v, c) => { const cp = CAMPOS[c0 + c]; if (cp) setCampo(i, cp, v.trim()); }); });
+  redesenhaCad();
+});
+
+/* ================= RESEARCH · Versões lado a lado ================= */
+PAGINA["res/versoes"] = () => {
+  const V = Q2.res.versoes, M = Q.res.meses, SB = ["SE/CO", "S", "NE", "N"], ia = +FIL.verA, ib = +FIL.verB, A = V[ia], B = V[ib], rot = v => v.data.slice(0, 5);
+  const dif = []; SB.forEach(s => M.forEach((m, i) => { const d = B.esperado[s][i] - A.esperado[s][i]; if (d) dif.push({ s, m, i, d }); }));
+  const maior = dif.reduce((a, x) => !a || Math.abs(x.d) > Math.abs(a.d) ? x : a, null);
+  const detC = (s, i) => ({ t: `Esperado ${s} · ${M[i]}`, l: [...V.map((v, k) => [`${rot(v)}${k === ia ? " (A)" : k === ib ? " (B)" : ""}`, rs(v.esperado[s][i], 0)]), ["B − A", dl(B.esperado[s][i] - A.esperado[s][i])]], n: B.nota });
+  const ops = V.map((v, k) => [k, rot(v)]);
+  const tiles = `<div class="tiles">
+    ${tileK(`Esperado SE/CO dez/26 em ${rot(B)}`, N(rs(B.esperado["SE/CO"][0], 0)), `${dl(B.esperado["SE/CO"][0] - A.esperado["SE/CO"][0])} contra ${rot(A)} (${A.esperado["SE/CO"][0]})`, detC("SE/CO", 0))}
+    ${tileK("Células que mudaram", `${N(dif.length)} de ${SB.length * M.length}`, `${dif.filter(x => x.d > 0).length} subiram · ${dif.filter(x => x.d < 0).length} caíram`, { t: `${rot(A)} → ${rot(B)}`, l: dif.slice(0, 12).map(x => [`${x.s} ${x.m}`, dl(x.d)]) })}
+    ${tileK("Maior mudança", maior ? N(dl(maior.d)) : N("nenhuma"), maior ? `${maior.s} ${maior.m}` : "as duas versões são iguais", maior ? detC(maior.s, maior.i) : { t: "Maior mudança", l: [] })}
+    ${tileK("ENA do SE/CO em dez/26 (premissa)", N(B.enaSE + "%"), `${dl(B.enaSE - A.enaSE, 0, " p.p.")} contra ${rot(A)} · da MLT`, { t: "Premissa de ENA", l: V.map(v => [rot(v), v.enaSE + "% MLT"]) })}</div>`;
+  const tab = `<div class="rolagem"><table class="grade" style="min-width:860px"><colgroup><col style="width:16rem">${"<col>".repeat(6)}</colgroup><thead><tr><th>Esperado, R$/MWh</th>${M.map(m => `<th class="n">${m}</th>`).join("")}</tr></thead><tbody>${SB.map(s => `<tr class="grupo"><th colspan="7">${s}</th></tr>
+    <tr><th class="fraco">A · ${rot(A)}</th>${A.esperado[s].map(v => `<td class="n fraco">${v}</td>`).join("")}</tr>
+    <tr><th>B · ${rot(B)}</th>${B.esperado[s].map((v, i) => `<td class="n k" ${K(detC(s, i))}><strong>${v}</strong></td>`).join("")}</tr>
+    <tr><th class="fraco">B − A</th>${B.esperado[s].map((v, i) => { const d = v - A.esperado[s][i]; return `<td class="n ${d ? "" : "fraco"}">${d ? dl(d) : "="}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+  // o esperado do SE/CO em cada versão
+  const W = 640, Hh = 260, L = 44, B2 = 24, x = sx(0, V.length - 1, L + 20, W - 70), all = V.flatMap(v => v.esperado["SE/CO"]), y = sx(Math.floor(Math.min(...all) / 20) * 20 - 10, Math.max(...all) + 15, Hh - B2, 10);
+  let s = "";
+  for (let t = Math.ceil((Math.min(...all) - 10) / 20) * 20; t <= Math.max(...all) + 15; t += 20) s += `<line x1="${L}" x2="${W - 60}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  [ia, ib].forEach(k => { s += `<line x1="${x(k)}" x2="${x(k)}" y1="10" y2="${Hh - B2}" stroke="var(--accent)" stroke-opacity="0.15" stroke-width="14"/>`; });
+  M.forEach((m, i) => { const pts = V.map((v, k) => [x(k), y(v.esperado["SE/CO"][i])]), d0 = i === 0;
+    s += `<path d="${path(pts)}" fill="none" stroke="${d0 ? "var(--accent)" : "var(--serie-2)"}" stroke-width="${d0 ? 2.6 : 1.4}"/>`;
+    s += `<text x="${x(V.length - 1) + 8}" y="${pts[pts.length - 1][1] + 4}" class="${d0 ? "forte" : ""} halo">${m.slice(0, 3)} ${V[V.length - 1].esperado["SE/CO"][i]}</text>`;
+    if (d0) V.forEach((v, k) => { s += `<circle cx="${x(k)}" cy="${y(v.esperado["SE/CO"][0])}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="${x(k)}" y="${y(v.esperado["SE/CO"][0]) - 9}" text-anchor="middle" class="halo">${v.esperado["SE/CO"][0]}</text>`; }); });
+  V.forEach((v, k) => { s += `<text x="${x(k)}" y="${Hh - 6}" text-anchor="middle" class="${k === ia || k === ib ? "forte" : ""}">${rot(v)}${k === ia ? " A" : k === ib ? " B" : ""}</text><rect class="hit" x="${x(k) - 30}" y="0" width="60" height="${Hh - B2}" data-dica="${v.data}: ${v.nota}" ${K({ t: `Versão de ${v.data}`, l: [["Autor", v.autor], ...M.map((m, i) => [`SE/CO ${m}`, rs(v.esperado["SE/CO"][i], 0)])], n: v.nota })}/>`; });
+  const graf = `<div class="graf"><div class="legenda"><span><i class="l" style="border-color:var(--accent)"></i>dez/26</span><span><i class="l" style="border-color:var(--serie-2)"></i>os outros meses</span><span><i style="background:var(--accent);opacity:.2"></i>versões comparadas</span></div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Esperado do SE/CO em cada versão">${s}</svg></div>`;
+  const lista = `<ol class="versoes-l">${V.slice().reverse().map(v => { const k = V.indexOf(v); return `<li class="${k === ia || k === ib ? "on" : ""}"><span class="q1"><span>${v.data}</span><span>${esc(v.autor)}</span>${k === ia ? `<span class="selo">A</span>` : ""}${k === ib ? `<span class="selo">B</span>` : ""}${k === V.length - 1 ? `<span class="selo">vigente</span>` : ""}</span><span class="txt">${esc(v.nota)}</span></li>`; }).join("")}</ol>`;
+  const prem = figTab(["Premissa", `A · ${rot(A)}`, `B · ${rot(B)}`, "mudança"], [["Autor", A.autor, B.autor, A.autor === B.autor ? "=" : "outro autor"], ["Deck", A.deck, B.deck, A.deck === B.deck ? "=" : "novo deck"], ["ENA do SE/CO em dez/26", A.enaSE + "% MLT", B.enaSE + "% MLT", dl(B.enaSE - A.enaSE, 0, " p.p.")], ["Armazenamento de partida do SE/CO", nf(A.ear, 1) + "%", nf(B.ear, 1) + "%", dl(Math.round((B.ear - A.ear) * 10) / 10, 1, " p.p.")], ["Carga do SIN em dez/26", nf(A.carga) + " MWm", nf(B.carga) + " MWm", dl(B.carga - A.carga, 0, " MWm")]]);
+  return `${tiles}
+  <div class="barra-f">${filtro("A", botoes("verA", ops, "Versão A"))}${filtro("B", botoes("verB", ops, "Versão B"))}<span class="leg">Escolha duas versões para comparar; por padrão, a vigente (B) contra a anterior (A).</span></div>
+  <section class="secao"><h2>${rot(A)} e ${rot(B)}, lado a lado</h2>${tab}<p class="leg">Os meses ficam nas mesmas colunas da Morning Call. ▲▼ = B contra A. Clique num valor de B para ver o mesmo mês em todas as versões.</p></section>
+  <div class="lado meio"><section class="secao"><h2>O esperado do SE/CO em cada versão</h2>${graf}<p class="leg">R$/MWh. O dez/26 oscilou entre R$ 178 e R$ 187: subiu R$ 9 com o deck de outubro, caiu R$ 6 com a chuva fraca e subiu R$ 5 na versão vigente.</p></section>
+  <section class="secao"><h2>O que mudou de uma para outra</h2><div class="bloco">${lista}</div></section></div>
+  <details class="rec"><summary>Premissas de ${rot(A)} e ${rot(B)}</summary>${prem}</details>`;
+};
+
+/* ================= MERCADO · Negócios do dia ================= */
+const NEG = Q2.mkt.negocios;
+const vwap = L => soma(L.map(n => n.preco * n.mwm)) / soma(L.map(n => n.mwm));
+PAGINA["mkt/negocios"] = () => {
+  const pr = FIL.mktProd, todos = pr === "Todos", L = todos ? NEG : NEG.filter(n => n.p === pr), P = Q.mkt.produtos;
+  const resumo = p => { const X = NEG.filter(n => n.p === p.p); return { p: p.p, n: X.length, mwm: soma(X.map(n => n.mwm)), vw: vwap(X), ult: X[0], prod: p }; };
+  const RS = P.map(resumo), detP = r => ({ t: `SE ${r.p} · negócios do dia`, l: [["Negócios", String(r.n)], ["Volume", nf(r.mwm) + " MWm"], ["Preço médio ponderado", rs(r.vw)], ["Último", `${rs(r.ult.preco)} às ${r.ult.h}`], ["Mín–máx", `${nf(r.prod.min, 2)}–${nf(r.prod.max, 2)}`], ["Variação no dia", dl(r.prod.var, 2)]] });
+  const mais = RS.reduce((a, r) => r.n > a.n ? r : a), u = L[0];
+  const tiles = `<div class="tiles">
+    ${tileK(todos ? "Negócios hoje" : `Negócios em ${pr}`, N(nf(L.length)), todos ? `em ${P.length} produtos, até ${Q.mkt.hora}` : `de ${nf(NEG.length)} no dia`, todos ? { t: "Negócios por produto", l: RS.map(r => [r.p, `${r.n} · ${nf(r.mwm)} MWm`]) } : detP(resumo(P.find(p => p.p === pr))))}
+    ${tileK("Volume", N(nf(soma(L.map(n => n.mwm)))) + " MWm", todos ? `${nf(soma(L.map(n => n.mwm)) / L.length, 1)} MWm por negócio` : `${nf(soma(L.map(n => n.mwm)) / soma(NEG.map(n => n.mwm)) * 100, 0)}% do volume do dia`, { t: "Volume", l: (todos ? RS : RS.filter(r => r.p === pr)).map(r => [r.p, nf(r.mwm) + " MWm"]) })}
+    ${todos ? tileK("Mais negociado", N(mais.p), `${mais.n} negócios · ${nf(mais.mwm)} MWm`, detP(mais)) : tileK("Preço médio ponderado", N(rs(vwap(L))), `pelo volume · último ${nf(u.preco, 2)}`, detP(resumo(P.find(p => p.p === pr))))}
+    ${tileK("Último negócio", N(rs(u.preco)), `${u.p} às ${u.h} · ${u.mwm} MWm`, { t: `Negócio ${u.h}`, l: [["Produto", u.p], ["Preço", rs(u.preco)], ["MWm", String(u.mwm)]] })}</div>`;
+  // volume por hora (pregão de 09h a 18h)
+  const hs = [9, 10, 11, 12, 13, 14, 15, 16, 17], porH = hs.map(h => { const X = L.filter(n => Math.floor(n.seg / 3600) === h); return { h, n: X.length, mwm: soma(X.map(n => n.mwm)), vw: X.length ? vwap(X) : null }; });
+  const W = 700, Hh = 250, Lx = 50, B = 24, bw = (W - Lx) / hs.length, mx = Math.max(...porH.map(o => o.mwm), 1) * 1.15, y = sx(0, mx, Hh - B, 10), passo = mx > 1500 ? 500 : mx > 400 ? 100 : mx > 100 ? 50 : 10;
+  let s = "";
+  for (let t = 0; t <= mx; t += passo) s += `<line x1="${Lx}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${Lx - 6}" y="${y(t) + 4}" text-anchor="end">${nf(t)}</text>`;
+  porH.forEach((o, i) => { const x = Lx + i * bw, fut = o.h > 14;
+    if (fut) s += `<text x="${x + bw / 2}" y="${Hh - B - 8}" text-anchor="middle">–</text>`;
+    else if (o.mwm) s += `<rect x="${x + bw * 0.18}" y="${y(o.mwm)}" width="${bw * 0.64}" height="${Hh - B - y(o.mwm)}" rx="3" fill="var(--accent)" opacity="${o.h === 14 ? 1 : 0.75}"/><text x="${x + bw / 2}" y="${y(o.mwm) - 6}" text-anchor="middle" class="forte">${nf(o.mwm)}</text>`;
+    else s += `<text x="${x + bw / 2}" y="${Hh - B - 8}" text-anchor="middle">0</text>`;
+    s += `<text x="${x + bw / 2}" y="${Hh - 6}" text-anchor="middle">${H2(o.h)}</text>`;
+    s += `<rect class="hit" x="${x}" y="0" width="${bw}" height="${Hh - B}" data-dica="${H2(o.h)}: ${fut ? "ainda não" : `${o.n} negócios · ${nf(o.mwm)} MWm`}" ${K({ t: `${todos ? "Todos os produtos" : pr} · das ${H2(o.h)} às ${H2(o.h + 1)}`, l: fut ? [["Situação", "ainda não aconteceu"]] : [["Negócios", String(o.n)], ["Volume", nf(o.mwm) + " MWm"], ...(o.vw && !todos ? [["Preço médio ponderado", rs(o.vw)]] : [])], n: o.h === 14 ? "Até 14:30." : "" })}/>`; });
+  const graf = `<div class="graf"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Volume por hora">${s}</svg></div>`;
+  const tabP = `<div class="rolagem"><table><thead><tr><th>Produto</th><th class="n">negócios</th><th class="n">MWm</th><th class="n">médio pond.</th><th class="n">último</th></tr></thead><tbody>${RS.map(r => `<tr><th>${r.p === pr ? `<strong style="color:var(--ink)">${r.p}</strong>` : r.p}</th><td class="n">${r.n}</td><td class="n">${nf(r.mwm)}</td><td class="n k" ${K(detP(r))}>${nf(r.vw, 2)}</td><td class="n">${nf(r.ult.preco, 2)}</td></tr>`).join("")}
+    <tr><th><strong>Total</strong></th><td class="n"><strong>${NEG.length}</strong></td><td class="n"><strong>${nf(soma(NEG.map(n => n.mwm)))}</strong></td><td class="n fraco">–</td><td class="n fraco">–</td></tr></tbody></table></div>`;
+  const ant = {}; [...L].reverse().forEach(n => { n._d = ant[n.p] != null ? n.preco - ant[n.p] : null; ant[n.p] = n.preco; });
+  const lista = `<div class="rolagem rola-alta"><table style="min-width:560px"><thead><tr><th>Hora</th><th>Produto</th><th class="n">Preço</th><th class="n">Contra o anterior</th><th class="n">MWm</th></tr></thead><tbody>${L.map(n => `<tr><td class="num fraco">${n.h}</td><th>${n.p}</th><td class="n k" ${K({ t: `Negócio ${n.h} · ${n.p}`, l: [["Preço", rs(n.preco)], ["MWm", String(n.mwm)], ["Contra o anterior do produto", n._d == null ? "primeiro do dia" : dl(n._d, 2)]] })}>${nf(n.preco, 2)}</td><td class="n ${n._d ? "" : "fraco"}">${n._d == null ? "1º do dia" : Math.abs(n._d) < 0.005 ? "=" : dl(n._d, 2)}</td><td class="n">${n.mwm}</td></tr>`).join("")}</tbody></table></div>`;
+  return `${tiles}
+  <div class="barra-f">${filtro("Produto", botoes("mktProd", [["Todos", "Todos"], ...P.map(p => [p.p, p.p])], "Produto"))}</div>
+  <div class="lado"><section class="secao"><h2>Volume por hora${todos ? "" : ", " + pr}</h2>${graf}<p class="leg">MWm negociados em cada hora do pregão (09h a 18h); o pregão abriu às 10h e, depois das 14h30, ainda não houve negócio. Clique numa hora para o detalhe.</p></section>
+  <section class="secao"><h2>Por produto</h2>${tabP}<p class="leg">Preço médio ponderado pelo volume, R$/MWh.</p></section></div>
+  <section class="secao"><h2>${todos ? "Todos os negócios do dia" : `Os negócios de ${pr}`}</h2>${lista}<p class="leg">${nf(L.length)} ${L.length === 1 ? "negócio" : "negócios"}, o mais recente no topo. ▲▼ contra o negócio anterior do mesmo produto.</p></section>`;
+};
+
+/* ================= HIDROLOGIA · Metodologia ================= */
+PAGINA["hyd/metodologia"] = () => {
+  const h = Q.hyd, SIM = Q2.hyd.similares;
+  const caps = [
+    { t: "O que a função prevê", p: ["A Hidrologia prevê a energia natural afluente (ENA) de cada submercado para os próximos seis meses, em porcentagem da média histórica (MLT). 100% é um mês normal; abaixo disso, mais seco.", "A previsão é refeita toda semana, quando sai a nova emissão do ECMWF e os índices de clima do mês."] },
+    { t: "Como os anos parecidos são escolhidos", p: ["Comparamos 2026 com cada ano desde 1931 em quatro sinais: o Niño 3.4 de setembro a novembro, a temperatura do Atlântico perto da costa do Sudeste, a chuva de outubro no SIN e a previsão do ECMWF para o mês seguinte.", "Cada sinal vira uma distância; somadas, dão quão longe cada ano está de 2026. Ficam os cinco anos mais próximos, e o peso de cada um é maior quanto menor a distância. Neste ano, 1997 é o mais parecido."] },
+    { t: "Da semelhança à previsão", p: ["A ENA prevista de cada mês é a média da ENA dos anos parecidos no mesmo mês, pesada pela semelhança. Para dez/26 no SE/CO, a conta dá " + h.prev["SE/CO"][0] + "% da MLT.", "Os anos parecidos de 2026 são quase todos de El Niño, mas mais fortes que o deste ano. Por isso o peso de 1991, um El Niño moderado como o de 2026, foi corrigido para cima."] },
+    { t: "De onde vem a faixa p10–p90", p: ["Cinco anos é pouco para medir a incerteza. Por isso a faixa não sai só da diferença entre eles: em cada ano parecido somamos 2.000 vezes um erro sorteado do histórico do próprio método para aquele mês do horizonte.", "Os percentis 10 e 90 dessa nuvem formam a faixa. No SE/CO ela tem cerca de 40 p.p. de largura em todo o horizonte, mais que a distância entre os anos parecidos: o erro do método pesa mais que a diferença entre eles."] },
+    { t: "Testes e limites", p: ["Refizemos as previsões de 2005 a 2025 só com o que se sabia em cada data. A ENA verificada caiu dentro da faixa p10–p90 em 82% dos meses, perto dos 80% esperados; o erro médio a um mês foi de 9 p.p. no SE/CO.", "O método não enxerga eventos que não aparecem nos anos parecidos, como um bloqueio atmosférico longo. No Sul, onde a ENA muda muito de uma semana para outra, a faixa é larga. Todos os números deste protótipo são fictícios."] },
+  ];
+  const fig = {
+    1: figTab(["Ano", "peso", "Niño 3.4 em nov", "chuva de out"], SIM.map(s => [s.ano, s.peso + "%", sinal(s.nino, 1) + " °C", s.chuvaOut + "%"]).concat([["2026", "–", sinal(h.enso.nino34, 2) + " °C", Q2.hyd.chuvaOut2026 + "%"]]), "Os anos parecidos desta rodada (aba Clima)."),
+    2: `<div class="eq">ENA prevista do mês = Σ (peso do ano × ENA do ano no mês) ÷ Σ pesos</div>`,
+    3: figTab(["SE/CO, % MLT", ...MESES6], [["p10", ...h.p10["SE/CO"]], ["previsto", ...h.prev["SE/CO"]], ["p90", ...h.p90["SE/CO"]], ["largura", ...h.p90["SE/CO"].map((v, i) => v - h.p10["SE/CO"][i])]], "Largura em pontos percentuais."),
+  };
+  return documento(caps, "Metodologia", fig);
+};
+
+/* ================= DESCOLAMENTO · Compra e venda ================= */
+/* venda do mês: o perfil do ano (sazDesc) com a média do ano na venda anual; nos meses em que a referência do realizado
+   é menos negativa que o modelo, a venda se apoia nela e os outros meses compensam (a média do ano não muda) */
+function vendaMes(anual, ref) {
+  const sz = C.sazDesc; let A = new Set(), v = sz.map(x => anual * x);
+  for (let it = 0; it < 20; it++) {
+    const livres = sz.map((_, i) => i).filter(i => !A.has(i)), k = (anual * 12 - soma([...A].map(i => ref[i]))) / soma(livres.map(i => sz[i]));
+    v = sz.map((x, i) => A.has(i) ? ref[i] : x * k);
+    const novo = new Set(sz.map((_, i) => i).filter(i => A.has(i) || ref[i] > v[i])); if (novo.size === A.size) break; A = novo;
+  }
+  return { v, ancora: [...A].sort((a, b) => a - b), modelo: sz.map(x => anual * x) };
+}
+const cvAno = (a, sub) => { const yi = C.anos.indexOf(a), compra = (sub === "NE" ? C.descNE : C.descN)[yi], venda = (sub === "NE" ? C.faixaNE : C.faixaN)[yi][1]; return { compra, venda, ...vendaMes(venda, Q2.nen.ref[sub]), compraM: C.sazDesc.map(x => compra * x) }; };
+const detCv = (a, sub) => { const c = cvAno(a, sub); return { t: `${sub} ${a} · compra e venda`, l: [["Compra até", rs(c.compra)], ["Venda a partir de", rs(c.venda)], ["Folga (venda − compra)", rs(c.venda - c.compra)], ["Meses apoiados no realizado", `${c.ancora.length} de 12`], ["Quais", c.ancora.map(i => C.meses[i]).join(", ") || "nenhum"]], n: "Descolamento contra o SE, em R$/MWh." }; };
+PAGINA["nen/compra"] = () => {
+  const ano = FIL.nenAno, sub = FIL.nenSub, c = cvAno(ano, sub), ne = cvAno("2027", "NE"), n = cvAno("2027", "N");
+  const tiles = `<div class="tiles">
+    ${tileK("NE 2027 · compra até", N(rs(ne.compra)), `venda a partir de ${rs(ne.venda)}`, detCv("2027", "NE"))}
+    ${tileK("N 2027 · compra até", N(rs(n.compra)), `venda a partir de ${rs(n.venda)}`, detCv("2027", "N"))}
+    ${tileK("Venda do NE 2027 no realizado", `${N(ne.ancora.length)} de 12 meses`, ne.ancora.map(i => C.meses[i]).join(", ") + ": o realizado já foi menos negativo que o modelo", detCv("2027", "NE"))}
+    ${tileK("Folga do NE 2027", N(rs(ne.venda - ne.compra)), "entre a compra e a venda; no N, " + rs(n.venda - n.compra), detCv("2027", "NE"))}</div>`;
+  const tab = `<div class="rolagem"><table class="grade" style="min-width:820px"><colgroup><col style="width:7rem">${"<col>".repeat(6)}</colgroup><thead><tr><th></th><th class="n" colspan="3" style="text-align:center;border-bottom:1px solid var(--rule)">NE</th><th class="n" colspan="3" style="text-align:center;border-bottom:1px solid var(--rule)">N</th></tr>
+    <tr><th>Produto</th><th class="n">compra até</th><th class="n">venda a partir de</th><th class="n">meses no realizado</th><th class="n">compra até</th><th class="n">venda a partir de</th><th class="n">meses no realizado</th></tr></thead><tbody>
+    ${C.anos.map(a => { const x = cvAno(a, "NE"), y = cvAno(a, "N"); return `<tr><th>${a}</th><td class="n k" ${K(detCv(a, "NE"))}><strong>${nf(x.compra, 2)}</strong></td><td class="n k" ${K(detCv(a, "NE"))}>${nf(x.venda, 2)}</td><td class="n ${x.ancora.length ? "" : "fraco"}">${x.ancora.length} de 12</td><td class="n k" ${K(detCv(a, "N"))}><strong>${nf(y.compra, 2)}</strong></td><td class="n k" ${K(detCv(a, "N"))}>${nf(y.venda, 2)}</td><td class="n ${y.ancora.length ? "" : "fraco"}">${y.ancora.length} de 12</td></tr>`; }).join("")}</tbody></table></div>`;
+  // mês a mês
+  const ms = C.meses.map(m => `${m}/${ano.slice(2)}`), detM = i => ({ t: `${sub} ${ms[i]}`, l: [["Compra até", rs(c.compraM[i])], ["Venda pelo modelo", rs(c.modelo[i])], ["Referência do realizado", rs(Q2.nen.ref[sub][i])], ["Venda a partir de", rs(c.v[i])]], n: c.ancora.includes(i) ? "A venda deste mês se apoia no realizado." : "A venda deste mês segue o modelo." });
+  const W = 760, Hh = 270, L = 46, B = 24, mn = Math.min(...c.compraM, ...Q2.nen.ref[sub]) * 1.1, x = sx(0, 11, L + 18, W - 14), y = sx(0, mn, 12, Hh - B);
+  let s = "";
+  for (let t = 0; t >= mn; t -= 10) s += `<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${nf(t, 0)}</text>`;
+  s += `<path d="${path(c.compraM.map((v, i) => [x(i), y(v)]).concat(c.v.map((v, i) => [x(i), y(v)]).reverse()))} Z" fill="var(--faixa)"/>`;
+  s += `<path d="${path(c.compraM.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="${path(c.v.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="${path(c.modelo.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  Q2.nen.ref[sub].forEach((v, i) => { s += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--serie-2)"/>`; });
+  c.ancora.forEach(i => { s += `<circle cx="${x(i)}" cy="${y(c.v[i])}" r="7" fill="none" stroke="var(--ink)" stroke-width="2"/>`; });
+  ms.forEach((m, i) => { s += `<text x="${x(i)}" y="${Hh - 6}" text-anchor="middle">${C.meses[i]}</text><rect class="hit" x="${x(i) - (x(1) - x(0)) / 2}" y="0" width="${x(1) - x(0)}" height="${Hh - B}" data-dica="${m}: compra ${nf(c.compraM[i], 1)} · venda ${nf(c.v[i], 1)}${c.ancora.includes(i) ? " (no realizado)" : ""}" ${K(detM(i))}/>`; });
+  const graf = `<div class="graf"><div class="legenda"><span><i class="l" style="border-color:var(--accent)"></i>compra até</span><span><i class="l" style="border-color:var(--ink)"></i>venda a partir de</span><span><i class="t" style="border-color:var(--ink-3)"></i>venda pelo modelo</span><span><i style="background:var(--serie-2);border-radius:50%;width:8px;height:8px"></i>referência do realizado</span><span>◯ mês apoiado no realizado</span></div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Compra e venda do ${sub} ${ano}, mês a mês">${s}</svg></div>`;
+  const linha = (rot, a, forte, fr) => `<tr><th>${rot}</th>${a.map((v, i) => `<td class="n k ${fr ? "fraco" : ""}" ${K(detM(i))}>${forte ? `<strong>${nf(v, 1)}</strong>` : nf(v, 1)}${forte && c.ancora.includes(i) ? `<span class="p">realizado</span>` : ""}</td>`).join("")}</tr>`;
+  const tabM = `<div class="rolagem"><table class="grade" style="min-width:1000px">${colsMeses(12)}<thead><tr><th>${sub} ${ano}, R$/MWh</th>${ms.map(m => `<th class="n">${m}</th>`).join("")}</tr></thead><tbody>${linha("Compra até", c.compraM, false)}${linha("Venda pelo modelo", c.modelo, false, true)}${linha("Referência do realizado", Q2.nen.ref[sub], false, true)}${linha("Venda a partir de", c.v, true)}</tbody></table></div>`;
+  const porque = `<aside class="bloco porque"><h3>Em quantos meses a venda se apoia no realizado</h3><ol>
+    <li>A venda de cada mês sai do modelo: o lado menos descolado entre os anos climáticos.</li>
+    <li>Se o realizado de 2021 a 2025 já foi <strong>menos negativo</strong> que isso naquele mês, a venda não passa dele: fica no realizado.</li>
+    <li>${sub} ${ano}: <strong>${c.ancora.length} de 12</strong> meses${c.ancora.length ? ` (${c.ancora.map(i => C.meses[i]).join(", ")})` : ""}. Os outros meses compensam, e a média do ano fica em <strong class="num">${rs(c.venda)}</strong>.</li></ol>
+    <p class="leg">Quanto mais longe o ano, menor o descolamento e menos meses na âncora.</p></aside>`;
+  return `${tiles}
+  <section class="secao"><h2>Compra e venda por produto, de 2027 a 2031</h2>${tab}<p class="leg">Descolamento contra o SE, em R$/MWh, com a curva do SE da Visão. Comprar o descolamento até o valor de compra; vender a partir do valor de venda.</p></section>
+  <section class="secao"><h2>Mês a mês, e onde entra o realizado</h2>
+    <div class="barra-f">${filtro("Ano", botoes("nenAno", C.anos.map(a => [a, a]), "Ano"))}${filtro("Submercado", botoes("nenSub", [["NE", "NE"], ["N", "N"]], "Submercado"))}</div>
+    <div class="lado meio">${graf}${porque}</div>${tabM}
+    <p class="leg">A faixa azul vai da compra à venda. Os meses do período úmido do Norte (fev a mai) descolam mais.</p></section>`;
+};
+
+/* ================= DESCOLAMENTO · Metodologia ================= */
+PAGINA["nen/metodologia"] = () => {
+  const ne = cvAno("2027", "NE"), R5 = Q.nen.realizado;
+  const caps = [
+    { t: "Os passos do modelo", p: ["O modelo parte de um número que a mesa informa, a curva do SE/CO de 2027 a 2031, e devolve o preço justo do NE e do N contra o SE, com uma faixa e os níveis de compra e de venda.", "São quatro passos: a chance de cada hora descolar, a intensidade do descolamento quando ele acontece, a soma por produto e, por fim, a compra e a venda."] },
+    { t: "Quando uma hora descola", p: ["O NE e o N descolam quando a linha de transmissão para o SE chega ao limite. Isso depende do vento e do sol no Nordeste, da água no Norte e da carga do SE.", "Para cada hora do ano, o modelo estima a chance de a linha estar no limite a partir de 30 anos climáticos. A chance é maior de fevereiro a maio, no período úmido do Norte, e nas horas de sol."] },
+    { t: "Quanto descola e a soma por produto", p: ["Quando a hora descola, o preço do NE cai até perto do piso, e o do N fica no meio do caminho. A diferença para o SE é a intensidade. Quanto mais caro o SE, maior a intensidade: por isso o descolamento acompanha a curva informada pela mesa.", "O descolamento de um produto é a média, hora a hora, da chance vezes a intensidade. O justo é a média entre os anos climáticos; a faixa vai do ano mais descolado ao menos descolado."] },
+    { t: "Compra, venda e a âncora no realizado", p: ["A compra fica no justo: é o preço em que a mesa aceita ficar com o descolamento. A venda fica no lado menos descolado da faixa, mês a mês.", "Num mês em que o realizado de 2021 a 2025 já foi menos negativo que o modelo, a venda se apoia no realizado, e os outros meses compensam para a média do ano não mudar. No NE 2027 isso acontece em " + ne.ancora.length + " de 12 meses."] },
+    { t: "Como foi testado", p: ["Refizemos 2022 a 2025 só com a informação disponível no fim de cada ano anterior. O realizado do NE caiu dentro da faixa nos quatro anos; o justo errou, em média, R$ 8 por ano.", "Sem a âncora, a venda do NE perderia dinheiro em parte dos trimestres testados; com ela, em nenhum. Mas a regra foi escolhida depois de ver esses dados e a amostra é pequena."] },
+    { t: "Limites", p: ["O modelo não traz o erro da própria curva do SE, os custos de transação, a liquidez nem a saída antes do vencimento. Mudanças na rede (novas linhas) alteram a chance de descolar e só entram quando são confirmadas.", "Na tela, o resultado de uma curva digitada é uma estimativa proporcional ao SE informado. Todos os números deste protótipo são fictícios."] },
+  ];
+  const fig = {
+    0: `<div class="eq">curva do SE → chance de descolar (hora) → intensidade (hora) → justo e faixa (produto) → compra e venda</div>`,
+    2: `<div class="eq">descolamento do produto = média das horas de [ chance × intensidade ]</div>` + figTab(["R$/MWh", ...C.anos], [["SE/CO", ...C.ano.map(v => nf(v))], ["NE justo", ...C.descNE.map(v => nf(v, 1))], ["N justo", ...C.descN.map(v => nf(v, 1))]], "A curva e o resultado da Visão."),
+    3: figTab(["NE 2027", "modelo", "realizado", "venda"], ne.ancora.map(i => [C.meses[i] + "/27", nf(ne.modelo[i], 1), nf(Q2.nen.ref.NE[i], 1), nf(ne.v[i], 1)]), "Os meses do NE 2027 em que a venda se apoia no realizado."),
+    4: figTab(["Ano", "NE realizado", "N realizado"], R5.anos.slice(1).map((a, i) => [a, nf(R5.ne[i + 1], 1), nf(R5.n[i + 1], 1)]), "Descolamento realizado em R$/MWh."),
+  };
+  return documento(caps, "Metodologia", fig);
+};
+
+/* ================= PLD DIÁRIO · Metodologia ================= */
+const figTab = (cab, linhas, leg) => `<div class="rolagem"><table><thead><tr>${cab.map((c, i) => `<th class="${i ? "n" : ""}">${c}</th>`).join("")}</tr></thead><tbody>${linhas.map(l => `<tr>${l.map((c, i) => i ? `<td class="n">${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>${leg ? `<p class="leg">${leg}</p>` : ""}`;
+PAGINA["risk/metodologia"] = () => {
+  const r = Q.risk, Hj = Q2.risk.hora.hoje, DC = Q2.risk.decomp, S = Q2.risk.semanas;
+  const caps = [
+    { t: "Três modelos, três horizontes", p: ["O preço da energia no Brasil sai de uma cadeia de três modelos do ONS e da CCEE. Cada um olha um horizonte e passa ao seguinte o valor da água guardada nos reservatórios.", "O NEWAVE planeja os próximos cinco anos, mês a mês. O DECOMP detalha os dois meses seguintes em semanas e é revisto toda sexta-feira. O DESSEM desce à hora e define o preço de cada hora do dia seguinte."] },
+    { t: "Como o DESSEM forma o preço de cada hora", p: ["Para cada hora, o DESSEM procura o jeito mais barato de atender a carga com as usinas disponíveis, respeitando a rede elétrica, as rampas das térmicas, o tempo mínimo ligado de cada uma e a previsão de vento e de sol.", "O custo de atender mais um megawatt-hora naquela hora é o custo marginal de operação (CMO). O PLD horário é esse custo limitado ao piso e ao teto do ano.", "Por isso o preço sobe no fim da tarde: o sol some, a carga ainda está alta e entram as usinas mais caras. Hoje o pico do SE/CO é às 19h, a " + rs(Math.max(...Hj.SE)) + "."] },
+    { t: "Piso e teto", p: ["A ANEEL fixa no começo de cada ano um piso e um teto para o PLD. Em 2026, o piso é de " + rs(r.piso) + " e o teto horário de " + rs(r.teto) + ".", "Quando sobra energia barata (muita água, vento e sol para pouca carga), o CMO cai abaixo do piso e o preço fica no piso. É o que acontece com o NE na maior parte do dia: hoje são " + Hj.NE.filter(noPiso).length + " horas no piso. O teto só aparece em dias de seca forte e carga alta; neste ano, em poucas horas de setembro."] },
+    { t: "A relação com o DECOMP", p: ["O DECOMP entrega ao DESSEM o valor da água no fim de cada semana. É por meio dele que o DESSEM sabe se vale a pena gastar água hoje ou guardá-la.", "O DECOMP olha a semana inteira com a carga e a chuva previstas na sexta-feira; o DESSEM refaz a conta todo dia, com a previsão mais nova. Se chove ou venta mais que o previsto, o preço do dia fica abaixo do DECOMP. Em novembro foi assim nas três semanas."] },
+    { t: "Como ler as telas e os limites", p: ["A Visão mostra a média de cada dia e a hora a hora de hoje. Em Por hora, os quatro submercados lado a lado, hoje e amanhã, nas mesmas colunas de hora. Em Semana, o DECOMP de cada revisão contra a média realizada.", "A média do dia que a CCEE publica pode diferir da média simples das 24 horas por arredondamentos e republicações. O DESSEM de amanhã pode ser republicado se houver erro nos dados de entrada. Todos os números deste protótipo são fictícios."] },
+  ];
+  const fig = {
+    0: figTab(["Modelo", "Horizonte", "Passo", "Entrega"], [["NEWAVE", "5 anos", "mês", "valor da água"], ["DECOMP", "2 meses", "semana", "preço da semana"], ["DESSEM", "até 7 dias", "hora", "PLD horário"]]),
+    1: `<div class="eq">PLD da hora = mín(teto, máx(piso, CMO da hora))</div>`,
+    2: figTab(["Horas no piso", "hoje", "amanhã", "01–14/11"], SUBS4.map(([n, k]) => [n, Hj[k].filter(noPiso).length, Q2.risk.hora.amanha[k].filter(noPiso).length, Q2.risk.horasMes.piso[k]]), "Os números de Por hora."),
+    3: figTab(["SE/CO", "DECOMP", "Realizado", "Diferença"], [0, 1, 2].map(w => { const v = diasNov("SE").v.filter((_, i) => Math.floor(i / 7) === w), m = med(v), d = DC[S[w].rv].SE; return [`${S[w].rv} · ${S[w].de}–${S[w].ate}`, nf(d, 2), nf(m, 2), dl(m - d, 2)]; }), "A RV2 tem só 2 dias realizados."),
+    4: `<p class="nota">Teclas: ← → trocam de aba; M volta a esta metodologia.</p>`,
+  };
+  return documento(caps, "Metodologia", fig);
+};
+
+/* ================= BANDEIRAS · Histórico: o teste de 46 meses ================= */
+const HIST = Q2.band.historico;
+function acertoH(h) {   // modelo e "repetir a bandeira atual" (a cor oficial de h meses antes)
+  const of = [...Q2.band.antes, ...HIST.map(o => o.of)], n = HIST.length;
+  const mod = HIST.filter(o => o["h" + h][0] === o.of).length, rep = HIST.filter((o, i) => of[i + 3 - h] === o.of).length;
+  return { mod, rep, n };
+}
+const detHist = (o, h) => ({ t: h ? `${o.m} · projeção ${h} ${h === 1 ? "mês" : "meses"} antes` : `${o.m} · bandeira oficial`, l: [["Bandeira oficial", CORES[o.of]],
+  ...[1, 2, 3].map(k => [`${k} ${k === 1 ? "mês" : "meses"} antes`, `${CORES[o["h" + k][0]]} (${o["h" + k][1]}%)${o["h" + k][0] === o.of ? "" : " · errou"}`]),
+  ["GSF verificado", nf(o.g, 2)], ["GSF projetado 1 mês antes", nf(o.gp, 2)], ["Erro do GSF", dl(Math.round((o.gp - o.g) * 100) / 100, 2)]] });
+PAGINA["band/historico"] = () => {
+  const A = [1, 2, 3].map(acertoH), pc = a => Math.round(a.mod / a.n * 100), erroG = med(HIST.map(o => Math.abs(o.gp - o.g)));
+  const tiles = `<div class="tiles">${A.map((a, i) => tileK(`Acerto ${i + 1} ${i ? "meses" : "mês"} antes`, N(pc(a) + "%"), `${a.mod} de ${a.n} meses · repetir a bandeira atual: ${Math.round(a.rep / a.n * 100)}%`, { t: `Acerto ${i + 1} ${i ? "meses" : "mês"} antes`, l: [["Modelo", `${a.mod} de ${a.n} (${pc(a)}%)`], ["Repetir a bandeira atual", `${a.rep} de ${a.n} (${Math.round(a.rep / a.n * 100)}%)`], ["Ganho", dl(pc(a) - Math.round(a.rep / a.n * 100), 0, " p.p.")]] })).join("")}
+    ${tileK("Erro médio do GSF", N(nf(erroG, 3)), "projetado 1 mês antes × verificado", { t: "Erro do GSF", l: [["Erro médio absoluto", nf(erroG, 3)], ["Maior erro", nf(Math.max(...HIST.map(o => Math.abs(o.gp - o.g))), 2)], ["Meses", "46"]] })}</div>`;
+  // faixa: oficial em cima e as três projeções embaixo, um mês por coluna
+  const W = 1000, L = 112, cw = (W - L) / HIST.length, rh = 22, g = 6, rot = ["Oficial", "1 mês antes", "2 meses antes", "3 meses antes"];
+  let s = "";
+  rot.forEach((r, k) => { s += `<text x="0" y="${16 + k * (rh + g) + 15}" class="${k ? "" : "forte"}">${r}</text>`; });
+  HIST.forEach((o, i) => {
+    const x = L + i * cw;
+    if (o.m.startsWith("jan")) s += `<line x1="${x}" x2="${x}" y1="10" y2="${16 + 4 * (rh + g)}" stroke="var(--ink-3)" stroke-width="1"/><text x="${x + 2}" y="10">20${o.m.slice(4)}</text>`;
+    [o.of, o.h1[0], o.h2[0], o.h3[0]].forEach((c, k) => {
+      const y = 16 + k * (rh + g), erro = k && c !== o.of;
+      s += `<rect x="${x + 1}" y="${y}" width="${cw - 2}" height="${rh}" rx="2" fill="var(--${CVAR[c]})" opacity="${k ? 0.85 : 1}" style="cursor:pointer" data-dica="${o.m} · ${rot[k]}: ${CORES[c]}${k ? ` (${o["h" + k][1]}%)${erro ? " · errou" : ""}` : ""}" ${K(detHist(o, k))}/>`;
+      if (erro) s += `<text x="${x + cw / 2}" y="${y + 15}" text-anchor="middle" style="fill:var(--${c === 1 ? "on-am" : "on-flag"});font-weight:600;pointer-events:none">×</text>`;
+    });
+  });
+  const Hf = 16 + 4 * (rh + g) + 4;
+  const faixa = `<div class="graf rola-svg"><div class="legenda">${CORES.map((c, j) => `<span><i style="background:var(--${CVAR[j]})"></i>${c}</span>`).join("")}<span>× projeção errada</span></div><svg viewBox="0 0 ${W} ${Hf}" style="min-width:760px" role="img" aria-label="Projeção e bandeira oficial, jan/23 a out/26">${s}</svg></div>`;
+  const tabH = `<div class="rolagem"><table><thead><tr><th>Horizonte</th><th class="n">Modelo</th><th class="n">Repetir a atual</th><th class="n">Ganho</th></tr></thead><tbody>${A.map((a, i) => `<tr><th>${i + 1} ${i ? "meses" : "mês"} antes</th><td class="n k" ${K({ t: `Acerto ${i + 1} ${i ? "meses" : "mês"} antes`, l: [["Acertos", `${a.mod} de ${a.n}`], ["Erros", String(a.n - a.mod)], ["Meses errados", HIST.filter(o => o["h" + (i + 1)][0] !== o.of).map(o => o.m).join(", ")]] })}><strong>${pc(a)}%</strong><span class="p">${a.mod} de ${a.n}</span></td><td class="n">${Math.round(a.rep / a.n * 100)}%<span class="p">${a.rep} de ${a.n}</span></td><td class="n">${dl(pc(a) - Math.round(a.rep / a.n * 100), 0, " p.p.")}</td></tr>`).join("")}</tbody></table></div>`;
+  // GSF projetado × verificado
+  const W2 = 1000, H2 = 220, L2 = 44, B2 = 24, x = sx(0, HIST.length - 1, L2 + 6, W2 - 8), y = sx(0.66, 1.12, H2 - B2, 8);
+  let s2 = "";
+  [0.7, 0.8, 0.9, 1.0, 1.1].forEach(t => { s2 += `<line x1="${L2}" x2="${W2}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 1 ? "var(--ink-3)" : "var(--rule)"}"/><text x="${L2 - 6}" y="${y(t) + 4}" text-anchor="end">${nf(t, 1)}</text>`; });
+  s2 += `<line x1="${L2}" x2="${W2}" y1="${y(0.96)}" y2="${y(0.96)}" stroke="var(--vd)" stroke-dasharray="4 3"/>`;
+  s2 += `<path d="${path(HIST.map((o, i) => [x(i), y(o.g)]))}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="${path(HIST.map((o, i) => [x(i), y(o.gp)]))}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>`;
+  HIST.forEach((o, i) => { if (o.m.startsWith("jan")) s2 += `<text x="${x(i)}" y="${H2 - 6}" text-anchor="middle">${o.m}</text>`; s2 += `<rect class="hit" x="${x(i) - (x(1) - x(0)) / 2}" y="0" width="${x(1) - x(0)}" height="${H2 - B2}" data-dica="${o.m}: verificado ${nf(o.g, 2)} · projetado ${nf(o.gp, 2)}" ${K(detHist(o, 1))}/>`; });
+  const gG = `<div class="graf"><div class="legenda"><span><i class="l" style="border-color:var(--ink)"></i>GSF verificado</span><span><i class="t" style="border-color:var(--accent)"></i>projetado 1 mês antes</span><span><i class="t" style="border-color:var(--vd)"></i>0,96: Verde com qualquer preço</span></div><svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="GSF projetado e verificado">${s2}</svg></div>`;
+  const tabM = `<div class="rolagem rola-alta"><table style="min-width:720px"><thead><tr><th>Mês</th><th>Oficial</th><th>1 mês antes</th><th>2 meses antes</th><th>3 meses antes</th><th class="n">GSF verif.</th><th class="n">GSF proj.</th></tr></thead><tbody>${HIST.slice().reverse().map(o => `<tr><th>${o.m}</th><td><span class="chip ${CVAR[o.of]}">${CORES[o.of]}</span></td>${[1, 2, 3].map(k => { const [c, p] = o["h" + k]; return `<td class="k" ${K(detHist(o, k))}><span class="sq ${CVAR[c]}"></span>${CORES[c]} <span class="fraco num">${p}%</span>${c === o.of ? "" : ` <span class="erro-m">errou</span>`}</td>`; }).join("")}<td class="n">${nf(o.g, 2)}</td><td class="n">${nf(o.gp, 2)}</td></tr>`).join("")}</tbody></table></div>`;
+  const erros1 = HIST.filter(o => o.h1[0] !== o.of);
+  return `${tiles}
+  <section class="secao"><h2>Projeção × bandeira oficial, de jan/23 a out/26</h2>${faixa}
+    <p class="leg">Cada coluna é um mês do teste, refeito só com o que se sabia em cada data. A linha de cima é a bandeira oficial; as de baixo, a cor mais provável projetada 1, 2 e 3 meses antes. Clique num mês para ver o detalhe.</p></section>
+  <div class="lado"><section class="secao"><h2>Quanto mais longe, menos acerta</h2>${tabH}<p class="leg">Repetir a atual = apostar que a bandeira de hoje se mantém. Ganho em pontos percentuais.</p></section>
+  <aside class="bloco porque"><h3>Onde o modelo erra</h3><ol>
+    <li>Os <strong>${erros1.length}</strong> erros a 1 mês caem todos em mês de troca de cor: ${erros1.map(o => o.m).join(", ")}.</li>
+    <li>Em meses parados, como 2023 inteiro em Verde, o modelo e a regra de repetir acertam igual a 1 mês.</li>
+    <li>O GSF projetado erra em média <strong class="num">${nf(erroG, 3)}</strong>: perto da fronteira, isso basta para trocar a cor.</li></ol></aside></div>
+  <section class="secao"><h2>GSF projetado e verificado</h2>${gG}<p class="leg">Quando o GSF passa de 0,96, o preço deixa de importar: a bandeira é Verde. Clique num mês para ver o detalhe.</p></section>
+  <details class="rec"><summary>Os 46 meses, um por linha</summary>${tabM}</details>`;
+};
+
+/* ================= BANDEIRAS · Cenários: as 15 séries ================= */
+const SERIES = Q2.band.series, LIM_B = m => { const l = Q2.band.L1[m]; return [l, 2 * l, 3.2 * l]; };
+const detSerie = (s, m) => ({ t: `Série ${s.ano} · ${MESES6[m]}`, l: [["Cor", CORES[s.cor[m]]], ["Peso", s.peso + "%"], ["ENA do SIN", s.ena[m] + "% MLT"], ["GSF", nf(s.gsf[m], 2)], ["PLD", rs(s.pld[m], 0)], ["X = PLD × (1 − GSF)", nf(Math.max(0, s.pld[m] * (1 - s.gsf[m])), 2)], ["Fronteira Verde | Amarela", "X = " + nf(Q2.band.L1[m], 2)]], n: s.gsf[m] >= 1 ? "GSF ≥ 1: Verde com qualquer preço." : `Com este GSF, a cor piora se o PLD passar de ${rs(Q2.band.L1[m] / (1 - s.gsf[m]), 0)}.` });
+function abacoBand(m) {
+  const b = Q.band, LIM = LIM_B(m), W = 680, H = 330, L = 52, Rr = 14, T = 10, Bt = 36;
+  const gs = SERIES.map(s => s.gsf[m]), ps = SERIES.map(s => s.pld[m]);
+  const g0 = Math.floor((Math.min(...gs) - 0.03) * 20) / 20, g1 = Math.max(1.08, Math.ceil((Math.max(...gs) + 0.03) * 20) / 20), p1 = Math.max(300, Math.ceil(Math.max(...ps) * 1.3 / 50) * 50);
+  const x = sx(g0, g1, L, W - Rr), y = sx(0, p1, H - Bt, T);
+  const curva = lim => { const pts = []; for (let g = g0; g <= g1 + 1e-9; g += 0.0025) pts.push([g, g >= 1 ? p1 : Math.min(p1, lim / (1 - g))]); return pts; };
+  let s = "";
+  for (let k = 3; k >= 0; k--) {
+    const topo = k === 3 ? [[g0, p1], [g1, p1]] : curva(LIM[k]), base = k === 0 ? [[g0, 0], [g1, 0]] : curva(LIM[k - 1]);
+    s += `<polygon points="${[...topo, ...base.slice().reverse()].map(([g, p]) => `${x(g).toFixed(1)},${y(p).toFixed(1)}`).join(" ")}" fill="var(--${CVAR[k]})" opacity="0.22"/>`;
+  }
+  for (let t = 0; t <= p1; t += 100) s += `<line x1="${L}" x2="${W - Rr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  for (let g = Math.ceil(g0 * 20) / 20; g <= g1 + 1e-9; g += 0.05) s += `<text x="${x(g)}" y="${H - Bt + 16}" text-anchor="middle">${nf(g, 2)}</text>`;
+  s += `<text x="${W - Rr}" y="${H - 2}" text-anchor="end">GSF →</text>`;
+  const pr = p1 * 0.93;
+  CORES.forEach((c, k) => {
+    const ghi = k === 0 ? g1 : Math.min(g1, 1 - LIM[k - 1] / pr), glo = k === 3 ? g0 : Math.max(g0, 1 - LIM[k] / pr);
+    if (x(ghi) - x(glo) > c.length * 7 + 8) s += `<text x="${(x(ghi) + x(glo)) / 2}" y="${y(pr) + 4}" text-anchor="middle" class="forte halo">${c}</text>`;
+  });
+  SERIES.forEach(se => {
+    const cx = x(se.gsf[m]), cy = y(se.pld[m]), r = 3 + Math.sqrt(se.peso) * 1.2;
+    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--ink)" fill-opacity="0.72" stroke="var(--surface)" stroke-width="1.5" style="cursor:pointer" data-dica="${se.ano} (peso ${se.peso}%): GSF ${nf(se.gsf[m], 2)} · PLD ${se.pld[m]} · ${CORES[se.cor[m]]}" ${K(detSerie(se, m))}/>`;
+  });
+  const eg = b.gsf[m + 1], ep = b.pld[m + 1], ex = x(eg), ey = y(ep);
+  s += `<rect x="${ex - 6}" y="${ey - 6}" width="12" height="12" transform="rotate(45 ${ex} ${ey})" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" style="cursor:pointer" data-dica="Esperado: GSF ${nf(eg, 2)} · PLD ${ep}" ${K({ t: `Esperado · ${MESES6[m]}`, l: [["GSF", nf(eg, 2)], ["PLD", rs(ep, 0)], ["PLD gatilho", b.gatilho[m + 1] ? rs(b.gatilho[m + 1], 0) : "qualquer preço"]], n: "Média ponderada das 15 séries." })}/>`;
+  s += `<text x="${ex + 10}" y="${ey - 8}" class="forte halo">esperado</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ábaco GSF × PLD de ${MESES6[m]}">${s}</svg>`;
+}
+PAGINA["band/cenarios"] = () => {
+  const b = Q.band, m = +FIL.bandMes, med0 = FIL.bandMed;
+  const peso = (mm, c) => soma(SERIES.filter(s => s.cor[mm] === c).map(s => s.peso)), conta = (mm, c) => SERIES.filter(s => s.cor[mm] === c).length;
+  const seca = SERIES.reduce((a, s) => s.ena[0] < a.ena[0] ? s : a), v1m = SERIES.filter(s => s.cor[5] === 2);
+  const tiles = `<div class="tiles">
+    ${tileK("dez/26 · séries em Verde", `${N(conta(0, 0))} de 15`, `somam ${peso(0, 0)}% do peso; Amarela: ${conta(0, 1)} séries, ${peso(0, 1)}%`, { t: "dez/26 · séries por cor", l: [0, 1].map(c => [CORES[c], `${conta(0, c)} séries · ${peso(0, c)}%`]), n: "A chance de cada cor é a soma dos pesos das séries que caem nela." })}
+    ${tileK("jan/27 · séries em Amarela", `${N(conta(1, 1))} de 15`, `${peso(1, 1)}% do peso: a série de ${SERIES.find(s => s.cor[1] === 1).ano}`, { t: "jan/27 · séries por cor", l: [0, 1].map(c => [CORES[c], `${conta(1, c)} séries · ${peso(1, c)}%`]) })}
+    ${tileK("Série mais seca em dez/26", N(seca.ano), `ENA ${seca.ena[0]}% · GSF ${nf(seca.gsf[0], 2)} · PLD R$ ${seca.pld[0]}`, detSerie(seca, 0))}
+    ${tileK("mai/27 · Vermelha 1", `${N(v1m.length)} de 15`, `${peso(5, 2)}% do peso: a série de ${v1m.map(s => s.ano).join(", ")}`, { t: "mai/27 · séries por cor", l: [0, 1, 2].map(c => [CORES[c], `${conta(5, c)} séries · ${peso(5, c)}%`]) })}
+  </div>`;
+  const nCor = [0, 1, 2, 3].filter(c => peso(m, c));
+  const porque = `<aside class="bloco porque"><h3>Como ler o ábaco de ${MESES6[m]}</h3><ol>
+      <li>Cada ponto é uma das 15 séries; quanto maior, mais peso ela tem (mais parecida com o ECMWF).</li>
+      <li>A cor de fundo é a bandeira que sai do par <strong>GSF</strong> e <strong>PLD</strong>: à direita e embaixo, Verde; à esquerda e em cima, a cor piora.</li>
+      <li>Em ${MESES6[m]}: ${nCor.map(c => `<strong>${conta(m, c)}</strong> ${conta(m, c) === 1 ? "série" : "séries"} em ${CORES[c]} (${peso(m, c)}%)`).join(", ")}.</li></ol>
+    <p class="leg">${b.gatilho[m + 1] ? `No GSF esperado (${nf(b.gsf[m + 1], 2)}), a fronteira do Verde passa por R$ ${b.gatilho[m + 1]}, o PLD gatilho da Visão.` : `GSF esperado de ${nf(b.gsf[m + 1], 2)}: acima de 0,96, Verde com qualquer preço.`}</p></aside>`;
+  const fmt = { pld: v => v, gsf: v => nf(v, 2), ena: v => v + "%" }[med0];
+  const mesesT = b.meses;
+  const cab = `<thead><tr><th>Série <span class="fraco">(peso)</span></th>${mesesT.map(x => `<th class="n">${x}</th>`).join("")}</tr></thead>`;
+  const linhas = SERIES.map(s => `<tr><th>${s.ano} <span class="fraco">${s.peso}%</span></th><td class="n fraco">oficial</td>${s[med0].map((v, i) => `<td class="n k" ${K(detSerie(s, i))}><span class="sq ${CVAR[s.cor[i]]}" aria-label="${CORES[s.cor[i]]}"></span>${fmt(v)}</td>`).join("")}</tr>`).join("");
+  const mediaL = `<tr><th><strong>Média ponderada</strong></th><td class="n fraco">–</td>${MESES6.map((_, i) => { const v = soma(SERIES.map(s => s[med0][i] * s.peso)) / 100; return `<td class="n"><strong>${med0 === "gsf" ? nf(v, 2) : nf(v, 0) + (med0 === "ena" ? "%" : "")}</strong></td>`; }).join("")}</tr>`;
+  const pesoL = [0, 1, 2].map(c => `<tr><th>${CORES[c]}</th><td class="n fraco">${c === 1 ? "oficial" : "–"}</td>${MESES6.map((_, i) => `<td class="n k ${peso(i, c) ? "" : "fraco"}" ${K({ t: `${MESES6[i]} · ${CORES[c]}`, l: [["Séries", String(conta(i, c))], ["Peso somado", peso(i, c) + "%"], ["Chance na Visão", b.prob[i + 1][c] + "%"]], n: SERIES.filter(s => s.cor[i] === c).map(s => s.ano).join(", ") })}>${peso(i, c) ? `${peso(i, c)}% <span class="p">${conta(i, c)} ${conta(i, c) === 1 ? "série" : "séries"}</span>` : "–"}</td>`).join("")}</tr>`).join("");
+  const tab = `<div class="rolagem"><table class="grade">${colsMeses(7)}${cab}<tbody>${linhas}<tr class="grupo"><th colspan="8">Resultado</th></tr>${mediaL}${pesoL}</tbody></table></div>`;
+  return `${tiles}
+  <section class="secao"><h2>Onde cada série cai no ábaco</h2>
+    <div class="barra-f">${filtro("Mês", botoes("bandMes", MESES6.map((x, i) => [i, x]), "Mês do ábaco"))}</div>
+    <div class="lado meio"><div class="graf"><div class="legenda">${CORES.map((c, j) => `<span><i style="background:var(--${CVAR[j]});opacity:.45"></i>${c}</span>`).join("")}<span><i style="background:var(--ink);border-radius:50%;opacity:.72"></i>série (tamanho = peso)</span><span><i style="background:var(--accent);transform:rotate(45deg);width:9px;height:9px"></i>esperado</span></div>${abacoBand(m)}</div>
+    ${porque}</div>
+    <p class="leg">Eixo vertical: PLD em R$/MWh. Clique num ponto para ver a série no inspetor.</p></section>
+  <section class="secao"><h2>As 15 séries, mês a mês</h2>
+    <div class="barra-f">${filtro("Mostrar", botoes("bandMed", [["pld", "PLD (R$/MWh)"], ["gsf", "GSF"], ["ena", "ENA do SIN (% MLT)"]], "Medida da tabela"))}</div>
+    ${tab}<p class="leg">O quadrado é a cor da bandeira de cada série no mês. A média ponderada é o cenário esperado da Visão, e a soma dos pesos em cada cor é a chance da cor. Os meses ficam nas mesmas colunas da Visão.</p></section>
+  <details class="rec"><summary>Como as 15 séries são escolhidas</summary><p class="leg" style="max-width:80ch">Das 2.000 séries hidrológicas do NEWAVE, ficam as 15 cuja chuva mais se parece com a previsão do ECMWF de ${R.ecmwf}. O peso de cada uma vem dessa semelhança e soma 100%. Cada série vira um caminho de ENA, GSF e PLD; a cor sai do ábaco da ANEEL. Mais na Metodologia (tecla M).</p></details>`;
+};
 function pagFuncao(id, aba) {
   const abas = ABAS[id], [rot, tit, meta] = CAB[id];
   let corpo;
   if (aba === abas[0][0]) corpo = VISAO[id]();
   else if (id === "band" && aba === "metodologia") corpo = documento(Q.met, "Metodologia", { 0: `<div class="eq">X = PLD<sub>gatilho</sub> × máx(0, 1 − GSF)</div><p class="nota">Com GSF acima de 0,96, a bandeira é verde com qualquer preço.</p>` });
   else if (id === "nen" && aba === "fundamentos") corpo = documento(Q.fundNen, "Fundamentos");
-  else corpo = esqueleto(abas.find(a => a[0] === aba)[1], ESQ[id + "/" + aba] || ["conteúdo a definir"]);
+  else corpo = PAGINA[id + "/" + aba]();
   return `<section class="cab"><p class="rotulo">${rot}</p><h1>${tit}</h1><p class="meta">${meta}${id === "res" ? META_RES : META}</p></section>
-    <div style="display:grid;gap:30px;min-width:0">${corpo}</div>`;
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:30px;min-width:0">${corpo}</div>`;
 }
 
 /* ================= ROTEAMENTO ================= */
@@ -1048,10 +1646,10 @@ function renderInsp() {
 }
 function abreInsp(aba) { iAberto = true; ls.set("quantia-12-insp", "aberto"); if (aba) iAba = aba; renderInsp(); }
 function alternaInsp() { iAberto = !iAberto; ls.set("quantia-12-insp", iAberto ? "aberto" : "fechado"); renderInsp(); }
-function mostraDetalhe(o) {
+function mostraDetalhe(o, semRolar) {
   const f = FUN.find(x => x.id === rota.id), ab = f && ABAS[rota.id].find(a => a[0] === rota.aba);
   detAtual = { ...o, de: o.de || (f ? `${f.nome} · ${ab ? ab[1] : ""}` : "Mesa") }; abreInsp("det"); pisca();
-  if (innerWidth <= 900) $("#insp").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (innerWidth <= 900 && !semRolar) $("#insp").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 function novaNotificacao() {
   const n = Q.novas[Math.floor(Math.random() * Q.novas.length)], d = new Date();
@@ -1081,7 +1679,7 @@ function comando(txt) {
   if (arg) {
     if (id === "nen" && C.anos.includes(arg)) ano = arg;
     else if (/^\d$/.test(arg) && ABAS[id][+arg - 1]) aba = ABAS[id][+arg - 1][0];
-    else if (/^met|^fund/.test(arg) && DOC_TECLA[id]) aba = DOC_TECLA[id];
+    else if (/^met/.test(arg) && DOC_TECLA[id]) aba = DOC_TECLA[id];
     else { const a = ABAS[id].find(([k, n]) => sem(k).startsWith(arg) || sem(n).startsWith(arg)); if (a) aba = a[0]; else { avisaCmd(`“${arg}” não é aba de ${FUN.find(f => f.id === id).nome}. Abas: ${ABAS[id].map(a => a[1]).join(", ")}.`); return false; } }
   }
   ir(`#${id}/${aba}`);
@@ -1145,6 +1743,8 @@ document.addEventListener("click", e => {
   if (t.closest("#b-preencher")) { const v = parseNum($("#preencher").value); if (v != null) { C.anos.forEach(a => nenEst.inf[a] = { ano: v }); pintaCurva(); } return; }
   if (t.closest("#b-restaurar")) { nenEst.inf = mesaInf(); return pintaCurva(); }
   const bl = t.closest(".bloco-h[data-ir]"); if (bl && !personalizando) return ir("#" + bl.dataset.ir);
+  const fl = t.closest("[data-fil]"); if (fl) { FIL[fl.dataset.fil] = fl.dataset.v; const y = scrollY; render(); scrollTo(0, y); const b = document.querySelector(`[data-fil="${fl.dataset.fil}"][data-v="${CSS.escape(fl.dataset.v)}"]`); if (b) b.focus({ preventScroll: true }); return; }
+  if (ACOES[t.closest("[data-acao]")?.dataset.acao]) return ACOES[t.closest("[data-acao]").dataset.acao](t.closest("[data-acao]"));
 });
 document.addEventListener("change", e => {
   const t = e.target;
