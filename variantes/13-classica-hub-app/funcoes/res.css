@@ -1,0 +1,56 @@
+/* funcoes/res.css · Research LP (exemplo, dados fictícios) no hub (variante 13). Usa os tokens de casca.css e o --fict de mkt.css. */
+:root { --r-faixa: #8a949e; --r-s1: #a8592a; --r-s2: #1d8a84; --r-s3: #7d6a1c; --r-s4: #6b4fa0; --r-umido: #1d5f86; --r-seco: #c4561f; --r-hist: color-mix(in srgb, var(--ink-3) 14%, transparent); }
+:root[data-theme="dark"] { --r-faixa: #7d8790; --r-s1: #e3a06c; --r-s2: #5ccac3; --r-s3: #d4bb5f; --r-s4: #a993d6; --r-umido: #6fb0d8; --r-seco: #e48b4a; }
+.res h2 .sn { font-family: var(--f-data); font-size: 0.95rem; color: var(--accent); margin-right: 10px; font-weight: 500; }
+.res .aviso-pe { font-size: 0.84rem; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 12px; max-width: 120ch; }
+.r-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.r-d { font-style: normal; font-family: var(--f-data); font-size: 0.72rem; margin-left: 4px; color: var(--ink-3); }
+table.r-pe, table.r-tab { font-size: 0.86rem; }
+.r-pe th, .r-pe td, .r-tab th, .r-tab td { padding: 6px 8px; white-space: nowrap; }
+.r-pe { min-width: 1100px; table-layout: fixed; }
+.r-pe col.r-pe-rot { width: 13rem; }
+.r-pe .r-div { border-left: 2px solid var(--rule); }
+.r-pe tr.r-blocos th { text-align: center; color: var(--ink-2); font-weight: 500; }
+.r-pe tbody th { overflow: hidden; text-overflow: ellipsis; }
+.r-ena { display: inline-block; min-width: 2.6rem; padding: 1px 5px; border-radius: 3px; font-family: var(--f-data); }
+tr.r-dest > * { background: var(--accent-soft); }
+tr.r-merc > * { background: var(--bg); }
+.r-mfonte { font-size: 0.8rem; white-space: normal !important; }
+.r-merc-in { width: 4.6rem; font: 500 0.86rem var(--f-data); text-align: right; color: var(--ink); background: var(--surface); border: 1px dashed var(--ink-3); border-radius: 4px; padding: 3px 5px; }
+.r-merc-in.dig { background: var(--accent-soft); border-style: solid; border-color: var(--accent); }
+.r-merc-in.erro { border: 1.5px solid var(--desce); }
+.r-link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: 0.8rem; text-decoration: underline; }
+.r-ttl { font-size: 0.88rem; margin-bottom: 4px; }
+.r-prem { white-space: normal !important; color: var(--ink-2); font-size: 0.84rem; min-width: 22rem; }
+/* cadastro */
+table.r-cad { font-size: 0.86rem; min-width: 980px; }
+.r-cad th, .r-cad td { padding: 4px 4px; }
+.r-cad .niv button { padding: 3px 7px; font-size: 0.8rem; }
+.r-cad input { font: 0.88rem var(--f-body); width: 100%; min-width: 0; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 6px; }
+.r-cad input.r-nome { min-width: 11rem; }
+.r-cad input.r-in { font-family: var(--f-data); text-align: right; min-width: 5.2rem; }
+.r-cad input.mud { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 60%, var(--rule)); }
+.r-cad input.aviso { border-style: dashed; border-color: var(--desce); }
+.r-cad input.erro { border: 1.5px solid var(--desce); }
+.r-cad input.vazio { border-style: dotted; }
+.r-cad input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.r-cad tr.r-ref td { color: var(--ink-3); font-family: var(--f-data); font-size: 0.82rem; background: var(--bg); }
+.r-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.r-colar { display: grid; gap: 8px; font-size: 0.88rem; color: var(--ink-2); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+.r-colar textarea, .r-prem textarea, .r-form textarea, .r-form input { font: 0.88rem var(--f-body); background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; width: 100%; }
+.r-colar textarea { font-family: var(--f-data); }
+.r-prems { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.r-prems .r-prem { display: grid; gap: 6px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.r-form { display: grid; gap: 10px; }
+.r-form label { display: grid; gap: 4px; font-size: 0.86rem; color: var(--ink-2); }
+.r-erro { color: var(--desce); }
+.r-ok { color: var(--sobe); font-size: 0.9rem; }
+.r-avs { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.86rem; }
+.r-avs li { display: flex; gap: 8px; align-items: baseline; color: var(--ink-2); }
+.r-avs li[data-ir] { cursor: pointer; }
+.r-avs li[data-ir]:hover { color: var(--ink); }
+.r-avn { font: 0.68rem var(--f-data); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 5px; border-radius: 3px; border: 1px solid var(--rule); color: var(--ink-3); }
+.r-avs li.erro .r-avn { color: var(--desce); border-color: var(--desce); }
+.versoes-l li.k { cursor: pointer; } .versoes-l li.k:hover { background: var(--accent-soft); }
+.res .doc .cap ul.lista, .res .doc .cap ol.lista { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; color: var(--ink-2); }
+.res .doc article, .res .cap > div { grid-template-columns: minmax(0, 1fr); }

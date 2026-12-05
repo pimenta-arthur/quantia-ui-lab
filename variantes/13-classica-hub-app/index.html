@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Variante 13 · Clássica hub (app). O visual e a navegação da 12 (Clássica hub) com o CONTEÚDO e as CONTAS reais do app
+     (quant-energia-app), recontados para o hub. Casca multi-arquivo: casca.css + casca.js (roteamento "#<func>/<aba>",
+     teclas, inspetor, Mesa e a API Hub.registrar, documentada no topo de casca.js e no README.md); cada função em
+     funcoes/<id>.js. As contas do app entram sem alteração a partir de app/<função>/*.js; os dados, de dados/<função>/.
+     Contém DADOS REAIS do quant-energia-app; publicada no repositório por decisão do Arthur em 05/12/26. -->
+<title>Quantia · hub (app)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try { const t = localStorage.getItem("quantia-tema"); document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
+<link rel="stylesheet" href="casca.css">
+<link rel="stylesheet" href="funcoes/nen.css">
+<link rel="stylesheet" href="funcoes/band.css">
+<link rel="stylesheet" href="funcoes/risk.css">
+<link rel="stylesheet" href="funcoes/hyd.css">
+<link rel="stylesheet" href="funcoes/mkt.css">
+<link rel="stylesheet" href="funcoes/res.css">
+</head>
+<body>
+<div class="cabeca">
+  <header class="topo">
+    <div class="topo-in">
+      <a class="marca" href="../../index.html" title="Voltar à galeria do laboratório"><span class="logo" aria-hidden="true">Q</span>Quantia</a>
+      <nav class="nav" id="nav" aria-label="Funções"></nav>
+      <form class="cmd" id="cmd" role="search" autocomplete="off">
+        <label for="cmd-in">Ir para</label>
+        <input id="cmd-in" placeholder="nen 2027 · nen compra · mesa" spellcheck="false">
+        <span class="tecla" aria-hidden="true">/</span>
+        <span class="cmd-msg" id="cmd-msg" hidden aria-live="polite"></span>
+      </form>
+      <div class="acoes">
+        <button class="btn" id="b-insp" aria-pressed="true" aria-controls="insp" title="Mostrar ou esconder alertas e detalhe (I)"><span class="rot-l">Alertas</span><span class="badge zero" id="badge">0</span><span class="tecla">I</span></button>
+        <button class="btn" id="b-tema" title="Trocar tema (T)"><span class="rot-l" id="tema-rot">Escuro</span><span class="tecla">T</span></button>
+        <button class="btn" id="b-ajuda" title="Atalhos de teclado (?)"><span class="rot-l">Atalhos</span><span class="tecla">?</span></button>
+      </div>
+    </div>
+  </header>
+  <nav class="linha-abas" id="linha-abas" aria-label="Abas da função"></nav>
+</div>
+<div class="corpo" id="corpo" data-insp="aberto">
+  <main id="main"></main>
+  <aside class="insp" id="insp" aria-label="Alertas e detalhe">
+    <div class="i-cab">
+      <div class="i-abas" role="tablist">
+        <button role="tab" data-ia="alertas" aria-selected="true">Alertas <span class="badge zero" id="i-cont">0</span></button>
+        <button role="tab" data-ia="det" aria-selected="false">Detalhe</button>
+      </div>
+      <span class="tecla" title="Abre e fecha com a tecla I">I</span>
+      <button class="x" id="i-fechar" title="Fechar (I)" aria-label="Fechar o inspetor">×</button>
+    </div>
+    <div class="i-corpo" id="i-corpo"></div>
+  </aside>
+</div>
+<div class="ajuda" id="ajuda" hidden>
+  <div class="ajuda-c" role="dialog" aria-modal="true" aria-labelledby="ajuda-t">
+    <div class="cab-linha"><h2 id="ajuda-t">Atalhos de teclado</h2><button class="btn ic" id="ajuda-x" aria-label="Fechar">×</button></div>
+    <dl>
+      <dt><span class="tecla">0</span>–<span class="tecla">6</span></dt><dd>0 Mesa, 1 Bandeiras, 2 PLD diário, 3 Pricing, 4 Hidrologia, 5 Mercado, 6 Research</dd>
+      <dt><span class="tecla">←</span> <span class="tecla">→</span></dt><dd>Aba anterior e seguinte da função</dd>
+      <dt><span class="tecla">/</span></dt><dd>Comando: <code>nen</code>, <code>nen 2</code>, <code>nen compra</code>, <code>nen 2027</code> (vai à linha do ano na curva), <code>mesa</code></dd>
+      <dt><span class="tecla">I</span></dt><dd>Mostrar ou esconder o inspetor (alertas e detalhe)</dd>
+      <dt><span class="tecla">↑</span> <span class="tecla">↓</span> <span class="tecla">←</span> <span class="tecla">→</span></dt><dd>Numa tabela: mover a célula ativa (clique numa célula para começar)</dd>
+      <dt><span class="tecla">Enter</span></dt><dd>Abrir o detalhe da célula ativa no inspetor; na curva do SE, confirmar e descer ao ano seguinte</dd>
+      <dt><span class="tecla">M</span></dt><dd>Metodologia da função</dd>
+      <dt><span class="tecla">T</span></dt><dd>Tema claro ou escuro</dd>
+      <dt><span class="tecla">Esc</span></dt><dd>Fechar esta ajuda, sair da tabela ou desfazer o campo da curva</dd>
+      <dt><span class="tecla">?</span></dt><dd>Esta lista</dd>
+    </dl>
+  </div>
+</div>
+<div class="dica" id="dica" hidden></div>
+
+<script src="casca.js"></script>
+<!-- contas do app, sem alteração (cópias de quant-energia-app/web/pricing_descolamento/) -->
+<script src="app/pricing_descolamento/descolamento_conta.js"></script>
+<script src="app/pricing_descolamento/compra_venda_conta.js"></script>
+<!-- funções do hub (as que ainda não existem aparecem "em construção") -->
+<script src="funcoes/nen.js"></script>
+<!-- etapa 2: cada função em funcoes/<id>.js (o arquivo que ainda não existir só gera um 404 e a função fica "em construção") -->
+<script src="app/forecast_bandeiras/relato_conta.js"></script>
+<script src="funcoes/band.js"></script>
+<script src="app/risk_lab_dessem/simulador_conta.js"></script>
+<script src="funcoes/risk.js"></script>
+<script src="funcoes/hyd.js"></script>
+<script src="funcoes/mkt.js"></script>
+<script src="funcoes/res.js"></script>
+</body>
+</html>

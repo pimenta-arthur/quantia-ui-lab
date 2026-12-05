@@ -1,0 +1,32 @@
+/* funcoes/mkt.css · Mercado (exemplo, dados fictícios) no hub (variante 13). Usa os tokens de casca.css. */
+:root { --m-se: var(--accent); --m-s: #a8592a; --m-ne: #1d8a84; --m-n: #7d6a1c; --m-vol: color-mix(in srgb, var(--ink-3) 35%, transparent);
+  --m-futuro: color-mix(in srgb, var(--ink-3) 8%, transparent); --m-sel: color-mix(in srgb, var(--accent) 14%, transparent); --m-barra: color-mix(in srgb, var(--accent) 70%, transparent); --fict: #7a4fb0; }
+:root[data-theme="dark"] { --m-s: #e3a06c; --m-ne: #5ccac3; --m-n: #d4bb5f; --fict: #b896e6; }
+.selo-fict { font-family: var(--f-body); font-size: 0.75rem; color: var(--fict); border: 1px solid color-mix(in srgb, var(--fict) 45%, var(--rule)); border-radius: 4px; padding: 0 6px; white-space: nowrap; }
+.mkt h2 .sn { font-family: var(--f-data); font-size: 0.95rem; color: var(--accent); margin-right: 10px; font-weight: 500; }
+.mkt .aviso-pe { font-size: 0.84rem; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 12px; max-width: 120ch; }
+.mkt .tile .v .num.peq { font-size: 1.2rem; }
+.mkt .m-info { font-family: var(--f-data); font-size: 0.8rem; color: var(--ink-2); margin-bottom: 6px; }
+.mkt .m-info b { color: var(--ink); font-weight: 500; }
+.m-vivo { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-data); font-size: 0.78rem; color: var(--ink-3); white-space: nowrap; }
+.m-pulso { width: 8px; height: 8px; border-radius: 50%; background: var(--fict); animation: m-pulso 1.6s ease-in-out infinite; }
+@keyframes m-pulso { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .m-pulso { animation: none; } }
+table.m-tab { font-size: 0.88rem; }
+.m-tab th, .m-tab td { padding: 6px 10px; white-space: nowrap; }
+.m-tab tr.m-sel-l > td { background: var(--accent-soft); }
+.m-velho { display: block; font-size: 0.7rem; color: var(--ink-3); }
+.m-onde { width: 100px; display: block; }
+.m-spark { width: 70px; height: 18px; display: block; }
+.m-sub { display: inline-block; font-family: var(--f-data); font-size: 0.78rem; padding: 0 6px; border-radius: 3px; border-left: 3px solid var(--c); background: var(--bg); }
+.m-fita { max-height: 460px; }
+.m-tab tr.m-novo > td { animation: m-novo 1.6s ease-out; }
+@keyframes m-novo { from { background: color-mix(in srgb, var(--fict) 22%, transparent); } }
+.m-liq-l { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 2.2rem; gap: 8px; align-items: center; font-size: 0.84rem; padding: 2px 4px; border-radius: 4px; }
+.m-liq-b { position: relative; height: 16px; display: flex; align-items: center; }
+.m-liq-b i { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--m-barra); border-radius: 2px; }
+.m-liq-b b { position: relative; font-size: 0.76rem; padding-left: 4px; font-weight: 500; }
+.m-liq-l.pouco .m-liq-b i { background: var(--ink-3); opacity: 0.45; }
+.m-liq-l .num { text-align: right; }
+.mkt .doc .cap ul.lista { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; color: var(--ink-2); }
+.mkt .doc article, .mkt .cap > div { grid-template-columns: minmax(0, 1fr); }

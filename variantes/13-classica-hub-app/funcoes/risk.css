@@ -1,0 +1,89 @@
+/* funcoes/risk.css · Risk Lab DESSEM (PLD diário) no hub (variante 13). Usa os tokens de casca.css.
+   Cores próprias (sem as cores de bandeira): blocos de horas, tipos de dia, anos e direção. */
+:root { --rk-vale: var(--accent); --rk-ponta: #c4561f; --rk-demais: #8a949e; --rk-util: var(--accent); --rk-sab: #9a6a14; --rk-dom: #1d8a84;
+  --rk-desc: var(--accent); --rk-neutro: #8a949e; --rk-prem: #c4561f;
+  --rk-a2021: #c3c9cf; --rk-a2022: #98a1a9; --rk-a2023: #9a6a14; --rk-a2024: #1d8a84; --rk-a2025: #c4561f; --rk-a2026: #1d5f86;
+  --rk-sv: color-mix(in srgb, var(--accent) 7%, transparent); --rk-sp: color-mix(in srgb, #c4561f 8%, transparent); }
+:root[data-theme="dark"] { --rk-ponta: #ee8a5a; --rk-demais: #6b7680; --rk-sab: #d9a84e; --rk-dom: #5ccac3; --rk-neutro: #6b7680; --rk-prem: #ee8a5a;
+  --rk-a2021: #48525b; --rk-a2022: #6b7680; --rk-a2023: #d9a84e; --rk-a2024: #5ccac3; --rk-a2025: #ee8a5a; --rk-a2026: #6fb0d8;
+  --rk-sp: color-mix(in srgb, #ee8a5a 9%, transparent); }
+
+.risk h2 .sn { font-family: var(--f-data); font-size: 0.95rem; color: var(--accent); margin-right: 10px; font-weight: 500; }
+.risk .aviso-pe { font-size: 0.84rem; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 12px; max-width: 120ch; }
+.risk .tile .v.peq { font-size: 1.35rem; }
+.risk .vazio-msg { color: var(--ink-3); padding: 14px 4px; text-align: center; font-size: 0.92rem; }
+.risk .graf .ttl { font-size: 0.9rem; color: var(--ink-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-bottom: 4px; }
+.risk .graf .ttl b { color: var(--ink); font-weight: 500; }
+.risk .graf .ttl > span:not(.niv) { color: var(--ink-3); font-family: var(--f-data); font-size: 0.78rem; }
+.risk .graf + .graf { margin-top: 0; }
+.risk .nota-sub { font-size: 0.82rem; color: var(--ink-3); }
+.risk .g2 > .graf, .risk .g3 > .graf { padding: 12px 12px 8px; }
+.risk .grade12 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1000px) { .risk .grade12 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .risk .grade12 { grid-template-columns: minmax(0, 1fr); } }
+.risk .grade12 .graf { padding: 8px 8px 4px; }
+.risk table.tab td.n b { font-weight: 600; }
+.risk tr.dest > * { background: var(--accent-soft); }
+.risk tr.fds td { color: var(--ink-2); }
+.risk .sm { display: block; font-size: 0.72rem; color: var(--ink-3); font-family: var(--f-data); font-weight: 400; white-space: nowrap; }
+.risk td .sm { text-align: right; }
+.risk .dias-b { display: flex; flex-wrap: wrap; gap: 3px; }
+.risk .dias-b button { font: 0.78rem var(--f-data); min-width: 30px; padding: 2px 4px; border-radius: 4px; border: 1px solid var(--rule); background: var(--surface); color: var(--c, var(--ink-2)); cursor: pointer; }
+.risk .dias-b button[aria-pressed="true"] { background: var(--c, var(--accent)); color: var(--surface); border-color: var(--c, var(--accent)); }
+.risk .dias-b button.limpa { color: var(--ink-3); }
+
+/* simulador */
+.risk .sim-ent { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 22px; }
+.risk .sim-ent .campo { display: grid; gap: 4px; font-size: 0.86rem; color: var(--ink-2); }
+.risk .sim-ent .lin { display: flex; gap: 6px; align-items: center; }
+.risk input.rk-in { width: 6rem; font: 500 0.95rem var(--f-data); text-align: right; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 7px; }
+.risk input.rk-in:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.risk input.ed, .risk table.prem input.ed { border-color: var(--accent); border-width: 2px; background: var(--accent-soft); }
+.risk table.prem { min-width: 640px; }
+.risk table.prem th, .risk table.prem td { padding: 7px 8px; vertical-align: top; }
+.risk table.prem input { width: 5.4rem; font: 500 0.92rem var(--f-data); text-align: right; }
+.risk table.prem td.c3 { text-align: center; }
+.risk table.prem td.c3 input { width: 6rem; }
+.risk table.prem .col-m { background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
+.risk table.prem tr.tot td, .risk table.prem tr.tot th { border-top: 2px solid var(--rule); font-weight: 600; }
+.risk .regua { display: flex; flex-wrap: wrap; gap: 4px; }
+.risk .regua button { display: grid; gap: 0; text-align: center; font: 0.8rem var(--f-data); padding: 4px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.risk .regua button b { font-weight: 600; color: var(--ink); }
+.risk .regua button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.risk .sens { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 0.88rem; color: var(--ink-2); }
+.risk .resumo { display: grid; gap: 10px; align-content: start; }
+.risk .resumo .rk { font-family: var(--f-data); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.risk .resumo .rn { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.risk .resumo .rn b { font: 600 2.1rem var(--f-data); line-height: 1; }
+.risk .resumo .rn span { font-size: 0.86rem; color: var(--ink-2); }
+.risk .resumo .rd { font-weight: 600; }
+.risk .resumo .rd.desconto { color: var(--rk-desc); } .risk .resumo .rd.premio { color: var(--rk-prem); } .risk .resumo .rd.neutro { color: var(--ink-2); }
+.risk .resumo dl { margin: 0; display: grid; gap: 0; }
+.risk .resumo dl > div { padding: 8px 0; border-top: 1px solid var(--rule); display: grid; gap: 2px; cursor: pointer; }
+.risk .resumo dl > div:hover dt { color: var(--accent); }
+.risk .resumo dt { font-size: 0.8rem; color: var(--ink-3); }
+.risk .resumo dd { margin: 0; font-family: var(--f-data); font-size: 0.95rem; }
+.risk .resumo dd.leve { font-size: 0.86rem; }
+.risk .resumo .rc { font-size: 0.82rem; color: var(--ink-2); font-family: var(--f-body); }
+.risk .resumo ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; font-size: 0.86rem; color: var(--desce); }
+.risk .chips-p { display: flex; flex-wrap: wrap; gap: 6px; }
+.risk .chips-p button { display: grid; text-align: left; font: 0.88rem var(--f-data); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--rule); border-left: 3px solid var(--c); background: var(--surface); color: var(--ink); cursor: pointer; }
+.risk .chips-p button small { font-size: 0.72rem; color: var(--ink-3); }
+.risk .chips-p button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); border-left-color: var(--c); }
+.risk .ref12 { font-size: 0.84rem; color: var(--ink-2); }
+.risk .mat td.ok b { color: var(--accent); }
+.risk .lista-t { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.9rem; color: var(--ink-2); }
+.risk .lista-t .tag { display: inline-block; min-width: 7.5rem; font-family: var(--f-data); font-size: 0.78rem; color: var(--accent); }
+.risk .cap ul.lista { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; color: var(--ink-2); }
+.risk .cap ul.lista strong { color: var(--ink); font-weight: 500; }
+.risk dl.glos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 0.92rem; }
+.risk dl.glos dt { font-weight: 500; } .risk dl.glos dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 600px) { .risk dl.glos { grid-template-columns: minmax(0, 1fr); } }
+.bloco-h .rk-mini svg { display: block; width: 100%; height: auto; max-height: 120px; overflow: visible; }
+/* filtros em botões: quebram linha em telas estreitas */
+.risk .niv { flex-wrap: wrap; max-width: 100%; overflow: visible !important; }
+.risk .niv button { margin-bottom: -1px; }
+.risk #rk-mesdias .niv { display: flex; }
+.risk table.prem .sm { white-space: normal; line-height: 1.3; margin-top: 2px; }
+.risk table.prem { min-width: 600px; table-layout: fixed; }
+.risk table.prem col.c0 { width: 26%; }
