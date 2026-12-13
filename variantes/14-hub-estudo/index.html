@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Variante 14 · Hub estudo. Interface nova, construída do zero, que aplica o estudo "Referências de terminal para o hub"
+     (reports/ e research_notes/): paleta de comando (Linear/Koyfin), teclado seguro, Mesa em auto grid com blocos stat
+     (Grafana), frescor do dado (Trayport), caixa de alertas própria, detalhe em camadas, seleção vinculada por cor, grade
+     produto × período no Mercado e modo parede. Dados e contas reais da variante 13 (lidos por caminho relativo, sem cópia);
+     Mercado e Research com dados fictícios. Explicação de cada padrão em README.md. -->
+<title>Quantia · hub estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try { const t = localStorage.getItem("quantia-tema"); document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="lateral" id="lateral" aria-label="Navegação">
+    <div class="lat-topo">
+      <a class="marca" href="#mesa" aria-label="Quantia, Mesa"><span class="marca-sinal" aria-hidden="true"></span>Quantia</a>
+      <button type="button" class="ico-btn" id="btn-recolher" data-dica="Recolher a barra lateral" aria-label="Recolher a barra lateral"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg></button>
+    </div>
+    <button type="button" class="busca" id="btn-paleta" aria-label="Buscar ou executar (Ctrl+K)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="busca-txt">Buscar ou ir para…</span><kbd>Ctrl K</kbd></button>
+    <nav class="nav" id="nav"></nav>
+    <div class="lat-pe">
+      <button type="button" class="nav-it" id="btn-parede" data-dica="Modo parede · tecla P"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg><span>Modo parede</span></button>
+      <button type="button" class="nav-it" id="btn-tema" data-dica="Tema claro ou escuro · tecla T"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" class="cheio"/></svg><span id="tema-txt">Tema escuro</span></button>
+      <button type="button" class="nav-it" id="btn-ajuda" data-dica="Atalhos de teclado · tecla ?"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 7h1M7 7h2M11 7h1M5 9.5h6"/></svg><span>Atalhos</span></button>
+    </div>
+  </aside>
+  <div class="corpo">
+    <header class="topo-movel" id="topo-movel">
+      <button type="button" class="ico-btn" id="btn-menu" aria-label="Abrir a navegação"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+      <span class="topo-movel-tit" id="topo-movel-tit">Mesa</span>
+      <button type="button" class="ico-btn" id="btn-paleta-m" aria-label="Buscar ou executar"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></button>
+    </header>
+    <main id="vista" tabindex="-1"></main>
+  </div>
+</div>
+
+<!-- camadas flutuantes: dica (hover), prévia (Espaço), painel de detalhe (clique), edição da Mesa, paleta, ajuda, parede -->
+<div class="dica" id="dica" role="tooltip" hidden></div>
+<div class="peek" id="peek" role="dialog" aria-label="Prévia" hidden></div>
+<aside class="painel" id="painel" aria-label="Detalhe" hidden></aside>
+<aside class="painel edicao" id="edicao" aria-label="Personalizar a Mesa" hidden></aside>
+<div class="veu" id="veu" hidden></div>
+<div class="modal paleta" id="paleta" role="dialog" aria-label="Paleta de comando" hidden></div>
+<div class="modal ajuda" id="ajuda" role="dialog" aria-label="Atalhos de teclado" hidden></div>
+<div class="parede-barra" id="parede-barra" hidden></div>
+<div class="avisos" id="avisos" aria-live="polite"></div>
+<div class="seq" id="seq" hidden></div>
+
+<!-- contas do app (sem alteração), lidas da variante 13 -->
+<script src="../13-classica-hub-app/app/pricing_descolamento/descolamento_conta.js"></script>
+<script src="../13-classica-hub-app/app/pricing_descolamento/compra_venda_conta.js"></script>
+<script src="../13-classica-hub-app/app/risk_lab_dessem/simulador_conta.js"></script>
+<script src="hub.js"></script>
+<script src="funcoes/band.js"></script>
+<script src="funcoes/risk.js"></script>
+<script src="funcoes/nen.js"></script>
+<script src="funcoes/hyd.js"></script>
+<script src="funcoes/mkt.js"></script>
+<script src="funcoes/res.js"></script>
+<script>Q.iniciar();</script>
+</body>
+</html>
