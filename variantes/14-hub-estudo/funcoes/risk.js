@@ -257,32 +257,36 @@ function abaDesempenho(el) {
 }
 
 /* ---------------- Mesa, alertas, comandos ---------------- */
-const blocos = [
-  { id: "hoje", titulo: "PLD de hoje", subs: SUBS, grupo: "azul", padrao: { sub: "SE" }, rota: "#risk/hoje", calc(sel) {
-    const sub = SUBN[sel.sub] ? sel.sub : "SE", h = hojeIso(), r = dias(sub).find(x => x.data === h);
-    if (!r) return { titulo: `PLD de hoje · ${SUBN[sub]}`, sub, motivo: `PLD de ${dataBr(h)} não publicado: o último deck processado é de ${dataBr(D.estado.ultimo_deck)}.`, quando: quando(),
-      item: { id: `risk:hoje:${sub}`, titulo: `PLD de hoje · ${SUBN[sub]}`, valor: Q.ausente("não publicado"), resumo: `<p>PLD de ${dataBr(h)} ainda não publicado. Último deck do DESSEM: ${dataBr(D.estado.ultimo_deck)}; CCEE publicou até ${dataBr(D.estado.ultimo_publicado)}.</p>`, origem: origem(), rota: "#risk/hoje" } };
-    return { titulo: `PLD de hoje · ${SUBN[sub]}`, sub, valor: `R$ ${n(r.med, 1)}`, quando: { data: r.data, prazo: 1 }, delta: { v: r.med - r.dec, txt: `${n(Math.abs(r.med - r.dec), 1)} sobre o DECOMP`, bom: null } };
-  } },
-  { id: "ultimo", titulo: "PLD médio do último dia", subs: SUBS, grupo: "azul", padrao: { sub: "SE" }, rota: "#risk/hoje", calc(sel) {
-    const sub = SUBN[sel.sub] ? sel.sub : "SE", u = ultimo(sub), d = u.med - u.dec, it = itemUltimo(sub);
-    return { titulo: `PLD do último dia · ${SUBN[sub]}`, sub, valor: `R$ ${n(u.med, 1)}`, quando: { data: u.data, prazo: 1, rotulo: calculado(u.data) ? "Dia calculado do deck" : "Dia" },
-      delta: { v: d, txt: `${n(Math.abs(d), 1)} ${d >= 0 ? "acima" : "abaixo"} do DECOMP${calculado(u.data) ? " · calculado" : ""}`, bom: null },
-      serie: dias(sub).slice(-30).map(r => r.med), estado: Math.abs(d) > 50 ? "alerta" : Math.abs(d) > 20 ? "atencao" : "ok", estadoTxt: "Faixa: desvio acima de 20 = atenção; acima de 50 = alerta", item: it };
-  } },
-  { id: "desvio", titulo: "Desvio do mês sobre o DECOMP", subs: SUBS, grupo: "azul", padrao: { sub: "SE" }, rota: "#risk/hoje", calc(sel) {
-    const sub = SUBN[sel.sub] ? sel.sub : "SE", ms = meses(sub), m = ms[ms.length - 1], it = itemDesvio(sub);
-    return { titulo: `Desvio de ${rot(m.mes)} · ${SUBN[sub]}`, sub, valor: sn(m.delta, 1), unidade: "R$/MWh", quando: quando(),
-      delta: { v: m.ponta, txt: `ponta ${sn(m.ponta, 1)} · vale ${sn(m.vale, 1)}`, bom: null }, serie: ms.slice(-12).map(r => r.delta),
-      estado: Math.abs(m.delta) > 20 ? "alerta" : Math.abs(m.delta) > 10 ? "atencao" : "ok", estadoTxt: "Faixa: |desvio| acima de 10 = atenção; acima de 20 = alerta", item: it };
-  } },
-  { id: "sim", titulo: "Simulador · PLD do mês", rota: "#risk/simulador", calc() {
-    const mes = mesPadrao(), Dm = decVigente(), jan = String(D.janela_padrao), it = itemSim(mes, Dm, jan), { R } = simular(mes, Dm, jan);
-    return { titulo: `Simulador · ${rot(mes)} · SE/CO`, valor: `R$ ${n(R.pld_previsto, 1)}`, quando: { data: D.estado.gerado_em, prazo: 7, rotulo: "Premissas" },
-      delta: { v: R.desvio, txt: `${DIR[R.direcao]} de ${sn(R.desvio, 1)} · faixa ${n(R.faixa_10_90[0], 0)}–${n(R.faixa_10_90[1], 0)}`, bom: null },
-      serie: D.backtest.filter(x => x.h === 1).sort((a, b) => (a.mes < b.mes ? -1 : 1)).slice(-12).map(x => x.real), item: it };
-  } },
-];
+/* ---------------- widget da Mesa: o último dia real × DECOMP, 14 dias e o simulador do mês (conta real) ---------------- */
+function widgetPLD(corpo, ctx) {
+  const sel = Q.selecao(ctx.wid, { sub: "SE" }, ctx.gp), sub = SUBN[sel.sub] ? sel.sub : "SE", u0 = ultimo("SE");
+  if (!SIM.mes) { SIM.mes = mesPadrao(); SIM.dec = decVigente(); SIM.jan = String(D.janela_padrao); }
+  const velho = Q.frescor(u0.data, 1).velho, fmtDec = v => n(v, v % 1 ? 2 : 0);
+  corpo.innerHTML = `<table class="tab wpld"><thead><tr><th>${calculado(u0.data) ? "calc. " : ""}${dataBr(u0.data)}</th><th class="num">PLD</th><th class="num">DECOMP</th><th class="num">Desvio</th></tr></thead>
+    <tbody>${SUBS.map(([s, nm]) => { const u = ultimo(s); if (!u) return ""; const d = u.med - u.dec, it = itemUltimo(s);
+      return `<tr class="${s === sub ? "lin-sel" : ""}"><th scope="row"><button type="button" class="wmk-sub" data-wsub="${s}" aria-pressed="${s === sub}" data-dica="Ver ${nm} nos 14 dias (propaga para o grupo)">${nm}</button></th>
+        <td class="num${velho ? " velho-v" : ""}" ${Q.item(it)}>${n(u.med, 1)}</td><td class="num${velho ? " velho-v" : ""}" ${Q.item({ ...it, id: it.id + ":dec" })}>${n(u.dec, 1)}</td><td class="num" ${Q.item({ ...it, id: it.id + ":d" })}>${seta(d)} ${sn(d, 1)}</td></tr>`; }).join("")}</tbody></table>
+    <div class="wpld-g"></div>
+    <div class="wpld-sim"><div class="wpld-lin"><span class="rot-seg" data-dica="Simulador do PLD diário, SE/CO: a conta do app (ContaSimulador)">Simulador</span><span class="seg mini" role="group" aria-label="Mês do simulador">${D.calendario.filter(c => c.mes >= mesPadrao()).slice(0, 4).map(c => `<button type="button" data-wmes="${c.mes}" aria-pressed="${c.mes === SIM.mes}">${rot(c.mes)}</button>`).join("")}</span></div>
+      <div class="wpld-lin"><label class="rot-seg">DECOMP <input type="text" class="campo cel curto" data-wdec inputmode="decimal" value="${fmtDec(SIM.dec)}" aria-label="DECOMP médio de ${rot(SIM.mes)} (R$/MWh)"></label><span class="wpld-res"></span></div></div>`;
+  const L = dias(sub).slice(-14);
+  Q.grafico(corpo.querySelector(".wpld-g"), { xs: L.map(r => r.data), rotX: ddmm, h: 70, ml: 32, mr: 4, larguraRot: 52, titulo: `PLD ${SUBN[sub]} · 14 dias`, legTitulo: `${SUBN[sub]} · 14 dias`,
+    series: [{ nome: "PLD", cor: "var(--s1)", v: L.map(r => r.med), pontos: i => calculado(L[i].data) }, { nome: "DECOMP", cor: "var(--ink-2)", tipo: "degrau", v: L.map(r => r.dec) }], casas: 0, nt: 2, fmtY: v => n(v, 0),
+    clique: x => { const it = itemDia(sub, x); if (it) { Q.item(it); Q.abrirPainel(it.id); } } });
+  const caixa = corpo.querySelector(".wpld-res"), inp = corpo.querySelector("[data-wdec]");
+  const resSim = () => { const it = itemSim(SIM.mes, SIM.dec, SIM.jan), { R } = simular(SIM.mes, SIM.dec, SIM.jan), f = R.faixa_10_90;
+    caixa.innerHTML = `<span class="wpld-v" ${Q.item(it)}>→ <b>R$ ${n(R.pld_previsto, 1)}</b></span><small>${DIR[R.direcao]} ${sn(R.desvio, 1)} · faixa ${n(f[0], 0)}–${n(f[1], 0)}</small>`; };
+  const aplicar = () => { const v = Q.u.parseNum(inp.value); if (v == null || v <= 0) { inp.value = fmtDec(SIM.dec); return; } SIM.dec = Math.round(v * 100) / 100; resSim(); };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); aplicar(); inp.select(); } else if (e.key === "Escape") inp.value = fmtDec(SIM.dec); });
+  inp.addEventListener("change", aplicar);
+  corpo.querySelectorAll("[data-wmes]").forEach(b => b.onclick = () => { SIM.mes = b.dataset.wmes; corpo.querySelectorAll("[data-wmes]").forEach(z => z.setAttribute("aria-pressed", String(z === b))); inp.setAttribute("aria-label", `DECOMP médio de ${rot(SIM.mes)} (R$/MWh)`); resSim(); });
+  corpo.querySelectorAll("[data-wsub]").forEach(b => b.onclick = () => Q.selecionar(ctx.wid, { sub: b.dataset.wsub }, ctx.gp));
+  resSim();
+  const ms = meses(sub), m = ms[ms.length - 1];
+  ctx.pe({ quando: quando(), estado: Math.abs(m.delta) > 20 ? "alerta" : Math.abs(m.delta) > 10 ? "atencao" : "ok", estadoTxt: "Faixa: |desvio do mês| acima de 10 = atenção; acima de 20 = alerta",
+    nota: `desvio ${SUBN[sub]} ${rot(m.mes)} ${sn(m.delta, 1)}` });
+}
+const widgets = [{ id: "pld", nome: "PLD diário", tam: "P", ordem: 40, grupo: "azul", rota: "#risk/hoje", montar: widgetPLD }];
 function alertas() {
   const L = [], E = D.estado, dd = diasEntre(E.ultimo_deck, hojeIso());
   if (dd > 2) L.push({ id: "risk:semdeck", estado: "semdados", titulo: `Sem deck novo do DESSEM há ${dd} dias`, desde: E.gerado_em, prazo: 1, valor: Q.ausente("sem dado"), regra: "Sem dados: último deck com mais de 2 dias",
@@ -314,6 +318,6 @@ Q.registrar({
   carregar: () => Promise.all(K.map(k => Q.json(`risk_lab_dessem/${k}.json`).then(v => { D[k] = v; }))).then(() => { if (!window.ContaSimulador) throw new Error("Falta a conta do app: simulador_conta.js."); }),
   frescor: () => `<span class="fr-lbl">Último deck</span>${frHtml()}<span class="fr-lbl">rodada</span>${Q.frescor(D.estado.gerado_em, 7, "Rodada").html}`,
   abas: [{ id: "hoje", nome: "Hoje e mês", montar: abaHoje, chaves: ["nivel", "desvio"] }, { id: "simulador", nome: "Simulador", montar: abaSimulador, chaves: ["simular", "previsao"] }, { id: "desempenho", nome: "Desempenho", montar: abaDesempenho, chaves: ["backtest", "erro"] }],
-  blocos, alertas, comandos,
+  widgets, alertas, comandos,
 });
 })();

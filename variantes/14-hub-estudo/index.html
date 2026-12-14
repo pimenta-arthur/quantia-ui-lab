@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Variante 14 · Hub estudo. Interface nova, construída do zero, que aplica o estudo "Referências de terminal para o hub"
-     (reports/ e research_notes/): paleta de comando (Linear/Koyfin), teclado seguro, Mesa em auto grid com blocos stat
-     (Grafana), frescor do dado (Trayport), caixa de alertas própria, detalhe em camadas, seleção vinculada por cor, grade
-     produto × período no Mercado e modo parede. Dados e contas reais da variante 13 (lidos por caminho relativo, sem cópia);
-     Mercado e Research com dados fictícios. Explicação de cada padrão em README.md. -->
+     (reports/ e research_notes/): paleta de comando (Linear/Koyfin), teclado seguro, Mesa como espaço de widgets
+     interativos (entrada da curva do Pricing, Bandeiras, Mercado, PLD com simulador, Hidrologia, Research), frescor do dado (Trayport), caixa de alertas própria, detalhe em camadas, seleção vinculada por cor, grade
+     produto × período no Mercado e modo parede. INSPETOR (como o do terminal 08): coluna fixa à direita, ligada com I (no
+     celular, folha de baixo), com o switch Alertas · Detalhe (Shift I) lembrado por página: Mesa em Alertas (acompanhar; clique
+     num número = prévia flutuante com "fixar no inspetor"), funções em Detalhe (investigar; alerta novo = faixa no rodapé).
+     Opção "dividido" no menu Exibição do inspetor (Detalhe em cima, Alertas embaixo, divisor arrastável).
+     Dados e contas reais da variante 13 (lidos por caminho relativo, sem cópia); Mercado e Research com dados fictícios. Explicação de cada padrão em README.md. -->
 <title>Quantia · hub estudo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,16 +37,19 @@
     <header class="topo-movel" id="topo-movel">
       <button type="button" class="ico-btn" id="btn-menu" aria-label="Abrir a navegação"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
       <span class="topo-movel-tit" id="topo-movel-tit">Mesa</span>
-      <button type="button" class="ico-btn" id="btn-paleta-m" aria-label="Buscar ou executar"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></button>
+      <span class="topo-movel-d"><button type="button" class="ico-btn" data-insp-botao aria-pressed="false" aria-label="Inspetor: detalhe e alertas"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 9.5h13"/></svg></button>
+      <button type="button" class="ico-btn" id="btn-paleta-m" aria-label="Buscar ou executar"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg></button></span>
     </header>
     <main id="vista" tabindex="-1"></main>
   </div>
 </div>
 
-<!-- camadas flutuantes: dica (hover), prévia (Espaço), painel de detalhe (clique), edição da Mesa, paleta, ajuda, parede -->
+<!-- inspetor (I): coluna fixa à direita, ou folha de baixo no celular, com Alertas · Detalhe (Shift I) ou dividido -->
+<aside class="insp" id="insp" aria-label="Inspetor" hidden></aside>
+<button type="button" class="insp-botao" data-insp-botao aria-pressed="false" data-dica="Inspetor: detalhe e alertas sem sair da página · tecla I"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg><span>Inspetor</span><span class="badge vazio" data-contador></span><kbd>I</kbd></button>
+<!-- camadas flutuantes: dica (hover), prévia (Espaço ou clique com o inspetor em Alertas), edição da Mesa, paleta, ajuda, parede -->
 <div class="dica" id="dica" role="tooltip" hidden></div>
 <div class="peek" id="peek" role="dialog" aria-label="Prévia" hidden></div>
-<aside class="painel" id="painel" aria-label="Detalhe" hidden></aside>
 <aside class="painel edicao" id="edicao" aria-label="Personalizar a Mesa" hidden></aside>
 <div class="veu" id="veu" hidden></div>
 <div class="modal paleta" id="paleta" role="dialog" aria-label="Paleta de comando" hidden></div>

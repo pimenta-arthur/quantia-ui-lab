@@ -2,15 +2,16 @@
  *
  * Construída do zero a partir do estudo "Referências de terminal para o hub". Cada parte diz de qual referência veio:
  *   1. utilidades e números pt-BR            6. vínculo por cor (Koyfin) e mira compartilhada (Grafana)
- *   2. dados (fetch da variante 13)          7. gráficos em SVG (linha, faixa, degrau, barras, pilha) e sparkline
+ *   2. dados (fetch da variante 13)          7. gráficos em SVG (linha, faixa, degrau, barras, pilha)
  *   3. frescor do dado (Trayport)            8. rotas, navegação e telas de função
- *   4. itens e detalhe em camadas (Linear)   9. Mesa em auto grid (Grafana) · 10. caixa de alertas (Linear + Grafana)
- *   5. dica, prévia, painel, página          11. paleta e ajuda · 12. teclado seguro · 13. modo parede · 14. início
+ *   4. itens e detalhe em camadas (Linear)   9. Mesa de widgets (Koyfin + Grafana) · 10. caixa de alertas (Linear + Grafana)
+ *   5. dica, prévia, inspetor, página        11. paleta e ajuda · 12. teclado seguro · 13. modo parede · 14. início
  *
  * API para as funções (funcoes/<id>.js):
  *   Q.registrar({ id, codigo, nome, tecla, pergunta, icone, carregar(), abas:[{id, nome, montar(el, ctx)}],
- *                 blocos:[{id, titulo, subs?, calc(sel) → stat}], alertas() → [...], comandos() → [...] })
- *   stat = { valor, unidade?, delta?:{v, txt, bom:"sobe"|"desce"|null}, serie?:[], quando?:{data, prazo}, motivo?, estado?, item? }
+ *                 widgets:[{id, nome, tam:"P"|"M"|"G"|"GG", ordem, grupo?, rota?, montar(corpo, ctx)}], alertas() → [...], comandos() → [...] })
+ *   ctx do widget = { wid, gp, tam, el, acoes(html) → ações curtas do cabeçalho, pe({quando:{data, prazo, rotulo}, estado, estadoTxt, nota})
+ *                     → rodapé com o frescor e o estado, remontar() }; grupo definido = botão de vínculo por cor no cabeçalho
  *   Q.item(def) → atributos de um elemento com detalhe em camadas; def = { id, titulo, dica, valor, resumo, quando,
  *                 dados() → {colunas, linhas}, origem, grafico(el)?, rota? }
  */
@@ -108,7 +109,7 @@ Q.ausente = motivo => `<span class="ausente" data-dica="${esc(motivo)}">—</spa
 
 /* =====================================================================================================================
    4. ITENS · tudo que tem número clicável vira um item com quatro profundidades (Linear: peek → split → página)
-      hover = dica curta · Espaço = prévia flutuante · clique = painel lateral · Enter no painel = página inteira
+      hover = dica curta · Espaço = prévia flutuante · clique = inspetor (Detalhe) ou prévia completa (Alertas) · Enter = página
    ===================================================================================================================== */
 const ITENS = new Map();
 Q.item = def => { ITENS.set(def.id, def); return `data-item="${esc(def.id)}" tabindex="0"${def.dica ? ` data-dica="${esc(def.dica)}"` : ""}`; };
@@ -168,7 +169,7 @@ Q.regua = (el, o) => {
 };
 
 /* =====================================================================================================================
-   5. CAMADAS · dica, prévia (peek), painel de detalhe (recolhível) e página inteira
+   5. CAMADAS · dica, prévia (peek), inspetor (detalhe ou alertas) e página inteira
    ===================================================================================================================== */
 const DICA = () => $("#dica");
 let dicaT = null, dicaAlvo = null;
@@ -191,30 +192,39 @@ document.addEventListener("mouseover", e => {
 document.addEventListener("mouseout", e => { const a = e.target.closest("[data-dica], [data-dica-html]"); if (a && !a.contains(e.relatedTarget)) esconderDica(); });
 document.addEventListener("scroll", esconderDica, true);
 
-/* ---------- prévia (peek): Espaço com um item focado; setas/J/K percorrem e a prévia acompanha ---------- */
-const PEEK = { id: null };
-function abrirPeek(el) {
-  const def = ITENS.get(el.dataset.item); if (!def) return;
-  esconderDica();
-  const p = $("#peek"); PEEK.id = def.id; PEEK.el = el;
-  const resumo = valorDe(def, "resumo");
+/* ---------- prévia (peek): Espaço com um item focado (resumida) ou clique com o inspetor em Alertas (completa, com rolagem);
+   setas/J/K percorrem e a prévia acompanha; "Fixar no inspetor" troca o inspetor para Detalhe e mostra o item ---------- */
+const PEEK = { id: null, el: null, completo: false };
+const PTR = { x: 0, y: 0, t: 0 };
+document.addEventListener("pointerdown", e => { PTR.x = e.clientX; PTR.y = e.clientY; PTR.t = Date.now(); }, true);
+// âncora da prévia: o elemento do número ou, para cliques em gráficos (sem elemento), o ponto do clique
+const ancoraPonto = () => ({ getBoundingClientRect: () => ({ left: PTR.x, right: PTR.x, top: PTR.y, bottom: PTR.y, width: 0, height: 0 }) });
+function abrirPeek(el, completo = false, idForcado = null) {
+  const id = idForcado || (el && el.dataset ? el.dataset.item : null), def = ITENS.get(id); if (!def) return;
+  esconderDica(); fecharMenus();
+  if (PEEK.el && PEEK.el.classList) PEEK.el.classList.remove("em-peek");
+  const p = $("#peek"); PEEK.id = def.id; PEEK.el = el; PEEK.completo = completo;
+  const resumo = valorDe(def, "resumo"), origem = valorDe(def, "origem"), d = typeof def.dados === "function" ? def.dados() : def.dados;
+  p.classList.toggle("completo", completo);
   p.innerHTML = `<div class="peek-cab"><span class="peek-tit">${esc(def.titulo)}</span>${def.quando ? def.quando : ""}</div>
     ${def.valor ? `<div class="peek-val">${def.valor}</div>` : ""}
-    ${chavesHtml(valorDe(def, "chaves"), 3)}
-    ${resumo ? `<div class="peek-res">${resumo}</div>` : ""}
-    <div class="peek-graf"></div>
-    <div class="peek-pe"><span><kbd>Espaço</kbd> fecha</span><span><kbd>↑</kbd><kbd>↓</kbd> próximo</span><span><kbd>Enter</kbd> painel</span></div>`;
+    ${completo ? `<div class="peek-rola">${corpoDados(def, d, resumo)}${origem ? `<details class="peek-orig"><summary>Origem e cálculo</summary><div class="origem">${origem}</div></details>` : ""}</div>`
+      : `${chavesHtml(valorDe(def, "chaves"), 3)}${resumo ? `<div class="peek-res">${resumo}</div>` : ""}<div class="peek-graf"></div>`}
+    <div class="peek-pe"><button type="button" class="btn mini prim" data-pk="fixar" data-dica="Troca o inspetor para Detalhe e mostra este item · Enter">Fixar no inspetor</button>
+      <button type="button" class="btn mini" data-pk="pagina">Página inteira</button>
+      <span><kbd>Esc</kbd> fecha</span>${completo ? "" : `<span><kbd>↑</kbd><kbd>↓</kbd> próximo</span>`}</div>`;
   p.hidden = false;
-  if (def.grafico) { try { def.grafico($(".peek-graf", p)); } catch (e) { console.warn(e); } }
+  if (completo) posDados(p, def, "painel");
+  else if (def.grafico) { try { def.grafico($(".peek-graf", p)); } catch (e) { console.warn(e); } }
   const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, pw = p.offsetWidth, ph = p.offsetHeight;
   let x = r.right + 10, y = r.top;
   if (x + pw > W - 8) x = r.left - pw - 10;
   if (x < 8) { x = Math.max(8, Math.min(W - pw - 8, r.left)); y = r.bottom + 8; }
   if (y + ph > H - 8) y = Math.max(8, H - ph - 8);
   p.style.left = x + "px"; p.style.top = y + "px";
-  el.classList.add("em-peek");
+  if (el.classList) el.classList.add("em-peek");
 }
-function fecharPeek() { const p = $("#peek"); if (p) p.hidden = true; if (PEEK.el) PEEK.el.classList.remove("em-peek"); PEEK.id = null; PEEK.el = null; }
+function fecharPeek() { const p = $("#peek"); if (p) p.hidden = true; if (PEEK.el && PEEK.el.classList) PEEK.el.classList.remove("em-peek"); PEEK.id = null; PEEK.el = null; }
 Q.fecharPeek = fecharPeek;
 function itensVisiveis() { return $$("#vista [data-item]").filter(x => x.offsetParent !== null); }
 function moverFoco(el, passo) {
@@ -222,43 +232,107 @@ function moverFoco(el, passo) {
   if (alvo && alvo !== el) { alvo.focus({ preventScroll: false }); alvo.scrollIntoView({ block: "nearest" }); return alvo; }
   return el;
 }
+// fecha a prévia ao clicar fora dela (o clique no próprio número é tratado no clique do item: alterna)
+document.addEventListener("pointerdown", e => {
+  if (!PEEK.id || e.target.closest("#peek")) return;
+  if (PEEK.el && PEEK.el.contains && PEEK.el.contains(e.target)) return;
+  fecharPeek();
+}, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest("#peek [data-pk], #peek [data-acao=csv]"); if (!b) return;
+  const id = PEEK.id, def = ITENS.get(id); if (!def) return;
+  if (b.dataset.pk === "fixar") fixarItem(id);
+  else if (b.dataset.pk === "pagina") { fecharPeek(); abrirPagina(id); }
+  else { baixar(`${def.id.replace(/[^\w]+/g, "-")}.csv`, csvItem(def)); aviso("CSV exportado", def.titulo); }
+});
 
-/* ---------- painel lateral de detalhe (clique): abas "Dados" e "Origem e cálculo" (Grafana inspector), recolhível ---------- */
-const PAINEL = { id: null, aba: "dados", recolhido: false };
-function abrirPainel(id, aba) {
-  const def = ITENS.get(id); if (!def) return;
-  fecharPeek(); esconderDica(); fecharEdicao();
-  PAINEL.id = id; PAINEL.aba = aba || PAINEL.aba || "dados"; PAINEL.recolhido = false;
-  desenharPainel();
-  $$(".item-ativo").forEach(x => x.classList.remove("item-ativo"));
-  $$(`[data-item="${CSS.escape(id)}"]`).forEach(x => x.classList.add("item-ativo"));
+/* =====================================================================================================================
+   5b. INSPETOR (como o do terminal 08): coluna fixa à direita (≈ 380 px), ligada e desligada com I; no celular, folha que
+       sobe de baixo. Mostra DETALHE (o número clicado: Dados · Origem e cálculo · CSV) ou ALERTAS (a lista ao vivo).
+   - switch (única exibição): um por vez, Shift+I alterna; lembrado POR PÁGINA (Mesa começa em Alertas, funções em
+     Detalhe). Clicar num número SEMPRE mostra o item no inspetor e troca o switch para Detalhe; para voltar, clique em
+     Alertas. Em Detalhe, um alerta novo aparece numa faixa de uma linha no rodapé, que leva de volta a Alertas.
+     (O modo dividido e a prévia flutuante no clique foram testados e saíram por decisão do Arthur.)
+   ===================================================================================================================== */
+const CH_INSP = "quantia-14.inspetor";
+const movel = () => innerWidth <= 900;
+const INSP = (() => {
+  const s = ls.json(CH_INSP) || {}, lg = s.ligado && typeof s.ligado === "object" ? s.ligado : {};
+  return { ligado: { desk: typeof lg.desk === "boolean" ? lg.desk : true, movel: lg.movel === true },
+    exib: s.exib === "dividido" ? "dividido" : "switch", modos: s.modos && typeof s.modos === "object" && !Array.isArray(s.modos) ? s.modos : {},
+    frac: ok(s.frac) ? Math.max(0.2, Math.min(0.8, s.frac)) : 0.55,
+    id: null, aba: "dados", ctx: null, cursor: null, novos: 0, ultimo: null, recentes: new Set() };
+})();
+const salvarInsp = () => ls.setJson(CH_INSP, { ligado: INSP.ligado, exib: INSP.exib, modos: INSP.modos, frac: INSP.frac });
+const telaChave = () => { const t = rota().tela; return F[t] || ["mesa", "alertas", "item"].includes(t) ? t : "outra"; };
+const modoPadrao = t => t === "mesa" ? "alertas" : "detalhe";
+const modoInsp = () => { const t = telaChave(), m = INSP.modos[t]; return m === "alertas" || m === "detalhe" ? m : modoPadrao(t); };
+const inspLigado = () => movel() ? INSP.ligado.movel : INSP.ligado.desk;
+const inspVisivel = () => inspLigado() && !PAREDE.ativo;
+const dividido = () => false;   // o modo dividido saiu (o switch venceu na comparação)
+const mostraDetalhe = () => inspVisivel() && (dividido() || modoInsp() === "detalhe");
+const mostraAlertas = () => inspVisivel() && (dividido() || modoInsp() === "alertas");
+Q.INSP = INSP; Q.modoInsp = modoInsp;
+const ICO_INSP = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg>';
+const ICO_EXIB = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M3 8h10"/></svg>';
+const ICO_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
+
+function desenharInspetor() {
+  const el = $("#insp"); if (!el) return;
+  const vis = inspVisivel();
+  document.body.classList.toggle("com-insp", vis);
+  el.hidden = !vis;
+  $$("[data-insp-botao]").forEach(b => { b.setAttribute("aria-pressed", String(vis)); });
+  if (!vis) { el.innerHTML = ""; marcarAtivo(); return; }
+  const div = dividido(), modo = modoInsp(), nNao = contarNaoLidos();
+  el.classList.toggle("dividido", div);
+  el.innerHTML = `<div class="insp-cab">
+      ${div ? `<span class="insp-nome">Inspetor <small>dividido</small></span>`
+        : `<span class="seg mini insp-sw" role="tablist" aria-label="O que o inspetor mostra (Shift I alterna)">
+          <button type="button" role="tab" data-imodo="alertas" aria-selected="${modo === "alertas"}" data-dica="Acompanhar: a lista de alertas ao vivo · Shift I">Alertas<span class="badge${nNao ? "" : " vazio"}" data-contador>${nNao || ""}</span></button>
+          <button type="button" role="tab" data-imodo="detalhe" aria-selected="${modo === "detalhe"}" data-dica="Investigar: o detalhe do número clicado · Shift I">Detalhe</button></span>`}
+      <span class="insp-cab-d">
+        
+        <button type="button" class="ico-btn" data-iacao="desligar" data-dica="Desligar o inspetor · I" aria-label="Desligar o inspetor">${ICO_X}</button>
+      </span></div>
+    ${div ? `<div class="insp-div-box" style="grid-template-rows:minmax(0, ${INSP.frac}fr) 10px minmax(0, ${1 - INSP.frac}fr)"><section class="insp-det" id="insp-det" aria-label="Detalhe"></section>
+        <div class="insp-divisor" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="20" aria-valuemax="80" aria-valuenow="${Math.round(INSP.frac * 100)}" aria-label="Divisor entre Detalhe e Alertas (setas ajustam)" data-dica="Arraste para mudar a altura · setas ↑ ↓"><i></i></div>
+        <section class="insp-al" id="insp-al" aria-label="Alertas"></section></div>`
+      : modo === "alertas" ? `<section class="insp-al insp-unico" id="insp-al" aria-label="Alertas"></section>` : `<section class="insp-det insp-unico" id="insp-det" aria-label="Detalhe"></section>`}
+    <button type="button" class="insp-faixa" id="insp-faixa" hidden></button>`;
+  if (mostraDetalhe()) desenharDetalhe();
+  if (mostraAlertas()) desenharAlertasInsp();
+  desenharFaixa();
+  marcarAtivo();
 }
-function desenharPainel() {
-  const p = $("#painel"), def = ITENS.get(PAINEL.id); if (!def) return;
-  p.hidden = false; p.classList.toggle("recolhido", PAINEL.recolhido);
-  document.body.classList.add("com-painel");
-  if (PAINEL.recolhido) {
-    p.innerHTML = `<button type="button" class="painel-alca" data-acao="expandir" aria-label="Expandir o detalhe"><span>${esc(def.titulo)}</span></button>`;
+Q.desenharInspetor = desenharInspetor;
+function marcarAtivo() {
+  $$(".item-ativo").forEach(x => x.classList.remove("item-ativo"));
+  if (INSP.id && mostraDetalhe()) $$(`#vista [data-item="${CSS.escape(INSP.id)}"]`).forEach(x => x.classList.add("item-ativo"));
+}
+
+/* ---------- detalhe: o mesmo corpo rico de antes (Dados · Origem e cálculo · CSV · Enter = página) ---------- */
+function desenharDetalhe() {
+  const box = $("#insp-det"); if (!box) return;
+  const def = INSP.id ? ITENS.get(INSP.id) : null, sec = dividido() ? `<h3 class="insp-sec">Detalhe</h3>` : "";
+  if (!def) {
+    box.innerHTML = `${sec}<div class="insp-vazio"><p><b>Clique num número</b> da página para ver aqui o detalhe: os dados, a origem e o cálculo, e o CSV.</p>
+      <p class="fraco"><kbd>Espaço</kbd> num número focado mostra a prévia; <kbd>Enter</kbd> no detalhe abre a página inteira.</p></div>`;
     return;
   }
-  const d = typeof def.dados === "function" ? def.dados() : def.dados;
-  const resumo = valorDe(def, "resumo"), origem = valorDe(def, "origem");
-  p.innerHTML = `<div class="painel-cab">
-      <div class="painel-tit"><span class="painel-rot">Detalhe</span><h2>${esc(def.titulo)}</h2>${def.quando || ""}</div>
-      <div class="painel-acoes">
-        <button type="button" class="ico-btn" data-acao="pagina" data-dica="Abrir como página · Enter" aria-label="Abrir como página"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 8 8M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/></svg></button>
-        <button type="button" class="ico-btn" data-acao="recolher" data-dica="Recolher" aria-label="Recolher"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
-        <button type="button" class="ico-btn" data-acao="fechar" data-dica="Fechar · Esc" aria-label="Fechar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
-      </div></div>
+  const d = typeof def.dados === "function" ? def.dados() : def.dados, resumo = valorDe(def, "resumo"), origem = valorDe(def, "origem");
+  box.innerHTML = `${sec}<div class="painel-cab">
+      <div class="painel-tit">${dividido() ? "" : `<span class="painel-rot">Detalhe</span>`}<h2>${esc(def.titulo)}</h2>${def.quando || ""}</div>
+      <div class="painel-acoes"><button type="button" class="ico-btn" data-acao="pagina" data-dica="Abrir como página · Enter" aria-label="Abrir como página"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 8 8M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/></svg></button></div></div>
     ${def.valor ? `<div class="painel-val">${def.valor}</div>` : ""}
     <div class="seg painel-abas" role="tablist">
-      <button type="button" role="tab" data-paba="dados" aria-selected="${PAINEL.aba === "dados"}">Dados</button>
-      <button type="button" role="tab" data-paba="origem" aria-selected="${PAINEL.aba === "origem"}">Origem e cálculo</button>
+      <button type="button" role="tab" data-paba="dados" aria-selected="${INSP.aba === "dados"}">Dados</button>
+      <button type="button" role="tab" data-paba="origem" aria-selected="${INSP.aba === "origem"}">Origem e cálculo</button>
     </div>
-    <div class="painel-corpo">
-      ${PAINEL.aba === "dados" ? corpoDados(def, d, resumo) : `<div class="origem">${origem || "<p>Origem não descrita.</p>"}</div>`}
+    <div class="painel-corpo" tabindex="-1">
+      ${INSP.aba === "dados" ? corpoDados(def, d, resumo) : `<div class="origem">${origem || "<p>Origem não descrita.</p>"}</div>`}
     </div>`;
-  if (PAINEL.aba === "dados") posDados(p, def, "painel");
+  if (INSP.aba === "dados") posDados(box, def, "painel");
 }
 // o corpo da aba Dados: números-chave, resposta, gráfico, seções e a tabela principal com o CSV
 function corpoDados(def, d, resumo, pagina) {
@@ -273,30 +347,187 @@ function posDados(box, def, onde) {
   if (def.grafico) { try { def.grafico($(onde === "pagina" ? ".pg-graf" : ".painel-graf", box), onde); } catch (e) { console.warn(e); } }
   desenharSecoes(box, valorDe(def, "secoes"), onde);
 }
-function fecharPainel() {
-  const p = $("#painel"); if (!p) return; p.hidden = true; PAINEL.id = null; document.body.classList.remove("com-painel");
-  $$(".item-ativo").forEach(x => x.classList.remove("item-ativo"));
+
+/* ---------- o que um clique num número faz (a regra do switch) ----------
+   Decisão do Arthur: o clique SEMPRE mostra o item no inspetor, trocando o switch para Detalhe (e ligando o inspetor,
+   se estiver desligado). Para voltar aos alertas, um clique em "Alertas" no switch. Sem prévia flutuante no clique
+   (a prévia continua só na tecla Espaço, por escolha de quem usa). */
+function mostrarItem(id, el) {
+  if (!ITENS.has(id)) return;
+  esconderDica();
+  fixarItem(id);
 }
-Q.abrirPainel = abrirPainel; Q.fecharPainel = fecharPainel;
-document.addEventListener("click", e => {
-  const p = e.target.closest("#painel"); if (!p) return;
-  const ab = e.target.closest("[data-paba]"); if (ab) { PAINEL.aba = ab.dataset.paba; desenharPainel(); return; }
-  const a = e.target.closest("[data-acao]"); if (!a) return;
-  const def = ITENS.get(PAINEL.id);
-  if (a.dataset.acao === "fechar") fecharPainel();
-  else if (a.dataset.acao === "recolher") { PAINEL.recolhido = true; desenharPainel(); }
-  else if (a.dataset.acao === "expandir") { PAINEL.recolhido = false; desenharPainel(); }
-  else if (a.dataset.acao === "pagina") abrirPagina(PAINEL.id);
-  else if (a.dataset.acao === "csv" && def) { baixar(`${def.id.replace(/[^\w]+/g, "-")}.csv`, csvItem(def)); aviso("CSV exportado", def.titulo); }
-});
-function abrirPagina(id) { fecharPainel(); location.hash = "#item/" + encodeURIComponent(id); }
+function fixarItem(id, aba) {
+  if (!ITENS.has(id)) return;
+  fecharPeek(); fecharEdicao();
+  INSP.id = id; INSP.aba = aba || INSP.aba || "dados";
+  if (!dividido() && modoInsp() !== "detalhe") INSP.modos[telaChave()] = "detalhe";
+  if (!inspLigado()) INSP.ligado[movel() ? "movel" : "desk"] = true;
+  salvarInsp(); desenharInspetor();
+  const c = $("#insp-det .painel-corpo"); if (c) c.scrollTop = 0;
+}
+Q.mostrarItem = mostrarItem; Q.fixarItem = fixarItem;
+// compatível com as funções: Q.abrirPainel(id) segue a mesma regra do clique
+Q.abrirPainel = (id, aba) => { if (aba) INSP.aba = aba; mostrarItem(id, null); };
+Q.fecharPainel = () => fecharPeek();
+function abrirPagina(id) { fecharPeek(); location.hash = "#item/" + encodeURIComponent(id); }
 Q.abrirPagina = abrirPagina;
 
-/* clique em item → painel (sem roubar cliques de botões e campos dentro dele) */
+function ligarInsp(v) {
+  const k = movel() ? "movel" : "desk"; INSP.ligado[k] = v == null ? !INSP.ligado[k] : !!v; salvarInsp();
+  fecharPeek(); desenharInspetor();
+}
+function setModo(m) {
+  if (m !== "alertas" && m !== "detalhe") return;
+  INSP.modos[telaChave()] = m; if (m === "alertas") { INSP.novos = 0; INSP.ultimo = null; }
+  salvarInsp(); fecharPeek(); desenharInspetor();
+}
+function alternarModo() {
+  if (!inspLigado()) { ligarInsp(true); }
+  if (dividido()) { aviso("Inspetor dividido", "detalhe e alertas já estão à vista; o switch volta pelo menu Exibição"); return; }
+  setModo(modoInsp() === "alertas" ? "detalhe" : "alertas");
+}
+function setExib(x) { INSP.exib = x === "dividido" ? "dividido" : "switch"; if (dividido()) { INSP.novos = 0; } salvarInsp(); desenharInspetor(); }
+Q.ligarInsp = ligarInsp; Q.setModo = setModo; Q.setExib = setExib;
+
+/* ---------- alertas no inspetor: lista ao vivo, contexto, U e S ---------- */
+function horaAlerta(a) { if (!a.desde) return ""; const f = frescor(a.desde, 0); return f.hoje ? (hm(a.desde) || "hoje") : ddmm(a.desde); }
+function desenharAlertasInsp() {
+  const box = $("#insp-al"); if (!box) return;
+  const todos = alertasTodos();
+  if (INSP.ctx) { const a = todos.find(x => x.id === INSP.ctx); if (a) return ctxInsp(box, a); INSP.ctx = null; }
+  const L = todos.filter(a => !a.silencio), nNao = L.filter(a => !a.lido).length, nSil = todos.length - L.length;
+  const pronto = ORDEM.length && ORDEM.every(id => F[id].pronto);
+  // o cursor (alvo de U e S) é o alerta mais novo até o trader escolher outro na lista
+  if (!INSP.escolhido || !L.some(a => a.id === INSP.cursor)) { INSP.escolhido = false; INSP.cursor = L[0] ? L[0].id : null; }
+  const lista = $(".ia-lista", box), rolagem = lista ? lista.scrollTop : 0;
+  const focado = document.activeElement && box.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.ial : null;
+  box.innerHTML = `<div class="ia-cab"><h3 class="insp-sec">Alertas <span class="cnt">${nNao} não ${nNao === 1 ? "lido" : "lidos"}${nSil ? ` · ${nSil} ${nSil === 1 ? "silenciado" : "silenciados"}` : ""}</span></h3><a class="ia-caixa" href="#alertas" data-dica="A página de triagem completa · G A">abrir a caixa ›</a></div>
+    <div class="ia-lista" role="listbox" aria-label="Alertas ao vivo">${L.length ? L.map(linhaInsp).join("") : `<p class="fraco ia-vazio">${pronto ? "Nenhum alerta ativo." : "Avaliando as regras de alerta…"}</p>`}</div>
+    <div class="ia-pe"><span><kbd>U</kbd> lido</span><span><kbd>S</kbd> silenciar</span><span><kbd>Enter</kbd> contexto</span></div>`;
+  const nl = $(".ia-lista", box); if (nl) nl.scrollTop = rolagem;
+  if (focado) { const b = $(`.ia-lin[data-ial="${CSS.escape(focado)}"]`, box); if (b) b.focus({ preventScroll: true }); }
+}
+function linhaInsp(a) {
+  const sub = a.sub ? " · " + esc(a.sub === "SE" ? "SE/CO" : a.sub) : "";
+  return `<button type="button" class="ia-lin e-${a.estado}${a.lido ? "" : " nao-lido"}${INSP.recentes.has(a.id) ? " novo" : ""}" role="option" data-ial="${esc(a.id)}" aria-selected="${a.id === INSP.cursor}">
+    <span class="ia-l1"><span class="al-est e-${a.estado}" data-dica="${esc(ALE[a.estado].nome)}">${ALE[a.estado].ico}</span><span class="ia-hora">${esc(horaAlerta(a))}</span><span class="ia-func">${esc(F[a.func] ? F[a.func].nome : a.func)}${sub}${a.ficticio ? " · exemplo" : ""}</span></span>
+    <span class="al-tit">${esc(a.titulo)}</span></button>`;
+}
+function ctxInsp(box, a) {
+  const f = F[a.func], fr = a.desde ? frescor(a.desde, a.prazo || 0, "Avaliado") : null;
+  box.innerHTML = `<div class="ia-ctx">
+    <div class="ia-ctx-top"><button type="button" class="btn mini" data-iacao="voltar">← voltar aos alertas</button><a class="ia-caixa" href="#alertas/${encodeURIComponent(a.id)}">na caixa ›</a></div>
+    <div class="ctx-cab"><span class="al-est grande e-${a.estado}">${ALE[a.estado].ico}<span>${ALE[a.estado].nome}</span></span>${fr ? fr.html : ""}${a.ficticio ? `<span class="selo-fict mini">exemplo fictício</span>` : ""}</div>
+    <h2>${esc(a.titulo)}</h2>
+    ${a.valor ? `<div class="ctx-val">${a.valor}</div>` : ""}
+    <div class="ctx-graf"></div>
+    ${a.texto ? `<p class="ctx-txt">${a.texto}</p>` : ""}
+    <dl class="ctx-dl"><div><dt>Função</dt><dd>${esc(f ? f.nome : a.func)}</dd></div>${a.sub ? `<div><dt>Submercado</dt><dd>${esc(SUBN[a.sub] || a.sub)}</dd></div>` : ""}<div><dt>Regra</dt><dd>${esc(a.regra || "—")}</dd></div>${a.silencio ? `<div><dt>Silenciado até</dt><dd>${dh(a.silencio)}</dd></div>` : ""}</dl>
+    <div class="ctx-acoes"><button type="button" class="btn mini" data-iacao="lida">${a.lido ? "Não lida" : "Marcar lida"} <kbd>U</kbd></button>
+      <button type="button" class="btn mini" data-iacao="silenciar">${a.silencio ? "Silenciado" : "Silenciar"} <kbd>S</kbd></button>
+      ${a.rota ? `<a class="btn mini prim" href="${a.rota}" data-iacao="abrir">Abrir na função ›</a>` : ""}</div></div>`;
+  if (a.serie && a.serie.xs && a.serie.xs.length > 1) Q.grafico($(".ctx-graf", box), { xs: a.serie.xs, rotX: a.serie.rotX || (x => String(x)), h: 140, series: a.serie.series, refs: a.serie.refs, casas: a.serie.casas, titulo: a.titulo });
+}
+function abrirCtxInsp(id) { INSP.ctx = id; INSP.cursor = id; INSP.escolhido = true; desenharAlertasInsp(); const v = $("#insp-al [data-iacao=voltar]"); if (v) v.focus({ preventScroll: true }); }
+function voltarAlertas() { const id = INSP.ctx; INSP.ctx = null; desenharAlertasInsp(); const b = id && $(`#insp-al .ia-lin[data-ial="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }); }
+// alerta-alvo de U e S: a linha focada, o contexto aberto ou, com os alertas à vista, o cursor da lista
+function alertaAlvo(alvoEl) {
+  const lin = alvoEl && alvoEl.closest ? alvoEl.closest("#insp .ia-lin") : null; if (lin) return lin.dataset.ial;
+  if (!mostraAlertas()) return null;
+  return INSP.ctx || INSP.cursor;
+}
+// silenciar pelo inspetor: 1 hora · até amanhã · escolher (as quatro opções da caixa e data e hora livres)
+function menuSilencioInsp(id, ancora) {
+  fecharMenus();
+  const a = alertasTodos().find(x => x.id === id); if (!a) return;
+  const ag = new Date(), um = isoHora(new Date(ag.getTime() + 3600e3)), am = new Date(ag); am.setDate(ag.getDate() + 1); am.setHours(9, 0, 0, 0);
+  const curtas = [["1 hora", um], ["Até amanhã", isoHora(am)]];
+  const m = document.createElement("div"); m.className = "menu-sil flut"; m.setAttribute("role", "menu");
+  const pintar = escolher => {
+    m.innerHTML = `<span class="menu-rot">Silenciar “${esc(a.titulo.length > 46 ? a.titulo.slice(0, 45) + "…" : a.titulo)}” até (a regra continua avaliando)</span>` + (!escolher
+      ? `${curtas.map(([t, iso], i) => `<button type="button" role="menuitem" data-ate="${iso}"><kbd>${i + 1}</kbd>${t}<small>${dh(iso)}</small></button>`).join("")}<button type="button" role="menuitem" data-escolher><kbd>3</kbd>Escolher…<small>outra data e hora</small></button>`
+      : `${opcoesSilencio().map(([t, iso]) => `<button type="button" role="menuitem" data-ate="${iso}">${t}<small>${dh(iso)}</small></button>`).join("")}<label class="sil-livre"><span>Data e hora</span><input type="datetime-local" class="campo" value="${isoHora(new Date(ag.getTime() + 2 * 3600e3))}" min="${isoHora(ag)}"></label><button type="button" class="btn mini prim" data-livre>Silenciar</button>`)
+      + (a.silencio ? `<button type="button" role="menuitem" data-ate=""><kbd>0</kbd>Remover o silêncio</button>` : "");
+    const p = m.querySelector(escolher ? "input" : "button"); if (p) p.focus();
+  };
+  document.body.appendChild(m); pintar(false);
+  const r = ancora.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + "px";
+  m.style.top = Math.max(8, Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 4)) + "px";
+  MENU.aberto = { el: m, ancora, tecla: k => { if (k === "0" && a.silencio) { silenciar(id, null); return true; } if (k === "1" || k === "2") { silenciar(id, curtas[+k - 1][1]); return true; } if (k === "3") pintar(true); return false; } };
+  m.addEventListener("click", e => {
+    if (e.target.closest("[data-escolher]")) { pintar(true); return; }
+    if (e.target.closest("[data-livre]")) { const v = $("input", m).value; if (v) { fecharMenus(); silenciar(id, v.slice(0, 16)); } return; }
+    const b = e.target.closest("[data-ate]"); if (b) { fecharMenus(); silenciar(id, b.dataset.ate || null); }
+  });
+  m.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); e.stopPropagation(); const v = e.target.value; if (v) { fecharMenus(); silenciar(id, v.slice(0, 16)); } } });
+}
+// faixa de uma linha no rodapé (modo Detalhe): o alerta mais novo e quantos chegaram; clicada, troca para Alertas
+function desenharFaixa() {
+  const b = $("#insp-faixa"); if (!b) return;
+  const a = INSP.ultimo, mostra = !!a && INSP.novos > 0 && !dividido() && modoInsp() === "detalhe";
+  b.hidden = !mostra; if (!mostra) return;
+  b.className = `insp-faixa e-${a.estado}`;
+  b.innerHTML = `<span class="al-est e-${a.estado}">${ALE[a.estado].ico}</span><span class="ia-hora">${esc(horaAlerta(a))}</span><span class="if-tit">${esc(a.titulo)}</span><span class="if-n">· ${INSP.novos} ${INSP.novos === 1 ? "novo" : "novos"}</span>`;
+  b.setAttribute("data-dica", "Ver os alertas no inspetor · Shift I");
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("#insp"); if (!p) return;
+  const md = e.target.closest("[data-imodo]"); if (md) { setModo(md.dataset.imodo); return; }
+  if (e.target.closest("#insp-faixa")) { setModo("alertas"); return; }
+  const ab = e.target.closest("[data-paba]"); if (ab) { INSP.aba = ab.dataset.paba; desenharDetalhe(); return; }
+  const lin = e.target.closest(".ia-lin"); if (lin) { abrirCtxInsp(lin.dataset.ial); return; }
+  const it = e.target.closest("#insp-det [data-item]"); if (it && !e.target.closest("button:not([data-item]), a, input")) { fixarItem(it.dataset.item); return; }
+  const a = e.target.closest("[data-acao], [data-iacao]"); if (!a) return;
+  const k = a.dataset.acao || a.dataset.iacao, def = ITENS.get(INSP.id);
+  if (k === "pagina" && def) abrirPagina(INSP.id);
+  else if (k === "csv" && def) { baixar(`${def.id.replace(/[^\w]+/g, "-")}.csv`, csvItem(def)); aviso("CSV exportado", def.titulo); }
+  else if (k === "desligar") ligarInsp(false);
+  else if (k === "voltar") voltarAlertas();
+  else if (k === "lida" && INSP.ctx) alternarLida(INSP.ctx);
+  else if (k === "silenciar" && INSP.ctx) menuSilencioInsp(INSP.ctx, a);
+  else if (k === "abrir" && INSP.ctx) { if (!ALST.lidos[INSP.ctx]) { ALST.lidos[INSP.ctx] = isoHora(new Date()); salvarAl(); } }
+  else if (k === "exib") menuExib(a);
+});
+document.addEventListener("focusin", e => { const l = e.target.closest && e.target.closest("#insp .ia-lin"); if (l && INSP.cursor !== l.dataset.ial) { INSP.cursor = l.dataset.ial; INSP.escolhido = true; $$("#insp .ia-lin").forEach(x => x.setAttribute("aria-selected", String(x === l))); } });
+function menuExib(botao) {
+  fecharMenus();
+  const m = document.createElement("div"); m.className = "menu-grp menu-exib"; m.setAttribute("role", "menu");
+  m.innerHTML = `<span class="menu-rot">Exibição do inspetor</span>
+    <button type="button" role="menuitemradio" data-exib="switch" aria-pressed="${!dividido()}"><b>Switch</b><small>um por vez · Alertas ou Detalhe, lembrado por página (padrão)</small></button>
+    <button type="button" role="menuitemradio" data-exib="dividido" aria-pressed="${dividido()}"><b>Dividido</b><small>Detalhe em cima e Alertas embaixo, divisor arrastável</small></button>`;
+  document.body.appendChild(m);
+  const r = botao.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + "px";
+  m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + "px";
+  const fechar = ev => { if (ev && m.contains(ev.target) && !ev.target.closest("[data-exib]")) return; m.remove(); document.removeEventListener("click", fechar, true); };
+  m.addEventListener("click", ev => { const x = ev.target.closest("[data-exib]"); if (x) setExib(x.dataset.exib); });
+  setTimeout(() => document.addEventListener("click", fechar, true));
+}
+// divisor arrastável do modo dividido (altura lembrada; setas também ajustam)
+function aplicarFrac(f, guardar) {
+  INSP.frac = Math.max(0.2, Math.min(0.8, f));
+  const box = $("#insp .insp-div-box"); if (box) box.style.gridTemplateRows = `minmax(0, ${INSP.frac}fr) 10px minmax(0, ${1 - INSP.frac}fr)`;
+  const dv = $("#insp .insp-divisor"); if (dv) dv.setAttribute("aria-valuenow", Math.round(INSP.frac * 100));
+  if (guardar) salvarInsp();
+}
+document.addEventListener("pointerdown", e => {
+  const dv = e.target.closest("#insp .insp-divisor"); if (!dv) return;
+  e.preventDefault(); dv.setPointerCapture(e.pointerId); dv.classList.add("arrastando");
+  const box = dv.parentElement.getBoundingClientRect();
+  const mover = ev => aplicarFrac((ev.clientY - box.top) / box.height, false);
+  const soltar = () => { dv.classList.remove("arrastando"); dv.removeEventListener("pointermove", mover); dv.removeEventListener("pointerup", soltar); dv.removeEventListener("pointercancel", soltar); salvarInsp(); };
+  dv.addEventListener("pointermove", mover); dv.addEventListener("pointerup", soltar); dv.addEventListener("pointercancel", soltar);
+});
+let movelAntes = null;
+addEventListener("resize", () => { const m = movel(); if (movelAntes !== null && m !== movelAntes) desenharInspetor(); movelAntes = m; });
+
+/* clique em item → a regra do inspetor (sem roubar cliques de botões e campos dentro dele) */
 document.addEventListener("click", e => {
   const el = e.target.closest("#vista [data-item], #peek [data-item]");
   if (!el || e.target.closest("button, input, a, label, textarea, [data-sem-painel]") && !e.target.closest("button[data-item]")) return;
-  abrirPainel(el.dataset.item);
+  if (el.closest("#peek")) { abrirPeek(PEEK.el || ancoraPonto(), true, el.dataset.item); return; }
+  mostrarItem(el.dataset.item, el);
 });
 
 /* =====================================================================================================================
@@ -329,7 +560,7 @@ Q.setGrupo = (wid, g) => { VINC.de[wid] = g; salvarVinc(); };
 // botão do grupo (canto do cabeçalho, como na Koyfin) e menu das cores
 Q.botaoGrupo = (wid, grupoPadrao = null) => {
   const g = Q.grupoDe(wid, grupoPadrao), G = GRUPOS.find(x => x[0] === g);
-  return `<button type="button" class="grp ${g ? "com" : ""}" data-grupo="${esc(wid)}" data-gp="${grupoPadrao || ""}" style="--cg:${G ? G[2] : "transparent"}" data-dica="${G ? `Vinculado ao grupo ${G[1].toLowerCase()}: a seleção vale para todos os blocos dessa cor` : "Sem vínculo: clique para ligar a um grupo de cor"}" aria-label="Grupo de vínculo"><i></i></button>`;
+  return `<button type="button" class="grp ${g ? "com" : ""}" data-grupo="${esc(wid)}" data-gp="${grupoPadrao || ""}" style="--cg:${G ? G[2] : "transparent"}" data-dica="${G ? `Vinculado ao grupo ${G[1].toLowerCase()}: a seleção vale para todos os widgets e telas dessa cor` : "Sem vínculo: clique para ligar a um grupo de cor"}" aria-label="Grupo de vínculo"><i></i></button>`;
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-grupo]"); if (!b) return;
@@ -433,16 +664,6 @@ Q.grafico = function (el, o) {
   ro.observe(el);
   return c;
 };
-// sparkline de fundo (Grafana stat "Graph mode: Area")
-Q.spark = (vals, o = {}) => {
-  const v = (vals || []).filter(ok); if (v.length < 2) return "";
-  const w = 200, h = 50, mn = Math.min(...v, o.y0 ?? Infinity), mx = Math.max(...v), N = vals.length;
-  const x = i => (i / (N - 1)) * w, y = z => h - 3 - (h - 8) * ((z - mn) / ((mx - mn) || 1));
-  let d = "", ini = null, fim = null;
-  vals.forEach((z, i) => { if (!ok(z)) return; d += `${ini == null ? "M" : "L"}${x(i).toFixed(1)},${y(z).toFixed(1)}`; if (ini == null) ini = i; fim = i; });
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${x(fim).toFixed(1)},${h}L${x(ini).toFixed(1)},${h}Z" class="spark-a"/><path d="${d}" class="spark-l" vector-effect="non-scaling-stroke"/></svg>`;
-};
-
 /* =====================================================================================================================
    8. ROTAS, NAVEGAÇÃO E TELAS DE FUNÇÃO
    - barra lateral que recua (Linear 2026: navegação "alguns pontos mais apagada"); funções pelo nome, sem código à vista;
@@ -485,9 +706,9 @@ let TOKEN = 0;
 async function render() {
   const r = rota(), tk = ++TOKEN, v = $("#vista");
   fecharPeek(); esconderDica(); fecharMenus();
-  if (r.tela !== "item") fecharPainel();
+  if (INSP.ctx && r.tela === "alertas") INSP.ctx = null;
   $("#lateral").classList.remove("aberta"); $("#veu").hidden = !$("#paleta").hidden ? false : true;
-  desenharNav();
+  desenharNav(); desenharInspetor();
   $("#topo-movel-tit").textContent = nomeTela(r.tela);
   document.title = `${nomeTela(r.tela)} · Quantia · hub estudo`;
   Q.teclaTela = null;
@@ -502,6 +723,7 @@ async function render() {
     else { v.innerHTML = `<div class="cab"><h1>Tela não encontrada</h1></div><p><a href="#mesa">Voltar para a Mesa</a></p>`; }
   } catch (e) { console.error(e); if (tk === TOKEN) v.insertAdjacentHTML("beforeend", `<div class="erro">Erro ao montar a tela: ${esc(e.message)}</div>`); }
   if (PAREDE.ativo) document.body.classList.add("parede");
+  if (tk === TOKEN) marcarAtivo();
 }
 Q.render = render;
 function rerender() { render(); }
@@ -528,10 +750,12 @@ async function renderFuncao(v, f, abaId, tk) {
 async function garantirItem(id) {
   if (ITENS.has(id)) return true;
   const fid = id.split(":")[0], f = F[fid];
-  if (fid === "mesa") { const d = document.createElement("div"); await preencherTodos(d, true); return ITENS.has(id); }
   if (!f) return false;
   await f.carregar();
-  for (const a of f.abas) { const d = document.createElement("div"); d.style.display = "none"; document.body.appendChild(d); try { await a.montar(d, { id: fid, aba: a.id, el: d, remontar() { } }); } catch (e) { } d.remove(); if (ITENS.has(id)) return true; }
+  const oculto = () => { const d = document.createElement("div"); d.style.display = "none"; document.body.appendChild(d); return d; };
+  for (const a of f.abas) { const d = oculto(); try { await a.montar(d, { id: fid, aba: a.id, el: d, remontar() { } }); } catch (e) { } d.remove(); if (ITENS.has(id)) return true; }
+  // itens que só existem nos widgets da Mesa (ex.: a diferença mercado × research)
+  for (const w of f.widgets || []) { const d = oculto(); try { w.montar(d, { wid: "oculto:" + w.id, gp: null, el: d, tam: w.tam, id: w.id, acoes() { }, pe() { }, remontar() { } }); } catch (e) { } d.remove(); if (ITENS.has(id)) return true; }
   return ITENS.has(id);
 }
 async function renderPagina(v, id, tk) {
@@ -555,105 +779,135 @@ async function renderPagina(v, id, tk) {
 }
 
 /* =====================================================================================================================
-   9. MESA EM AUTO GRID (Grafana dynamic dashboards: máximo de colunas, largura mínima, altura de linha; ocultar sem dado)
-      blocos "stat": valor, sparkline de fundo, Δ com ▲▼ (cor invertível), horário do dado e estado num filete lateral
+   9. MESA DE WIDGETS · a tela principal do trader: cada função vira UM widget interativo (Koyfin: widgets com grupo de
+      cor; Grafana: grade de 12 colunas, rodapé com o estado). Detalhe sempre na página da própria função ("abrir ›").
+      - grade de 12 colunas (8 ou 16 em Personalizar); tamanhos P 3 · M 4 · G 6 · GG 8 colunas;
+      - widget = cabeçalho de uma linha (vínculo por cor, nome, atalho, ações curtas, "abrir ›") + corpo interativo +
+        rodapé com o frescor do dado e o estado (Normal, Atenção, Alerta, Sem dados) num filete lateral;
+      - clique num número = o mesmo detalhe em camadas das telas (dica, Espaço, inspetor ou prévia, Enter = página);
+      - o widget "Alertas" saiu: o inspetor (I) mostra a lista ao vivo.
    ===================================================================================================================== */
 const CH_MESA = "quantia-14.mesa";
-const MESA_PAD = { cols: 3, altura: "padrao", ordem: null, ocultos: [], ocultarSemDado: false };
-const MESA_ST = (() => { const s = ls.json(CH_MESA) || {}; return { atual: { ...MESA_PAD, ...(s.atual || {}) }, layouts: Array.isArray(s.layouts) ? s.layouts : [], ativo: s.ativo || null }; })();
-const salvarMesa = () => ls.setJson(CH_MESA, MESA_ST);
+const TAMS = { P: 3, M: 4, G: 6, GG: 8 }, NOME_TAM = { P: "pequeno", M: "médio", G: "grande", GG: "muito grande" };
+const COLS = [8, 12, 16];
+const copia = o => JSON.parse(JSON.stringify(o));
+const MESA_PAD = { v: 2, cols: 12, ordem: null, ocultos: [], tam: {} };
+// o widget "Alertas" saiu da Mesa (o inspetor cumpre o papel): tira o id dos layouts salvos sem erro
+const ID_AL = "casca.alertas";
+function tirarWidgetAlertas(cfg) {
+  if (!cfg || typeof cfg !== "object") return { tinha: false, visivel: false };
+  const oc = Array.isArray(cfg.ocultos) ? cfg.ocultos : [], or = Array.isArray(cfg.ordem) ? cfg.ordem : [], tm = cfg.tam && typeof cfg.tam === "object" ? cfg.tam : {};
+  const tinha = oc.includes(ID_AL) || or.includes(ID_AL) || ID_AL in tm, visivel = tinha && !oc.includes(ID_AL);
+  if (Array.isArray(cfg.ocultos)) cfg.ocultos = oc.filter(x => x !== ID_AL);
+  if (Array.isArray(cfg.ordem)) cfg.ordem = or.filter(x => x !== ID_AL);
+  if (cfg.tam && typeof cfg.tam === "object") delete cfg.tam[ID_AL];
+  return { tinha, visivel };
+}
+const cfgValida = c => !!c && c.v === 2 && COLS.includes(c.cols) && Array.isArray(c.ocultos) && !!c.tam && typeof c.tam === "object" && !Array.isArray(c.tam) && (c.ordem == null || Array.isArray(c.ordem));
+// formato antigo (blocos stat: 2 a 4 colunas, altura, "ocultar sem dado") → volta ao padrão novo, sem erro e sem perder os nomes
+const MESA_ST = (() => {
+  const s = ls.json(CH_MESA) || {}, antigo = !!s.atual && !cfgValida(s.atual);
+  const layouts = (Array.isArray(s.layouts) ? s.layouts : []).filter(l => l && typeof l.nome === "string" && !(l.auto && !cfgValida(l.cfg)))
+    .map(l => cfgValida(l.cfg) ? l : { nome: l.nome, salvo_em: l.salvo_em || null, cfg: copia(MESA_PAD), migrado: true });
+  const migrou = antigo || layouts.some(l => l.migrado && !(s.layouts || []).some(x => x && x.migrado && x.nome === l.nome));
+  const st = { atual: cfgValida(s.atual) ? { ...copia(MESA_PAD), ...s.atual } : copia(MESA_PAD), layouts, ativo: antigo ? null : s.ativo || null, migrou };
+  const tirados = [tirarWidgetAlertas(st.atual), ...st.layouts.map(l => tirarWidgetAlertas(l.cfg))];
+  st.alertasSaiu = tirados[0].visivel;
+  if (migrou || tirados.some(t => t.tinha)) ls.setJson(CH_MESA, { atual: st.atual, layouts: st.layouts, ativo: st.ativo });
+  return st;
+})();
+const salvarMesa = () => ls.setJson(CH_MESA, { atual: MESA_ST.atual, layouts: MESA_ST.layouts, ativo: MESA_ST.ativo });
 const ESTADOS = { ok: "Normal", atencao: "Atenção", alerta: "Alerta", semdados: "Sem dados" };
 Q.ESTADOS = ESTADOS;
-function todosBlocos() {
+function todosWidgets() {
   const L = [];
-  ORDEM.forEach(fid => (F[fid].blocos || []).forEach(b => L.push({ ...b, id: fid + "." + b.id, fid })));
-  L.splice(Math.min(L.length, 4), 0, { id: "casca.alertas", fid: null, titulo: "Alertas por estado", nome: "Caixa de alertas" });
-  return L;
+  ORDEM.forEach(fid => (F[fid].widgets || []).forEach(w => L.push({ ...w, id: fid + "." + w.id, fid, rota: w.rota || "#" + fid })));
+  return L.sort((a, b) => (a.ordem ?? 50) - (b.ordem ?? 50));
 }
-function ordemBlocos() {
-  const L = todosBlocos(), ids = L.map(b => b.id), o = (MESA_ST.atual.ordem || []).filter(id => ids.includes(id));
-  return [...o, ...ids.filter(id => !o.includes(id))].map(id => L.find(b => b.id === id));
+function ordemWidgets() {
+  const L = todosWidgets(), ids = L.map(w => w.id), o = (MESA_ST.atual.ordem || []).filter(id => ids.includes(id));
+  return [...o, ...ids.filter(id => !o.includes(id))].map(id => L.find(w => w.id === id));
 }
+const tamDe = w => (TAMS[MESA_ST.atual.tam[w.id]] ? MESA_ST.atual.tam[w.id] : w.tam || "M");
+const spanDe = w => Math.min(TAMS[tamDe(w)], MESA_ST.atual.cols);
 async function renderMesa(v, tk) {
-  const cfg = MESA_ST.atual, hoje = HOJE.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-  v.innerHTML = `<header class="cab"><div class="cab-l"><h1>Mesa</h1><p class="perg">${esc(hoje)}${MESA_ST.ativo ? ` · layout <b>${esc(MESA_ST.ativo)}</b>` : ""} · <span id="mesa-nota"></span></p></div>
-      <div class="cab-r">${MESA_ST.layouts.filter(l => !l.auto).length ? `<span class="seg mini" role="group" aria-label="Layouts salvos">${MESA_ST.layouts.filter(l => !l.auto).slice(0, 4).map(l => `<button type="button" data-layout="${esc(l.nome)}" aria-pressed="${MESA_ST.ativo === l.nome}">${esc(l.nome)}</button>`).join("")}</span>` : ""}
-        <button type="button" class="btn" id="btn-pers" data-dica="Colunas, altura, blocos e layouts salvos · tecla E">Personalizar <kbd>E</kbd></button></div></header>
-    <div class="mesa" id="mesa" style="--cols:${cfg.cols}" data-altura="${cfg.altura}"></div>`;
+  const hoje = HOJE.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }), salvos = MESA_ST.layouts.filter(l => !l.auto);
+  v.innerHTML = `<header class="cab mesa-cab"><div class="cab-l"><h1>Mesa</h1><p class="perg">${esc(hoje)}${MESA_ST.ativo ? ` · layout <b>${esc(MESA_ST.ativo)}</b>` : ""} · <span id="mesa-nota"></span></p></div>
+      <div class="cab-r">${salvos.length ? `<span class="seg mini" role="group" aria-label="Layouts salvos">${salvos.slice(0, 4).map(l => `<button type="button" data-layout="${esc(l.nome)}" aria-pressed="${MESA_ST.ativo === l.nome}">${esc(l.nome)}</button>`).join("")}</span>` : ""}
+        <button type="button" class="btn" id="btn-pers" data-dica="Widgets, tamanhos, colunas da grade e layouts salvos · tecla E">Personalizar <kbd>E</kbd></button></div></header>
+    <div class="mesa-caixa"><div class="mesa" id="mesa-grade"></div></div>`;
   $("#btn-pers").onclick = abrirEdicao;
   $$("[data-layout]", v).forEach(b => b.onclick = () => usarLayout(b.dataset.layout));
-  await preencherTodos($("#mesa"), false, tk);
+  await montarWidgets($("#mesa-grade"), tk);
+  if (MESA_ST.migrou && tk === TOKEN) { MESA_ST.migrou = false; aviso("Mesa em widgets", "o layout salvo no formato antigo (blocos) voltou ao padrão novo"); }
+  if (MESA_ST.alertasSaiu && tk === TOKEN) { MESA_ST.alertasSaiu = false; aviso("O widget de Alertas saiu da Mesa", "os alertas ficam no inspetor, à direita (tecla I)"); }
+  marcarAtivo();
 }
-async function preencherTodos(box, oculto, tk) {
-  const cfg = MESA_ST.atual, blocos = ordemBlocos().filter(b => !cfg.ocultos.includes(b.id));
-  box.innerHTML = blocos.map(b => `<article class="stat carregando-bloco" data-bloco="${esc(b.id)}"><header class="stat-cab"><span class="stat-tit">${esc(b.titulo)}</span></header><div class="stat-val esq"></div></article>`).join("");
-  await Promise.all(blocos.map(async b => {
-    const el = box.querySelector(`[data-bloco="${CSS.escape(b.id)}"]`);
-    try { if (b.fid) await F[b.fid].carregar(); } catch (e) { el.outerHTML = statErro(b, e); return; }
+async function montarWidgets(box, tk) {
+  const cfg = MESA_ST.atual, L = ordemWidgets().filter(w => !cfg.ocultos.includes(w.id));
+  box.style.setProperty("--cols", cfg.cols);
+  box.innerHTML = L.length ? L.map(cascaWidget).join("") : `<p class="fraco mesa-vazia">Nenhum widget visível. Personalizar (tecla E) mostra os widgets.</p>`;
+  await Promise.all(L.map(async w => {
+    const el = box.querySelector(`[data-wg="${CSS.escape(w.id)}"]`); if (!el) return;
+    try { if (w.fid) await F[w.fid].carregar(); } catch (e) { erroWidget(el, e); return; }
     if (tk != null && tk !== TOKEN) return;
-    preencherBloco(el, b);
+    if (el.isConnected) montarWidget(el, w);
   }));
   notaMesa();
 }
 function notaMesa() {
   const nota = $("#mesa-nota"); if (!nota) return;
-  const ocultos = $$("#mesa .stat.sem-dado-oculto").length, tot = $$("#mesa .stat").length;
-  nota.innerHTML = `${tot - ocultos} blocos${ocultos ? ` · ${ocultos} ${ocultos === 1 ? "oculto" : "ocultos"} por falta de dado` : ""}`;
+  const vis = $$("#mesa-grade .wg").length, oc = MESA_ST.atual.ocultos.filter(id => todosWidgets().some(w => w.id === id)).length;
+  nota.innerHTML = `${vis} widgets${oc ? ` · ${oc} ${oc === 1 ? "oculto" : "ocultos"} em Personalizar` : ""}`;
 }
-function statErro(b, e) { return `<article class="stat est-semdados" data-bloco="${esc(b.id)}"><header class="stat-cab"><span class="stat-tit">${esc(b.titulo)}</span></header><div class="stat-val">${Q.ausente(e.message)}</div><p class="stat-motivo">${esc(e.message)}</p></article>`; }
-function preencherBloco(el, b) {
-  if (b.id === "casca.alertas") return blocoAlertas(el);
-  const wid = "mesa:" + b.id, gp = b.grupo || null;
-  const sel = Q.selecao(wid, b.padrao || {}, gp);
-  let st; try { st = b.calc(sel) || {}; } catch (e) { console.error(e); st = { motivo: "Erro no cálculo: " + e.message }; }
-  const sem = st.valor == null;
-  const estado = sem ? "semdados" : st.estado || "ok";
-  const d = st.delta, cls = !d || !ok(d.v) ? "" : !d.bom ? "neutro" : (d.v > 0) === (d.bom === "sobe") ? "bom" : "ruim";
-  const fr = st.quando ? frescor(st.quando.data, st.quando.prazo || 0, st.quando.rotulo || "Dado") : null;
-  const itemDef = st.item ? { ...st.item, quando: st.item.quando || (fr ? fr.html : "") } : { id: "mesa:" + b.id, titulo: b.titulo, valor: sem ? Q.ausente(st.motivo || "") : st.valor, resumo: st.motivo || st.resumo || "", quando: fr ? fr.html : "", origem: st.origem || "", rota: b.rota };
-  const attrs = Q.item(itemDef);
-  const novo = document.createElement("div");
-  novo.innerHTML = `<article class="stat est-${estado} ${sem ? "sem-dado" : ""} ${fr && fr.velho ? "velho" : ""} ${sem && MESA_ST.atual.ocultarSemDado ? "sem-dado-oculto" : ""}" data-bloco="${esc(b.id)}" ${attrs}>
-    ${st.serie && !sem ? Q.spark(st.serie, st.sparkOpc) : ""}
-    <header class="stat-cab">${b.subs || b.grupo ? Q.botaoGrupo(wid, gp) : ""}<span class="stat-tit">${esc(st.titulo || b.titulo)}</span>${b.subs ? Q.seletor(wid, "sub", b.subs, st.sub || sel.sub, "Submercado") : ""}${b.fid && F[b.fid].ficticio ? `<span class="selo-fict mini" data-dica="Dados fictícios: não existe no app">exemplo</span>` : ""}</header>
-    <div class="stat-val">${sem ? `<span class="ausente">—</span>` : `${st.valor}${st.unidade ? `<span class="stat-un">${esc(st.unidade)}</span>` : ""}`}</div>
-    ${sem ? `<p class="stat-motivo">${esc(st.motivo || "Sem dado")}</p>` : d ? `<p class="stat-delta ${cls}"><span class="seta">${seta(d.v)}</span> ${d.txt}</p>` : st.apoio ? `<p class="stat-delta neutro">${st.apoio}</p>` : `<p class="stat-delta"></p>`}
-    <footer class="stat-pe">${fr ? fr.html : `<span class="fr sem">sem data</span>`}<span class="estado e-${estado}" data-dica="${esc(st.estadoTxt || ESTADOS[estado])}"><i></i>${ESTADOS[estado]}</span></footer>
-  </article>`;
-  const art = novo.firstElementChild;
-  el.replaceWith(art);
-  if (b.subs || b.grupo) Q.ouvirVinculo(wid, art, () => { const atual = document.querySelector(`#mesa [data-bloco="${CSS.escape(b.id)}"], [data-bloco="${CSS.escape(b.id)}"]`); if (atual) { preencherBloco(atual, b); notaMesa(); } }, gp);
+function cascaWidget(w) {
+  const f = w.fid ? F[w.fid] : null, tecla = f ? String(f.tecla) : "A";
+  return `<article class="wg" data-wg="${esc(w.id)}" data-tam="${tamDe(w)}" style="--s:${spanDe(w)}" aria-label="${esc(w.nome)}">
+    <header class="wg-cab"><span class="wg-grp"></span><h2 class="wg-tit">${esc(w.nome)}</h2>
+      <kbd class="wg-k" data-dica="${f ? `${esc(f.nome)}: tecla ${tecla} ou G ${tecla}, fora dos campos` : "Caixa de alertas: tecla A ou G A"}">${f ? tecla : "A"}</kbd>
+      ${f && f.ficticio ? `<span class="selo-fict mini" data-dica="${esc(f.nome)} não existe no app: dados gerados no navegador, com semente fixa">dados fictícios</span>` : ""}
+      <span class="wg-acoes"></span><a class="wg-abrir" href="${esc(w.rota)}" data-dica="Abrir a página ${f ? "de " + esc(f.nome) : "da caixa de alertas"} para o detalhe completo">abrir ›</a></header>
+    <div class="wg-corpo"><div class="wg-esq"></div><div class="wg-esq curta"></div></div>
+    <footer class="wg-pe"></footer></article>`;
 }
-function blocoAlertas(el) {
-  const L = alertasAtivos(), cont = { disparado: 0, pendente: 0, recuperando: 0, semdados: 0 };
-  L.forEach(a => { cont[a.estado] = (cont[a.estado] || 0) + 1; });
-  const art = document.createElement("article");
-  art.className = `stat est-${cont.disparado ? "alerta" : cont.pendente ? "atencao" : "ok"}`; art.dataset.bloco = "casca.alertas";
-  art.innerHTML = `<header class="stat-cab"><span class="stat-tit">Caixa de alertas</span><a class="stat-link" href="#alertas" data-dica="Abrir a caixa · G A">abrir</a></header>
-    <div class="al-mini">${Object.keys(ALE).map(k => `<a href="#alertas" class="al-mini-it e-${k}">${ALE[k].ico}<b>${cont[k] || 0}</b><span>${ALE[k].nome}</span></a>`).join("")}</div>
-    <footer class="stat-pe"><span class="fr novo">${contarNaoLidos()} não lidos</span><span class="estado e-${cont.disparado ? "alerta" : "ok"}"><i></i>${cont.disparado ? "Alerta" : "Normal"}</span></footer>`;
-  el.replaceWith(art);
+function montarWidget(el, w) {
+  const wid = "mesa:" + w.id, gp = w.grupo || null, corpo = $(".wg-corpo", el), acoes = $(".wg-acoes", el), pe = $(".wg-pe", el);
+  $(".wg-grp", el).innerHTML = w.grupo !== undefined ? Q.botaoGrupo(wid, gp) : "";
+  const ctx = { wid, gp, el, tam: tamDe(w), id: w.id, acoes: html => { acoes.innerHTML = html || ""; }, pe: o => rodapeWidget(el, pe, o), remontar: () => montarWidget(el, w) };
+  acoes.innerHTML = "";
+  try { corpo.innerHTML = ""; w.montar(corpo, ctx); } catch (e) { console.error(e); erroWidget(el, e); }
+  if (w.grupo !== undefined) Q.ouvirVinculo(wid, el, () => { if (el.isConnected) montarWidget(el, w); }, gp);
 }
-
+function rodapeWidget(el, pe, o = {}) {
+  const fr = o.quando ? frescor(o.quando.data, o.quando.prazo || 0, o.quando.rotulo || "Dado") : null, est = o.estado || "ok";
+  ["ok", "atencao", "alerta", "semdados"].forEach(k => el.classList.toggle("est-" + k, k === est));
+  el.classList.toggle("velho", !!(fr && fr.velho));
+  pe.innerHTML = `${fr ? fr.html : `<span class="fr sem">sem data</span>`}${o.nota ? `<span class="wg-nota">${o.nota}</span>` : ""}<span class="estado e-${est}" data-dica="${esc(o.estadoTxt || ESTADOS[est])}"><i></i>${ESTADOS[est]}</span>`;
+}
+function erroWidget(el, e) {
+  const c = $(".wg-corpo", el); if (c) c.innerHTML = `<p class="wg-erro">${Q.ausente(e.message)} ${esc(e.message)}</p>`;
+  const p = $(".wg-pe", el); if (p) rodapeWidget(el, p, { estado: "semdados", estadoTxt: "Sem dados: " + e.message });
+}
 /* ---------- personalizar: painel lateral contextual (Grafana), sem sair da Mesa ---------- */
 function abrirEdicao() {
   if (rota().tela !== "mesa") { Q.ir("#mesa"); setTimeout(abrirEdicao, 300); return; }
-  fecharPainel(); fecharPeek();
-  const e = $("#edicao"), cfg = MESA_ST.atual, L = ordemBlocos(), pc = paredeCfg();
+  fecharPeek();
+  const e = $("#edicao"), cfg = MESA_ST.atual, L = ordemWidgets(), pc = paredeCfg();
   e.hidden = false; document.body.classList.add("com-painel");
   const telas = [["mesa", "Mesa"], ["alertas", "Caixa de alertas"], ...ORDEM.map(id => [id, F[id].nome])];
+  const visiveis = c => todosWidgets().filter(w => !c.ocultos.includes(w.id)).length;
   e.innerHTML = `<div class="painel-cab"><div class="painel-tit"><span class="painel-rot">Mesa</span><h2>Personalizar</h2></div>
       <div class="painel-acoes"><button type="button" class="ico-btn" data-ed="fechar" data-dica="Fechar · Esc" aria-label="Fechar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div></div>
     <div class="painel-corpo ed">
-      <section><h3>Colunas no máximo</h3><span class="seg">${[2, 3, 4].map(c => `<button type="button" data-ed="cols" data-v="${c}" aria-pressed="${cfg.cols === c}">${c}</button>`).join("")}</span>
-        <p class="fraco">Os blocos têm largura mínima de 230 px: em telas estreitas a grade usa menos colunas sozinha.</p></section>
-      <section><h3>Altura dos blocos</h3><span class="seg">${[["curta", "Curta"], ["padrao", "Padrão"], ["alta", "Alta"]].map(([v, t]) => `<button type="button" data-ed="altura" data-v="${v}" aria-pressed="${cfg.altura === v}">${t}</button>`).join("")}</span></section>
-      <section><label class="chave"><input type="checkbox" data-ed="semdado" ${cfg.ocultarSemDado ? "checked" : ""}><span>Ocultar blocos sem dado</span></label><p class="fraco">Como a regra "No data" do Grafana: o bloco some enquanto o dado não existir (ex.: Pricing sem curva do SE).</p></section>
-      <section><h3>Blocos</h3><ul class="ed-lista">${L.map((b, i) => `<li><label class="chave"><input type="checkbox" data-ed="mostrar" data-v="${esc(b.id)}" ${cfg.ocultos.includes(b.id) ? "" : "checked"}><span>${esc(b.titulo)}<small>${esc(b.fid ? F[b.fid].nome : "Casca")}</small></span></label>
-          <span class="ed-ord"><button type="button" class="ico-btn" data-ed="sobe" data-v="${esc(b.id)}" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button type="button" class="ico-btn" data-ed="desce" data-v="${esc(b.id)}" ${i === L.length - 1 ? "disabled" : ""} aria-label="Descer">↓</button></span></li>`).join("")}</ul></section>
+      <section><h3>Widgets</h3><p class="fraco ed-topo">Mostrar ou esconder, ordenar e o tamanho de cada um: P 3, M 4, G 6 e GG 8 colunas da grade.</p>
+        <ul class="ed-lista ed-wg">${L.map((w, i) => `<li><label class="chave"><input type="checkbox" data-ed="mostrar" data-v="${esc(w.id)}" ${cfg.ocultos.includes(w.id) ? "" : "checked"}><span>${esc(w.nome)}<small>${esc(w.fid ? F[w.fid].nome : "Casca")}${w.opcional ? " · opcional" : ""}</small></span></label>
+          <span class="ed-ord"><span class="seg mini" role="group" aria-label="Tamanho de ${esc(w.nome)}">${Object.keys(TAMS).map(t => `<button type="button" data-ed="tam" data-w="${esc(w.id)}" data-v="${t}" aria-pressed="${tamDe(w) === t}" data-dica="${NOME_TAM[t]}: ${TAMS[t]} colunas">${t}</button>`).join("")}</span>
+            <button type="button" class="ico-btn" data-ed="sobe" data-v="${esc(w.id)}" ${i === 0 ? "disabled" : ""} aria-label="Subir ${esc(w.nome)}">↑</button><button type="button" class="ico-btn" data-ed="desce" data-v="${esc(w.id)}" ${i === L.length - 1 ? "disabled" : ""} aria-label="Descer ${esc(w.nome)}">↓</button></span></li>`).join("")}</ul></section>
+      <section><h3>Colunas da grade</h3><span class="seg">${COLS.map(c => `<button type="button" data-ed="cols" data-v="${c}" aria-pressed="${cfg.cols === c}">${c}</button>`).join("")}</span>
+        <p class="fraco">12 é o padrão (cabe em 1600 × 950). Com 16, mais widgets por linha numa tela larga; com 8, cada um fica mais largo. Em telas estreitas a grade passa a 2 colunas e, no celular, a uma.</p></section>
       <section><h3>Layouts salvos</h3>
         <div class="ed-salvar"><input type="text" id="ed-nome" placeholder="Nome, ex.: Abertura" maxlength="28" aria-label="Nome do layout"><button type="button" class="btn prim" data-ed="salvar">Salvar</button></div>
-        <ul class="ed-layouts">${MESA_ST.layouts.length ? MESA_ST.layouts.map(l => `<li class="${MESA_ST.ativo === l.nome ? "ativo" : ""}"><span><b>${esc(l.nome)}</b><small>${l.auto ? "guardado sozinho antes da troca · " : ""}${dh(l.salvo_em)} · ${l.cfg.cols} colunas · ${l.cfg.altura === "padrao" ? "padrão" : l.cfg.altura}</small></span>
+        <ul class="ed-layouts">${MESA_ST.layouts.length ? MESA_ST.layouts.map(l => `<li class="${MESA_ST.ativo === l.nome ? "ativo" : ""}"><span><b>${esc(l.nome)}</b><small>${l.auto ? "guardado sozinho antes da troca · " : ""}${l.migrado ? "formato antigo: voltou ao padrão · " : ""}${l.salvo_em ? dh(l.salvo_em) + " · " : ""}${l.cfg.cols} colunas · ${visiveis(l.cfg)} widgets</small></span>
           <span><button type="button" class="btn mini" data-ed="usar" data-v="${esc(l.nome)}">Usar</button><button type="button" class="ico-btn" data-ed="apagar" data-v="${esc(l.nome)}" aria-label="Excluir o layout ${esc(l.nome)}" data-dica="Excluir">×</button></span></li>`).join("") : `<li class="fraco">Nenhum layout salvo ainda.</li>`}</ul>
         <button type="button" class="btn" data-ed="padrao">Restaurar o padrão</button>
         <p class="fraco">Trocar ou restaurar nunca apaga o que estava na tela: o layout anterior fica guardado como “Anterior”.</p></section>
@@ -663,10 +917,9 @@ function abrirEdicao() {
     </div>`;
   const nome = $("#ed-nome"); nome.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); salvarLayout(nome.value); } });
 }
-function fecharEdicao() { const e = $("#edicao"); if (e && !e.hidden) { e.hidden = true; if ($("#painel").hidden) document.body.classList.remove("com-painel"); } }
+function fecharEdicao() { const e = $("#edicao"); if (e && !e.hidden) { e.hidden = true; document.body.classList.remove("com-painel"); } }
 Q.abrirEdicao = abrirEdicao;
-function mudouMesa(redesenhar = true) { MESA_ST.ativo = null; salvarMesa(); if (rota().tela === "mesa" && redesenhar) { const m = $("#mesa"); if (m) { m.style.setProperty("--cols", MESA_ST.atual.cols); m.dataset.altura = MESA_ST.atual.altura; preencherTodos(m, false, TOKEN); } } }
-const copia = o => JSON.parse(JSON.stringify(o));
+function mudouMesa(redesenhar = true) { MESA_ST.ativo = null; salvarMesa(); if (rota().tela === "mesa" && redesenhar) { const m = $("#mesa-grade"); if (m) montarWidgets(m, TOKEN); } }
 function guardarAnterior() {
   MESA_ST.layouts = MESA_ST.layouts.filter(l => !l.auto);
   const igual = MESA_ST.layouts.some(l => JSON.stringify(l.cfg) === JSON.stringify(MESA_ST.atual));
@@ -680,9 +933,9 @@ function salvarLayout(nome) {
 }
 function usarLayout(nome) {
   const l = MESA_ST.layouts.find(x => x.nome === nome); if (!l) return;
-  const cfgNova = copia(l.cfg);
-  if (!l.auto) guardarAnterior(); else MESA_ST.layouts = MESA_ST.layouts.filter(x => x !== l).concat(l.auto && JSON.stringify(l.cfg) !== JSON.stringify(MESA_ST.atual) ? [{ nome: "Anterior", auto: true, salvo_em: isoHora(new Date()), cfg: copia(MESA_ST.atual) }] : []);
-  MESA_ST.atual = { ...MESA_PAD, ...cfgNova }; MESA_ST.ativo = l.auto ? null : nome; salvarMesa();
+  const cfgNova = cfgValida(l.cfg) ? copia(l.cfg) : copia(MESA_PAD);
+  if (!l.auto) guardarAnterior(); else MESA_ST.layouts = MESA_ST.layouts.filter(x => x !== l).concat(JSON.stringify(l.cfg) !== JSON.stringify(MESA_ST.atual) ? [{ nome: "Anterior", auto: true, salvo_em: isoHora(new Date()), cfg: copia(MESA_ST.atual) }] : []);
+  MESA_ST.atual = { ...copia(MESA_PAD), ...cfgNova }; MESA_ST.ativo = l.auto ? null : nome; salvarMesa();
   aviso("Layout em uso", nome);
   const aberto = !$("#edicao").hidden;
   if (rota().tela === "mesa") renderMesa($("#vista"), ++TOKEN).then(() => { if (aberto) abrirEdicao(); }); else Q.ir("#mesa");
@@ -693,8 +946,8 @@ document.addEventListener("click", ev => {
   const cfg = MESA_ST.atual, k = b.dataset.ed, v = b.dataset.v;
   if (k === "fechar") return fecharEdicao();
   if (k === "cols") { cfg.cols = +v; mudouMesa(); }
-  else if (k === "altura") { cfg.altura = v; mudouMesa(); }
-  else if (k === "sobe" || k === "desce") { const ids = ordemBlocos().map(x => x.id), i = ids.indexOf(v), j = i + (k === "sobe" ? -1 : 1); if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; cfg.ordem = ids; mudouMesa(); }
+  else if (k === "tam") { cfg.tam[b.dataset.w] = v; mudouMesa(); }
+  else if (k === "sobe" || k === "desce") { const ids = ordemWidgets().map(x => x.id), i = ids.indexOf(v), j = i + (k === "sobe" ? -1 : 1); if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; cfg.ordem = ids; mudouMesa(); }
   else if (k === "salvar") return salvarLayout($("#ed-nome").value);
   else if (k === "usar") return usarLayout(v);
   else if (k === "apagar") { MESA_ST.layouts = MESA_ST.layouts.filter(l => l.nome !== v); if (MESA_ST.ativo === v) MESA_ST.ativo = null; salvarMesa(); }
@@ -706,8 +959,7 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => {
   const b = ev.target.closest("#edicao input[type=checkbox][data-ed]"); if (!b) return;
   const cfg = MESA_ST.atual, k = b.dataset.ed, v = b.dataset.v;
-  if (k === "semdado") { cfg.ocultarSemDado = b.checked; mudouMesa(); }
-  else if (k === "mostrar") { cfg.ocultos = b.checked ? cfg.ocultos.filter(x => x !== v) : [...cfg.ocultos, v]; mudouMesa(); }
+  if (k === "mostrar") { cfg.ocultos = b.checked ? cfg.ocultos.filter(x => x !== v) : [...cfg.ocultos, v]; mudouMesa(); }
   else if (k === "parede") { const pc = paredeCfg(); pc.telas = b.checked ? [...new Set([...pc.telas, v])] : pc.telas.filter(x => x !== v); ls.setJson(CH_PAREDE, pc); }
 });
 
@@ -743,7 +995,8 @@ Q.alertas = alertasTodos;
 function atualizarContador() {
   const c = contarNaoLidos();
   $$("[data-contador]").forEach(b => { b.textContent = c || ""; b.classList.toggle("vazio", !c); });
-  const m = $('#mesa [data-bloco="casca.alertas"]'); if (m) blocoAlertas(m);
+  if (mostraAlertas()) desenharAlertasInsp();
+  desenharFaixa();
 }
 Q.atualizarContador = atualizarContador;
 const SUBN = { SE: "SE/CO", S: "Sul", NE: "Nordeste", N: "Norte" };
@@ -826,6 +1079,8 @@ function menuSilencio(id, botao) {
 }
 const MENU = { aberto: null };
 function fecharMenus() { if (MENU.aberto) { MENU.aberto.el.remove(); MENU.aberto = null; } $$(".menu-grp").forEach(x => x.remove()); }
+// menu flutuante de silêncio: fecha ao clicar fora
+document.addEventListener("pointerdown", e => { if (MENU.aberto && MENU.aberto.el.classList.contains("flut") && !MENU.aberto.el.contains(e.target)) fecharMenus(); }, true);
 function teclasAlertas(e) {
   const L = $$(".al-lin"), i = L.findIndex(b => b.dataset.al === UIAL.sel), k = e.key;
   if (k === "j" || k === "J" || k === "ArrowDown") { const b = L[Math.min(L.length - 1, i + 1)]; if (b) selecionarAlerta(b.dataset.al); return true; }
@@ -844,8 +1099,11 @@ function novoAlertaVivo() {
   if (!a) return;
   a = { ...a, func: "mkt", ficticio: true };
   VIVOS.unshift(a); if (VIVOS.length > 25) VIVOS.pop();
+  INSP.recentes.add(a.id); setTimeout(() => { INSP.recentes.delete(a.id); const l = $(`#insp .ia-lin[data-ial="${CSS.escape(a.id)}"]`); if (l) l.classList.remove("novo"); }, 2600);
+  if (!mostraAlertas()) { INSP.novos++; INSP.ultimo = a; }
   atualizarContador(); desenharNav();
-  aviso(`Novo alerta · ${ALE[a.estado].nome}`, a.titulo, () => { location.hash = "#alertas/" + encodeURIComponent(a.id); });
+  // com o inspetor ligado, o aviso é a própria lista (Alertas) ou a faixa do rodapé (Detalhe); desligado, um aviso no canto
+  if (!inspVisivel()) aviso(`Novo alerta · ${ALE[a.estado].nome}`, a.titulo, () => { location.hash = "#alertas/" + encodeURIComponent(a.id); });
   if (rota().tela === "alertas") { const sel = UIAL.sel; renderAlertas($("#vista"), sel); }
 }
 
@@ -870,9 +1128,11 @@ function acoesPaleta() {
   const L = [
     { titulo: escuro ? "Tema claro" : "Tema escuro", sub: "alternar o tema", chaves: ["tema", "escuro", "claro", "dark", "light", "cor"], atalho: "T", acao: alternarTema },
     { titulo: "Modo parede", sub: "tela cheia que gira a Mesa e as telas marcadas", chaves: ["parede", "quiosque", "kiosk", "tv", "tela cheia", "playlist"], atalho: "P", acao: iniciarParede },
-    { titulo: "Personalizar Mesa", sub: "colunas, altura, blocos e layouts salvos", chaves: ["personalizar", "mesa", "layout", "colunas", "editar", "blocos"], atalho: "E", acao: abrirEdicao },
+    { titulo: "Personalizar Mesa", sub: "widgets, tamanhos, colunas da grade e layouts salvos", chaves: ["personalizar", "mesa", "layout", "colunas", "editar", "widgets", "tamanho"], atalho: "E", acao: abrirEdicao },
     { titulo: "Salvar layout da Mesa", sub: "guardar a Mesa atual com um nome", chaves: ["salvar", "layout", "mesa"], acao: () => { abrirEdicao(); setTimeout(() => { const i = $("#ed-nome"); if (i) i.focus(); }, 60); } },
     { titulo: "Marcar todos os alertas como lidos", chaves: ["alertas", "lidos", "limpar", "caixa"], acao: () => { alertasTodos().forEach(a => { ALST.lidos[a.id] = isoHora(new Date()); }); salvarAl(); atualizarContador(); aviso("Alertas", "todos marcados como lidos"); if (rota().tela === "alertas") render(); } },
+    { titulo: inspLigado() ? "Desligar o inspetor" : "Ligar o inspetor", sub: "a coluna de detalhe e alertas à direita", chaves: ["inspetor", "painel", "lateral", "detalhe", "alertas", "direita"], atalho: "I", acao: () => ligarInsp() },
+    { titulo: modoInsp() === "alertas" ? "Inspetor: mostrar o detalhe" : "Inspetor: mostrar os alertas", sub: "lembrado por página", chaves: ["inspetor", "alertas", "detalhe", "alternar", "switch"], atalho: "Shift I", acao: alternarModo },
     { titulo: "Recolher ou expandir a barra lateral", chaves: ["barra", "lateral", "menu", "recolher", "sidebar"], acao: recolherLateral },
     { titulo: "Atalhos de teclado", sub: "lista pesquisável", chaves: ["atalhos", "ajuda", "teclado", "help"], atalho: "?", acao: () => abrirAjuda() },
   ];
@@ -881,7 +1141,7 @@ function acoesPaleta() {
 }
 function itensPaleta() {
   const L = [];
-  L.push({ grupo: "Funções", func: "mesa", titulo: "Mesa", sub: "blocos de todas as funções", chaves: ["mesa", "inicio", "home", "painel"], atalho: "G 0", icone: "mesa", acao: () => Q.ir("#mesa") });
+  L.push({ grupo: "Funções", func: "mesa", titulo: "Mesa", sub: "widgets de todas as funções", chaves: ["mesa", "inicio", "home", "painel"], atalho: "G 0", icone: "mesa", acao: () => Q.ir("#mesa") });
   L.push({ grupo: "Funções", func: "alertas", titulo: "Caixa de alertas", sub: `${contarNaoLidos()} não lidos`, chaves: ["alertas", "caixa", "inbox", "avisos"], atalho: "G A", icone: "alertas", acao: () => Q.ir("#alertas") });
   ORDEM.forEach(id => {
     const f = F[id];
@@ -964,10 +1224,16 @@ const ATALHOS = [
   ["Navegar", "G  e  0", "Ir para a Mesa"], ["Navegar", "G  e  1 a 6", "Ir para a função (1 Bandeiras, 2 PLD diário, 3 Pricing, 4 Hidrologia, 5 Mercado, 6 Research)"],
   ["Navegar", "0 a 6", "O mesmo, só fora de campos e células editáveis"], ["Navegar", "G  e  A  ou  A", "Abrir a caixa de alertas"],
   ["Navegar", "Shift →  ·  Shift ←", "Próxima aba · aba anterior da função"], ["Navegar", "?", "Esta ajuda"],
+  ["Inspetor", "I", "Liga ou desliga o inspetor à direita (no celular, a folha de baixo)"], ["Inspetor", "Shift  e  I", "Alterna Alertas e Detalhe (lembrado por página: Mesa em Alertas, funções em Detalhe)"],
+  ["Inspetor", "U", "Marca o alerta em destaque como lido ou não lido"], ["Inspetor", "S  e  1 a 3", "Silenciar: 1 hora, até amanhã, escolher"],
+  ["Inspetor", "Enter numa linha", "Contexto do alerta dentro do inspetor; Esc volta aos alertas"], 
   ["Detalhe", "passar o mouse", "Dica curta com o número e a data"], ["Detalhe", "Espaço", "Prévia flutuante do item focado (peek)"],
-  ["Detalhe", "↑ ↓  ou  J K", "Com a prévia aberta: próximo item, a prévia acompanha"], ["Detalhe", "clique  ou  Enter", "Painel lateral de detalhe (Dados · Origem e cálculo)"],
-  ["Detalhe", "Enter no painel", "Página inteira do item"], ["Detalhe", "Esc", "Fecha a prévia, o painel ou volta da página"],
-  ["Mesa", "E", "Personalizar: colunas, altura, blocos, layouts salvos"], ["Mesa", "clique no ponto de cor", "Ligar o bloco a um grupo de vínculo (a seleção se propaga)"],
+  ["Detalhe", "↑ ↓  ou  J K", "Com a prévia aberta: próximo item, a prévia acompanha"], ["Detalhe", "clique  ou  Enter", "Mostra o item no inspetor (troca o switch para Detalhe); para voltar, clique em Alertas"],
+  ["Detalhe", "Enter no detalhe", "Página inteira do item"], ["Detalhe", "Esc", "Fecha a prévia ou volta da página"],
+  ["Mesa", "E", "Personalizar: widgets (mostrar, ordem, tamanho P/M/G/GG), colunas da grade, layouts salvos"], ["Mesa", "clique no ponto de cor", "Ligar o widget a um grupo de vínculo (a seleção se propaga)"],
+  ["Mesa", "Enter  ·  Shift Enter", "Na grade do Pricing: desce ou sobe para o mesmo produto do ano vizinho"], ["Mesa", "Tab", "Próximo campo da grade"],
+  ["Mesa", "Esc num campo", "Desfaz o que foi digitado e sai do campo"], ["Mesa", "Ctrl V num campo", "Cola do Excel: linhas viram anos, colunas viram produtos"],
+  ["Mesa", "clique num número", "Detalhe em camadas, o mesmo das páginas; “abrir ›” leva à página da função"],
   ["Caixa de alertas", "J K  ou  ↑ ↓", "Percorrer os alertas"], ["Caixa de alertas", "U", "Marcar como lida ou não lida"],
   ["Caixa de alertas", "S  e  1 a 4", "Silenciar até… (1 hora, 18h, amanhã 9h, segunda 9h)"], ["Caixa de alertas", "Enter", "Abrir o alerta na função"],
   ["Mercado", "setas", "Mover na grade produto × período"], ["Mercado", "Enter", "Abrir a profundidade e os negócios do produto"],
@@ -1004,10 +1270,13 @@ document.addEventListener("keydown", e => {
   const k = e.key;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "k" || k === "K")) { e.preventDefault(); if ($("#paleta").hidden) abrirPaleta(); else fecharPaleta(); return; }
   if (!$("#paleta").hidden || !$("#ajuda").hidden) { if (k === "Escape") { fecharPaleta(); fecharAjuda(); } return; }
-  if (MENU.aberto) { if (k === "Escape") { e.preventDefault(); fecharMenus(); return; } if (MENU.aberto.tecla && MENU.aberto.tecla(k)) { e.preventDefault(); fecharMenus(); return; } if (/^[0-9]$/.test(k)) { e.preventDefault(); return; } }
+  if (MENU.aberto) { if (k === "Escape") { e.preventDefault(); const an = MENU.aberto.ancora; fecharMenus(); if (an && an.isConnected) an.focus(); return; }
+    if (!emCampo(e.target)) { if (MENU.aberto.tecla && MENU.aberto.tecla(k)) { e.preventDefault(); fecharMenus(); return; } if (/^[0-9]$/.test(k)) { e.preventDefault(); return; } } }
   if (PAREDE.ativo) { if (k === "Escape") { e.preventDefault(); sairParede(); } else if (k === "ArrowRight") { e.preventDefault(); passoParede(1); } else if (k === "ArrowLeft") { e.preventDefault(); passoParede(-1); } return; }
   if (emCampo(e.target)) { if (k === "Escape") { e.target.blur(); e.preventDefault(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey || k === "Dead" || e.isComposing) return;
+  // botões e links do inspetor e da prévia: Enter e Espaço fazem o clique nativo
+  if ((k === "Enter" || k === " ") && e.target.closest && e.target.closest("#insp button, #insp a, #peek button, #peek a, #peek summary")) return;
   // sequência G …
   if (SEQ.g) {
     SEQ.g = false; clearTimeout(SEQ.t); seqHint(false);
@@ -1017,23 +1286,43 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.shiftKey && (k === "ArrowRight" || k === "ArrowLeft")) { e.preventDefault(); trocarAba(k === "ArrowRight" ? 1 : -1); return; }
+  // inspetor: I liga e desliga; Shift I alterna Alertas e Detalhe
+  if (k === "i" || k === "I") { e.preventDefault(); if (e.shiftKey) alternarModo(); else ligarInsp(); return; }
   // camadas de detalhe
-  const foco = document.activeElement && document.activeElement.closest ? document.activeElement.closest("[data-item]") : null;
+  const foco = document.activeElement && document.activeElement.closest ? document.activeElement.closest("#vista [data-item]") : null;
   if (PEEK.id) {
-    if (k === " " || k === "Escape") { e.preventDefault(); const el = PEEK.el; fecharPeek(); if (el) el.focus(); return; }
-    if (k === "ArrowDown" || k === "ArrowRight" || k === "j" || k === "J") { e.preventDefault(); const el = moverFoco(PEEK.el, 1); abrirPeek(el); return; }
-    if (k === "ArrowUp" || k === "ArrowLeft" || k === "k" || k === "K") { e.preventDefault(); const el = moverFoco(PEEK.el, -1); abrirPeek(el); return; }
-    if (k === "Enter") { e.preventDefault(); const id = PEEK.id; fecharPeek(); abrirPainel(id); return; }
+    if (k === " " || k === "Escape") { e.preventDefault(); const el = PEEK.el; fecharPeek(); if (el && el.focus) el.focus(); return; }
+    if (PEEK.el && PEEK.el.dataset && (k === "ArrowDown" || k === "ArrowRight" || k === "j" || k === "J")) { e.preventDefault(); const el = moverFoco(PEEK.el, 1); abrirPeek(el, PEEK.completo); return; }
+    if (PEEK.el && PEEK.el.dataset && (k === "ArrowUp" || k === "ArrowLeft" || k === "k" || k === "K")) { e.preventDefault(); const el = moverFoco(PEEK.el, -1); abrirPeek(el, PEEK.completo); return; }
+    if (k === "Enter") { e.preventDefault(); fixarItem(PEEK.id); return; }
+  }
+  // lista de alertas do inspetor (com o foco nela): setas percorrem, U lida, S silenciar
+  const linIa = e.target.closest ? e.target.closest("#insp .ia-lin") : null;
+  if (linIa && (k === "ArrowDown" || k === "ArrowUp" || k === "j" || k === "J" || k === "k" || k === "K")) {
+    e.preventDefault(); const L = $$("#insp .ia-lin"), i = L.indexOf(linIa), b = L[Math.max(0, Math.min(L.length - 1, i + (k === "ArrowDown" || k === "j" || k === "J" ? 1 : -1)))]; if (b) b.focus(); return; }
+  const dv = e.target.closest ? e.target.closest("#insp .insp-divisor") : null;
+  if (dv && (k === "ArrowDown" || k === "ArrowUp")) { e.preventDefault(); aplicarFrac(INSP.frac + (k === "ArrowDown" ? 0.05 : -0.05), true); return; }
+  const noInsp = e.target.closest && e.target.closest("#insp");
+  if (noInsp && (k === "u" || k === "U" || k === "s" || k === "S")) {
+    const id = alertaAlvo(e.target); if (id) { e.preventDefault(); if (k === "u" || k === "U") alternarLida(id); else menuSilencioInsp(id, linIa || $("#insp [data-iacao=silenciar]") || noInsp); return; }
   }
   if (Q.teclaTela && Q.teclaTela(e)) { e.preventDefault(); return; }
+  // fora do inspetor (e fora da caixa, que tem as próprias teclas): U e S agem no alerta em destaque da lista do inspetor
+  if ((k === "u" || k === "U" || k === "s" || k === "S") && rota().tela !== "alertas") {
+    const id = alertaAlvo(null);
+    if (id) { e.preventDefault(); if (k === "u" || k === "U") { const a = alertasTodos().find(x => x.id === id); alternarLida(id); if (a) aviso(a.lido ? "Marcado como não lido" : "Marcado como lido", a.titulo); }
+      else menuSilencioInsp(id, $(`#insp .ia-lin[data-ial="${CSS.escape(id)}"]`) || $("#insp [data-iacao=silenciar]") || $("#insp")); return; }
+  }
   if (k === " " && foco) { e.preventDefault(); abrirPeek(foco); return; }
-  if (k === "Enter" && PAINEL.id && !$("#painel").hidden && (!foco || foco.dataset.item === PAINEL.id || document.activeElement.closest("#painel"))) { e.preventDefault(); abrirPagina(PAINEL.id); return; }
-  if (k === "Enter" && foco) { e.preventDefault(); abrirPainel(foco.dataset.item); return; }
+  if (k === "Enter" && INSP.id && mostraDetalhe() && ((foco && foco.dataset.item === INSP.id) || (document.activeElement && document.activeElement.closest && document.activeElement.closest("#insp-det")))) { e.preventDefault(); abrirPagina(INSP.id); return; }
+  if (k === "Enter" && foco) { e.preventDefault(); mostrarItem(foco.dataset.item, foco); return; }
+  if (k === "Enter" && linIa) { e.preventDefault(); abrirCtxInsp(linIa.dataset.ial); return; }
   if (k === "Escape") {
     if (MENU.aberto) { fecharMenus(); return; }
     if (!$("#edicao").hidden) { fecharEdicao(); return; }
-    if (!$("#painel").hidden) { const id = PAINEL.id; fecharPainel(); const el = id && $(`#vista [data-item="${CSS.escape(id)}"]`); if (el) el.focus(); return; }
+    if (INSP.ctx && mostraAlertas()) { voltarAlertas(); return; }
     if ($("#lateral").classList.contains("aberta")) { $("#lateral").classList.remove("aberta"); $("#veu").hidden = true; return; }
+    if (noInsp) { const el = INSP.id && $(`#vista [data-item="${CSS.escape(INSP.id)}"]`); if (el) el.focus(); else $("#vista").focus(); return; }
     return;
   }
   if (k === "/") { e.preventDefault(); abrirPaleta(); return; }
@@ -1056,8 +1345,8 @@ Q.PAREDE = PAREDE;
 function iniciarParede() {
   const pc = paredeCfg();
   PAREDE.lista = pc.telas; PAREDE.seg = Math.max(2, +PARAM.get("parede") || pc.seg); PAREDE.i = 0; PAREDE.ativo = true;
-  fecharPainel(); fecharEdicao(); fecharPeek(); fecharPaleta(); fecharAjuda();
-  document.body.classList.add("parede");
+  fecharEdicao(); fecharPeek(); fecharPaleta(); fecharAjuda();
+  document.body.classList.add("parede"); desenharInspetor();
   try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
   irParede();
   clearInterval(PAREDE.t); PAREDE.t = setInterval(() => { PAREDE.resta--; if (PAREDE.resta <= 0) passoParede(1); else barraParede(); }, 1000);
@@ -1070,7 +1359,7 @@ function barraParede() {
   b.innerHTML = `<span class="pb-t">${esc(nomeTela(t))}</span><span>${PAREDE.i + 1} de ${PAREDE.lista.length}</span><span>próxima em ${PAREDE.resta} s</span><span class="pb-hora">${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span><span><kbd>Esc</kbd> sai</span><i style="--p:${(1 - PAREDE.resta / PAREDE.seg) * 100}%"></i>`;
 }
 function sairParede() {
-  PAREDE.ativo = false; clearInterval(PAREDE.t); document.body.classList.remove("parede"); $("#parede-barra").hidden = true;
+  PAREDE.ativo = false; clearInterval(PAREDE.t); document.body.classList.remove("parede"); $("#parede-barra").hidden = true; desenharInspetor();
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
   aviso("Modo parede", "encerrado");
 }
@@ -1093,6 +1382,8 @@ Q.iniciar = function () {
   $("#btn-paleta").onclick = () => abrirPaleta(); $("#btn-paleta-m").onclick = () => abrirPaleta();
   $("#btn-tema").onclick = alternarTema; $("#btn-ajuda").onclick = () => abrirAjuda(); $("#btn-parede").onclick = iniciarParede;
   $("#btn-recolher").onclick = recolherLateral;
+  $$("[data-insp-botao]").forEach(b => b.onclick = () => ligarInsp());
+  movelAntes = movel();
   $("#btn-menu").onclick = () => { $("#lateral").classList.add("aberta"); $("#veu").hidden = false; };
   $("#veu").onclick = () => { fecharPaleta(); fecharAjuda(); $("#lateral").classList.remove("aberta"); $("#veu").hidden = true; };
   addEventListener("hashchange", render);

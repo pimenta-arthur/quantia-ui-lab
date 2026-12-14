@@ -267,15 +267,61 @@ const CAB = ["Ano", "1º sem", "2º sem", "T1", "T2", "T3", "T4"];
 const ABERTOS = new Set();
 const fmtEnt = v => n(v, 2).replace(/,00$/, "").replace(Q.u.MENOS, "-");
 function celula(k, ms, info) {
-  const dis = !ms.length, i = info[k] || {};
-  return `<td><input type="text" class="campo cel" inputmode="decimal" data-ck="${k}" ${dis ? 'disabled placeholder="fora"' : ""} value="${!dis && ST.ent[k] != null ? fmtEnt(ST.ent[k]) : ""}" placeholder="${!dis && i.v != null && !i.digitado ? n(i.v, 1) : dis ? "fora" : ""}" aria-label="SE ${rotChave(k)}" title="${dis ? "Fora do horizonte do deck" : `SE ${rotChave(k)}`}"></td>`;
+  const dis = !ms.length, i = info[k] || {}, dig = !dis && ST.ent[k] != null;
+  return `<td><input type="text" class="campo cel${dig ? " dig" : ""}" inputmode="decimal" data-ck="${k}" ${dis ? 'disabled placeholder="fora"' : ""} value="${dig ? fmtEnt(ST.ent[k]) : ""}" placeholder="${!dis && i.v != null && !i.digitado ? n(i.v, 1) : dis ? "fora" : ""}" aria-label="SE ${rotChave(k)}" title="${dis ? "Fora do horizonte do deck" : `SE ${rotChave(k)}`}"></td>`;
+}
+// os 12 meses de um ano como campos (derivados em cinza, fora do horizonte desligados)
+function mesesHtml(a, info) {
+  return Array.from({ length: 12 }, (_, i) => { const p = `${a.y}-${String(i + 1).padStart(2, "0")}`, k = "M" + p, dentro = a.meses.includes(p), dig = dentro && ST.ent[k] != null, f = info[k];
+    return `<label><span>${MESC[i]}</span><input type="text" class="campo cel${dig ? " dig" : ""}" inputmode="decimal" data-ck="${k}" ${dentro ? "" : "disabled"} value="${dig ? fmtEnt(ST.ent[k]) : ""}" placeholder="${dentro && f && f.v != null && !f.digitado ? n(f.v, 1) : dentro ? "" : "fora"}" aria-label="SE ${MESC[i]}/${String(a.y).slice(2)}"></label>`; }).join("");
 }
 function htmlCurva() {
   const x = avaliar(), info = x.r.info;
   return C.PER.map(a => `<tr><th scope="row">${esc(a.rot)} <button type="button" class="ico-btn mini-btn" data-abrir="${a.y}" aria-expanded="${ABERTOS.has(a.y)}" data-dica="Meses de ${a.rot}">${ABERTOS.has(a.y) ? "▾" : "▸"}</button></th>
       ${celula(a.k, a.meses, info)}${a.S.map(s => celula(s.k, s.meses, info)).join("")}${a.T.map(t => celula(t.k, t.meses, info)).join("")}</tr>
-    ${ABERTOS.has(a.y) ? `<tr class="meses-lin"><td colspan="8"><div class="meses-grade">${Array.from({ length: 12 }, (_, i) => { const p = `${a.y}-${String(i + 1).padStart(2, "0")}`, dentro = a.meses.includes(p);
-      return `<label><span>${MESC[i]}</span><input type="text" class="campo cel" inputmode="decimal" data-ck="M${p}" ${dentro ? "" : "disabled"} value="${dentro && ST.ent["M" + p] != null ? fmtEnt(ST.ent["M" + p]) : ""}" placeholder="${dentro && info["M" + p] && info["M" + p].v != null && !info["M" + p].digitado ? n(info["M" + p].v, 1) : dentro ? "" : "fora"}" aria-label="SE ${MESC[i]}/${String(a.y).slice(2)}"></label>`; }).join("")}</div></td></tr>` : ""}`).join("");
+    ${ABERTOS.has(a.y) ? `<tr class="meses-lin"><td colspan="8"><div class="meses-grade">${mesesHtml(a, info)}</div></td></tr>` : ""}`).join("");
+}
+
+/* ---------- regras de edição da curva, as mesmas na página e no widget da Mesa ----------
+ * vale o nível mais específico (ContaDescolamento.resolver); Enter grava e desce para o mesmo produto do ano seguinte
+ * (Shift+Enter sobe); Tab vai ao campo do lado; Esc desfaz o que foi digitado; colar do Excel: linhas = anos,
+ * colunas = produtos (Ano, 1S, 2S, T1–T4) ou meses, a partir do campo em foco; campos fora do horizonte ficam de fora. */
+const COLK = (y, c) => c === 0 ? `A${y}` : c <= 2 ? `S${y}-${c}` : `T${y}-${c - 2}`;
+function posDe(k) {
+  if (k[0] === "M") return { y: +k.slice(1, 5), m: +k.slice(6, 8) };
+  const y = +k.slice(1, 5); return { y, c: k[0] === "A" ? 0 : k[0] === "S" ? +k.slice(6) : 2 + +k.slice(6) };
+}
+function mesesDaChave(k) {
+  const a = C.PER.find(z => z.y === posDe(k).y); if (!a) return [];
+  if (k[0] === "M") return a.meses.includes(k.slice(1)) ? [k.slice(1)] : [];
+  return k[0] === "A" ? a.meses : (k[0] === "S" ? a.S : a.T).find(p => p.k === k).meses;
+}
+function gravarCampo(i) { const k = i.dataset.ck, v = parseNum(i.value); if (v == null) delete ST.ent[k]; else ST.ent[k] = v; i.classList.toggle("dig", v != null); mudou(); }
+function colarCurva(i, texto) {
+  const linhas = texto.replace(/\r/g, "").split("\n"); if (linhas.length > 1 && linhas[linhas.length - 1].trim() === "") linhas.pop();
+  const p0 = posDe(i.dataset.ck); let nv = 0;
+  linhas.forEach((ln, r) => ln.split("\t").forEach((cel, q) => {
+    const y = p0.y + r, k = p0.m ? (p0.m + q <= 12 ? `M${y}-${String(p0.m + q).padStart(2, "0")}` : null) : (p0.c + q <= 6 ? COLK(y, p0.c + q) : null);
+    if (!k || !mesesDaChave(k).length) return;
+    const v = parseNum(cel); if (v == null) delete ST.ent[k]; else ST.ent[k] = v; nv++;
+  }));
+  mudou(); Q.aviso("Colado do Excel", `${nv} ${nv === 1 ? "valor" : "valores"} a partir de SE ${rotChave(i.dataset.ck)} (${linhas.length} ${linhas.length === 1 ? "linha" : "linhas"})`);
+  return nv;
+}
+// próximo campo do mesmo produto no ano vizinho (pula anos em que o produto está fora do horizonte)
+function campoVizinho(box, k, passo) {
+  const p = posDe(k);
+  for (let y = p.y + passo; C.PER.some(a => a.y === y); y += passo) {
+    const kk = p.m ? `M${y}-${String(p.m).padStart(2, "0")}` : COLK(y, p.c), el = box.querySelector(`input[data-ck="${kk}"]:not(:disabled)`);
+    if (el) return el;
+  }
+  return null;
+}
+function teclaCurva(e, box, apos) {
+  const i = e.target.closest("input[data-ck]"); if (!i) return;
+  if (e.key === "Enter") { e.preventDefault(); if (i.value !== (ST.ent[i.dataset.ck] != null ? fmtEnt(ST.ent[i.dataset.ck]) : "")) { gravarCampo(i); apos(); }
+    const prox = campoVizinho(box, i.dataset.ck, e.shiftKey ? -1 : 1); if (prox) { prox.focus(); prox.select(); } }
+  else if (e.key === "Escape") { i.value = ST.ent[i.dataset.ck] != null ? fmtEnt(ST.ent[i.dataset.ck]) : ""; }
 }
 const textoAviso = a => a.tipo === "media" ? `${rotChave(a.chave)}: os filhos digitados dão média ${n(a.media, 2)}, diferente de ${n(a.v, 2)}` : `${rotM(a.mes)}: SE de ${n(a.v, 2)} abaixo do piso (${n(a.piso, 2)}); descolamento zero`;
 
@@ -292,14 +338,11 @@ function abaDescolamento(el) {
   const avisos = () => { const a = avaliar().r.avisos; el.querySelector("#nen-avisos").innerHTML = a.length ? `<ul class="avisos-curva">${[...new Set(a.map(textoAviso))].slice(0, 6).map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""; };
   const atualizarPlaceholders = () => { const info = avaliar().r.info; tab.querySelectorAll("input[data-ck]").forEach(i => { if (i.disabled) return; const k = i.dataset.ck, f = info[k]; i.placeholder = f && f.v != null && !f.digitado ? n(f.v, 1) : ""; }); };
   const resultado = () => { resultadoDescolamento(el.querySelector("#nen-res"), wid, gp); avisos(); };
-  const gravar = (i) => { const k = i.dataset.ck, v = parseNum(i.value); if (v == null) delete ST.ent[k]; else ST.ent[k] = v; mudou(); atualizarPlaceholders(); resultado(); };
-  tab.addEventListener("change", e => { const i = e.target.closest("input[data-ck]"); if (i) gravar(i); });
-  tab.addEventListener("keydown", e => { const i = e.target.closest("input[data-ck]"); if (!i) return;
-    if (e.key === "Enter") { e.preventDefault(); gravar(i); const L = [...tab.querySelectorAll("input[data-ck]:not(:disabled)")], j = L.indexOf(i); const prox = L.find(x => x.dataset.ck === i.dataset.ck) && L[j + 1]; if (prox) prox.focus(); } });
+  const depois = () => { atualizarPlaceholders(); resultado(); };
+  tab.addEventListener("change", e => { const i = e.target.closest("input[data-ck]"); if (i) { gravarCampo(i); depois(); } });
+  tab.addEventListener("keydown", e => teclaCurva(e, tab, depois));
   tab.addEventListener("paste", e => { const i = e.target.closest("input[data-ck]"); if (!i) return; const t = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\t\n]/.test(t)) return;
-    e.preventDefault(); const vals = t.split(/[\t\r\n]+/).filter(s => s.trim() !== ""), L = [...tab.querySelectorAll("input[data-ck]:not(:disabled)")], j = L.indexOf(i);
-    vals.forEach((s, q) => { const alvo = L[j + q]; if (!alvo) return; const v = parseNum(s); if (v == null) delete ST.ent[alvo.dataset.ck]; else ST.ent[alvo.dataset.ck] = v; });
-    mudou(); repintarCurva(); resultado(); Q.aviso("Colado do Excel", `${vals.length} valores a partir de SE ${rotChave(i.dataset.ck)}`); });
+    e.preventDefault(); colarCurva(i, t); repintarCurva(); resultado(); });
   tab.addEventListener("click", e => { const b = e.target.closest("[data-abrir]"); if (!b) return; const y = +b.dataset.abrir; if (ABERTOS.has(y)) ABERTOS.delete(y); else ABERTOS.add(y); repintarCurva(); });
   el.querySelectorAll("[data-saz]").forEach(b => b.onclick = () => { ST.saz = b.dataset.saz; mudou(); el.querySelectorAll("[data-saz]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); atualizarPlaceholders(); resultado(); });
   const todos = el.querySelector("#nen-todos");
@@ -424,28 +467,77 @@ function abaRealizado(el) {
     <p class="cartao-nota">Episódico e dependente do nível do SE: 2025 (SE ${n((H.find(h => h.ano === 2025) || {}).A ? H.find(h => h.ano === 2025).A.SE : null, 0)}) descolou muito mais que 2023 (SE no piso).</p></div>`;
 }
 
+/* ---------------- widget da Mesa: anos nas linhas, produtos nas colunas, o resultado na mesma linha ----------------
+ * Mesma curva (ST, o mesmo localStorage) e mesmas contas da página: digitar aqui muda a página do Pricing e vice-versa.
+ * ▸ em cada ano abre os 12 meses como campos; NE justo, N justo e compra · venda (política vigente) com ▲▼ contra o
+ * valor anterior (o último resultado mostrado na Mesa). */
+const ABERTOS_W = new Set(), ULT = {}, DELTA = {};
+function valoresAno(a, x) {
+  const g = x.vazio ? null : x.agregar(a.meses); if (!g) return null;
+  const ne = x.cotarProduto(a.meses, "NE"), nn = x.cotarProduto(a.meses, "N");
+  return { NE: g.NE, N: g.N, cNE: ne && ne.compra, vNE: ne && ne.venda, cN: nn && nn.compra, vN: nn && nn.venda };
+}
+function registrarDeltas(x) {
+  C.PER.forEach(a => { const v = valoresAno(a, x), u = ULT[a.y];
+    if (!v) { delete ULT[a.y]; delete DELTA[a.y]; return; }
+    if (u) { const d = {}; let algo = false; Object.keys(v).forEach(k => { if (ok(v[k]) && ok(u[k])) { d[k] = v[k] - u[k]; if (Math.abs(d[k]) >= 0.05) algo = true; } }); if (algo) DELTA[a.y] = d; }
+    ULT[a.y] = v; });
+}
+const mostra = v => ok(v) && Math.abs(v) >= 0.05;
+const dlt = (...vs) => vs.some(mostra) ? `<small class="dlt" data-dica="Contra o valor anterior">${vs.map(v => mostra(v) ? `${seta(v)} ${n(Math.abs(v), 1)}` : "=").join(" · ")}</small>` : "";
+function resultadoAno(a, sub, x) {
+  const g = x.vazio ? null : x.agregar(a.meses);
+  if (!g) return `<td class="res ini vazio-res" colspan="3"><span class="fraco">${x.vazio ? "digite o SE ←" : "sem SE neste ano ←"}</span></td>`;
+  const c = x.cotarProduto(a.meses, sub), P = { rot: a.rot, meses: a.meses, k: a.k }, d = DELTA[a.y] || {};
+  return `<td class="num res ini" ${Q.item(itemProduto(P, "NE"))}><b>${dn(g.NE)}</b>${dlt(d.NE)}</td><td class="num res" ${Q.item(itemProduto(P, "N"))}><b>${dn(g.N)}</b>${dlt(d.N)}</td>
+    <td class="num res" ${Q.item(itemCotacao(P, sub, "compra"))}><b>${c ? `${dn(c.compra)} · ${dn(c.venda)}` : "—"}</b>${dlt(d["c" + sub], d["v" + sub])}</td>`;
+}
+function widgetPricing(corpo, ctx) {
+  const sub = Q.selecao(ctx.wid, { sub: "NE" }, ctx.gp).sub === "N" ? "N" : "NE";
+  ctx.acoes(`<span class="rot-seg">compra e venda</span>${Q.seletor(ctx.wid, "sub", SUBS, sub, "Submercado da compra e venda")}`);
+  corpo.innerHTML = `<div class="wg-barra"><label class="rot-seg">Todos os anos com R$ <input type="text" class="campo cel curto" data-wtodos inputmode="decimal" placeholder="250" aria-label="SE de todos os anos (R$/MWh)"></label>
+      <button type="button" class="btn mini" data-wacao="todos">Preencher todos os anos</button><button type="button" class="btn mini" data-wacao="limpar">Limpar</button>
+      <span class="seg mini" role="group" aria-label="Sazonalidade do SE">${[["plana", "Plana"], ["hist", "Sazonal histórica"]].map(([v, t]) => `<button type="button" data-wsaz="${v}" aria-pressed="${ST.saz === v}">${t}</button>`).join("")}</span></div>
+    <div class="wg-rola"><table class="tab wnen"><thead><tr><th>SE R$/MWh</th>${["Ano", "1S", "2S", "T1", "T2", "T3", "T4"].map(c => `<th class="num">${c}</th>`).join("")}<th class="num ini">NE justo</th><th class="num">N justo</th><th class="num" data-dica="Política ${esc(nomePol())}">Compra · venda ${sub}</th></tr></thead><tbody></tbody></table></div>
+    <p class="wg-dica">Vale o nível mais específico; em cinza, o derivado · ▸ meses · Enter desce um ano, Tab ao lado, Esc desfaz · cole do Excel (linhas = anos) · clique no resultado para o detalhe.</p>`;
+  const tb = corpo.querySelector(".wnen").tBodies[0];
+  const linhas = () => { const x = avaliar(), info = x.r.info;
+    tb.innerHTML = C.PER.map(a => { const ab = ABERTOS_W.has(a.y);
+      return `<tr data-ano="${a.y}"><th scope="row"><button type="button" class="ico-btn mini-btn" data-wabrir="${a.y}" aria-expanded="${ab}" aria-label="${ab ? "Esconder" : "Abrir"} os meses de ${esc(a.rot)}" data-dica="${ab ? "Esconder" : "Abrir"} os 12 meses de ${esc(a.rot)}">${ab ? "▾" : "▸"}</button>${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map(p => celula(p.k, p.meses, info)).join("")}${resultadoAno(a, sub, x)}</tr>
+        ${ab ? `<tr class="meses-lin" data-meses="${a.y}"><td colspan="11"><div class="meses-grade w">${mesesHtml(a, info)}</div></td></tr>` : ""}`; }).join(""); };
+  const rodape = () => { const x = avaliar(), av = [...new Set(x.r.avisos.map(textoAviso))], aP = anoP(), g = x.vazio ? null : x.agregar(aP.meses), trava = g && g.trava > 0.3;
+    ctx.pe({ quando: quando(), estado: x.vazio ? "semdados" : av.length || trava ? "atencao" : "ok",
+      estadoTxt: x.vazio ? "Sem dados: curva do SE vazia; digite na grade" : av.length ? "Atenção: " + av.join("; ") : trava ? `Mais de 30% das horas travadas no NE em ${aP.rot}` : "Normal",
+      nota: av.length ? `<span class="aten" data-dica="${esc(av.join(" · "))}">${av.length} ${av.length === 1 ? "aviso" : "avisos"} na curva</span>` : `${nomePol()} · ${ST.saz === "hist" ? "sazonal histórica" : "plana"}` }); };
+  const atualizar = () => { const x = avaliar(), info = x.r.info;
+    registrarDeltas(x);
+    tb.querySelectorAll("input[data-ck]").forEach(i => { if (i.disabled) return; const k = i.dataset.ck, f = info[k], dig = ST.ent[k] != null;
+      i.placeholder = f && f.v != null && !f.digitado ? n(f.v, 1) : ""; i.classList.toggle("dig", dig); if (document.activeElement !== i) i.value = dig ? fmtEnt(ST.ent[k]) : ""; });
+    tb.querySelectorAll("tr[data-ano]").forEach(tr => { const a = C.PER.find(z => z.y === +tr.dataset.ano); tr.querySelectorAll("td.res").forEach(td => td.remove()); tr.insertAdjacentHTML("beforeend", resultadoAno(a, sub, x)); });
+    rodape(); };
+  registrarDeltas(avaliar()); linhas(); rodape();
+  tb.addEventListener("change", e => { const i = e.target.closest("input[data-ck]"); if (i) { gravarCampo(i); atualizar(); } });
+  tb.addEventListener("keydown", e => teclaCurva(e, tb, atualizar));
+  tb.addEventListener("paste", e => { const i = e.target.closest("input[data-ck]"); if (!i) return; const t = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\t\n]/.test(t)) return;
+    e.preventDefault(); colarCurva(i, t); atualizar(); i.value = ST.ent[i.dataset.ck] != null ? fmtEnt(ST.ent[i.dataset.ck]) : ""; i.classList.toggle("dig", ST.ent[i.dataset.ck] != null); });
+  tb.addEventListener("click", e => { const b = e.target.closest("[data-wabrir]"); if (!b) return; const y = +b.dataset.wabrir; if (ABERTOS_W.has(y)) ABERTOS_W.delete(y); else ABERTOS_W.add(y); linhas(); const nb = tb.querySelector(`[data-wabrir="${y}"]`); if (nb) nb.focus(); });
+  const todos = corpo.querySelector("[data-wtodos]");
+  const aplicar = () => { const v = parseNum(todos.value); if (v == null) { todos.focus(); return; } preencherTodos(v); todos.value = ""; atualizar(); };
+  todos.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); aplicar(); } else if (e.key === "Escape") todos.value = ""; });
+  corpo.querySelector('[data-wacao="todos"]').onclick = aplicar;
+  corpo.querySelector('[data-wacao="limpar"]').onclick = () => { ST.ent = {}; mudou(); atualizar(); Q.aviso("Curva do SE", "limpa: a grade está pronta para digitar"); };
+  corpo.querySelectorAll("[data-wsaz]").forEach(b => b.onclick = () => { ST.saz = b.dataset.wsaz; mudou(); corpo.querySelectorAll("[data-wsaz]").forEach(z => z.setAttribute("aria-pressed", String(z === b))); atualizar(); });
+}
+// outra aba do navegador mudou a curva: a mesma curva aqui
+addEventListener("storage", e => { if (e.key !== CH_CURVA || !C) return; const s = ls.json(CH_CURVA); if (!s || typeof s.ent !== "object") return;
+  ST.ent = s.ent; ST.saz = s.saz === "hist" ? "hist" : "plana"; XC = null; const t = Q.rota().tela; if (t === "mesa" || t === "nen") Q.render(); });
+
 /* ---------------- Mesa, alertas, comandos ---------------- */
-const blocos = [
-  { id: "desc", titulo: "Descolamento justo", subs: SUBS, grupo: "azul", padrao: { sub: "NE" }, rota: "#nen/descolamento", calc(sel) {
-    const sub = sel.sub === "N" ? "N" : "NE", aP = anoP(), it = itemProduto({ rot: aP.rot, meses: aP.meses, k: aP.k }, sub);
-    if (vazio()) return { titulo: `Descolamento ${sub} · ${aP.rot}`, sub, motivo: motivoVazio(), quando: quando(), item: it };
-    const g = avaliar().agregar(aP.meses), MS = C.M.map(m => m.mes).filter(p => avaliar().RES[p]);
-    return { titulo: `Descolamento ${sub} · ${aP.rot}`, sub, valor: n(g[sub], 1), unidade: "R$/MWh", quando: quando(), item: it,
-      delta: { v: g[sub + "min"] - g[sub], txt: `faixa ${n(g[sub + "min"], 1)} a ${n(g[sub + "max"], 1)} · SE ${n(g.se, 0)}`, bom: null }, apoio: "",
-      serie: MS.map(p => avaliar().RES[p][sub]), estado: g.trava > 0.3 ? "atencao" : "ok", estadoTxt: "Faixa: mais de 30% das horas travadas no NE = atenção" };
-  } },
-  { id: "cot", titulo: "Compra e venda", subs: SUBS, grupo: "azul", padrao: { sub: "NE" }, rota: "#nen/compra", calc(sel) {
-    const sub = sel.sub === "N" ? "N" : "NE", aP = anoP(), it = itemCotacao({ rot: aP.rot, meses: aP.meses, k: aP.k }, sub);
-    if (vazio()) return { titulo: `Compra e venda ${sub} · ${aP.rot}`, sub, motivo: motivoVazio(), quando: quando(), item: it };
-    const c = avaliar().cotarProduto(aP.meses, sub);
-    return { titulo: `Compra e venda ${sub} · ${aP.rot}`, sub, valor: `${n(c.compra, 1)} · ${n(c.venda, 1)}`, quando: quando(), item: it, apoio: `comprar até · vender a partir de · ${nomePol()}`,
-      estado: mesmosPar() && POL.ancora ? "ok" : "atencao", estadoTxt: mesmosPar() && POL.ancora ? "Política testada (Conservador)" : "Política fora do testado" };
-  } },
-];
+const widgets = [{ id: "pricing", nome: "Pricing · curva do SE → descolamento", tam: "GG", ordem: 10, grupo: "azul", rota: "#nen/descolamento", montar: widgetPricing }];
 function alertas() {
   const L = [];
   if (vazio()) L.push({ id: "nen:vazia", estado: "semdados", titulo: "Pricing sem curva do SE", desde: D.meta.rodada, prazo: 35, valor: Q.ausente("sem curva"), regra: "Sem dados: curva do SE vazia",
-    texto: "O descolamento, a cotação e os blocos do Pricing dependem da curva do SE da mesa. Informe-a na aba Descolamento (ou “Todos os anos com R$”).", rota: "#nen/descolamento" });
+    texto: "O descolamento, a cotação e o widget do Pricing na Mesa dependem da curva do SE da mesa. Informe-a na aba Descolamento (ou “Todos os anos com R$”).", rota: "#nen/descolamento" });
   else [...new Set(avaliar().r.avisos.map(textoAviso))].slice(0, 3).forEach((t, i) => L.push({ id: "nen:aviso:" + t, estado: "disparado", titulo: "Curva do SE · " + t, desde: Q.u.isoHora(new Date()), regra: "Média dos filhos ou SE abaixo do piso", texto: t, rota: "#nen/descolamento" }));
   if (!mesmosPar()) L.push({ id: "nen:pol", estado: "disparado", titulo: "Política de cotação personalizada", desde: Q.u.isoHora(new Date()), regra: "Parâmetros diferentes do Conservador", texto: "Só o λ = 1 com a âncora foi testado no backtest do app.", rota: "#nen/compra" });
   else if (!POL.ancora) L.push({ id: "nen:anc", estado: "disparado", titulo: "Âncora no realizado desligada", desde: Q.u.isoHora(new Date()), regra: "Âncora desligada", texto: "No backtest do app, a venda do NE sem âncora perdeu em 27% dos períodos.", rota: "#nen/compra" });
@@ -476,6 +568,6 @@ Q.registrar({
     if (!window.ContaDescolamento || !window.CVC) throw new Error("Faltam as contas do app: descolamento_conta.js e compra_venda_conta.js."); criar(); }),
   frescor: () => `<span class="fr-lbl">Deck ${rot(D.meta.deck)} · ${esc(D.meta.versao)}</span>${frHtml()}`,
   abas: [{ id: "descolamento", nome: "Descolamento", montar: abaDescolamento, chaves: ["curva", "se", "justo"] }, { id: "compra", nome: "Compra e venda", montar: abaCompra, chaves: ["cotacao", "politica", "conservador"] }, { id: "realizado", nome: "Realizado", montar: abaRealizado, chaves: ["historico"] }],
-  blocos, alertas, comandos,
+  widgets, alertas, comandos,
 });
 })();

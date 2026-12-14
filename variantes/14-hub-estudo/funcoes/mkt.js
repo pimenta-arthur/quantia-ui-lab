@@ -320,20 +320,38 @@ function abaNegocios(el) {
 const linhaNeg = q => `<tr ${Q.item(itemCel(PROD[q.prod], q.sub))}><td>${hms(q.s)}</td><td>${esc(PROD[q.prod].rot)}</td><td>${SUBN[q.sub]}</td><td class="num">${n(q.p, 2)}</td><td class="num">${n(q.v, q.v % 1 ? 1 : 0)}</td><td class="num">${q.dp ? `${Q.u.seta(q.dp)} ${sn(q.dp, 2)}` : "="}</td></tr>`;
 
 /* ---------------- Mesa, alertas, comandos ---------------- */
-const blocos = [
-  { id: "m1", titulo: "Mercado · M+1", subs: SUBS, grupo: "azul", padrao: { sub: "SE" }, rota: "#mkt/grade", calc(sel) {
-    const sub = SUBN[sel.sub] ? sel.sub : "SE", p = PROD.M1, r = est(sub, p.id), pr = preco(sub, p);
-    if (!ok(pr.v)) return { titulo: `${SUBN[sub]} ${p.rot}`, sub, motivo: "Sem negócio nem oferta em 20 dias úteis (exemplo fictício).", item: itemCel(p, sub) };
-    return { titulo: `${SUBN[sub]} ${p.rot} · último`, sub, valor: `R$ ${n(r.ult ? r.ult.p : pr.v, 2)}`, quando: r.ult ? { data: r.velho ? DIAS[r.ult.d] : `${HOJE}T${hm(r.ult.s)}`, prazo: 0, rotulo: "Último negócio" } : null,
-      delta: r.var != null ? { v: r.var, txt: `${n(Math.abs(r.var), 2)} no dia · ${r.hoje.length} negócios`, bom: null } : null, apoio: r.var == null ? "sem negócio hoje" : "", serie: r.fech.slice(-20), item: itemCel(p, sub) };
-  } },
-  { id: "spr", titulo: "Spread SE/CO − NE · Cal", rota: "#mkt/grade", calc() {
-    const p = PROD.A1, a = preco("SE", p), b = preco("NE", p), v = ok(a.v) && ok(b.v) ? a.v - b.v : null;
-    if (v == null) return { motivo: "Falta preço numa das pernas (exemplo fictício)." };
-    const ra = est("SE", p.id);
-    return { titulo: `Spread SE/CO − NE · ${p.rot}`, valor: n(v, 2), unidade: "R$/MWh", quando: ra.ult ? { data: ra.velho ? DIAS[ra.ult.d] : `${HOJE}T${hm(ra.ult.s)}`, prazo: 0, rotulo: "Perna SE/CO" } : null, apoio: `SE/CO ${n(a.v, 2)} − NE ${n(b.v, 2)}`, item: itemSpread(p, "NE") };
-  } },
-];
+/* ---------------- widget da Mesa: mini grade produto × submercado (M+1, M+2, M+3, T+1, Cal+1) ---------------- */
+const UIW = { modo: "ult" };
+const LINHAS_W = [["M1", "M+1"], ["M2", "M+2"], ["M3", "M+3"], ["T1", "T+1"], ["A1", "Cal+1"]];
+function celW(p, s, modo, sel) {
+  const r = est(s, p.id), pr = preco(s, p), it = itemCel(p, s), cs = sel ? " col-sel" : "";
+  if (modo === "cv") return `<td class="num c ${r.estado}${cs}" data-wmc="${p.id}|${s}" ${Q.item({ ...it, id: it.id + ":c" })}>${r.estado !== "vazio" ? `${n(r.compra, 2)}<small>${n(r.venda, 2)}</small>` : `<span class="ausente">—</span>`}</td>`;
+  const h = r.ult && !r.velho ? `${n(r.ult.p, 2)}${r.var != null ? `<small>${Q.u.seta(r.var)} ${n(Math.abs(r.var), 2)}</small>` : "<small>hoje</small>"}`
+    : pr.fonte === "composição" ? `<i class="deriv-v">≈ ${n(pr.v, 2)}</i><small>derivado</small>` : r.ult ? `<span class="velho-v">${n(r.ult.p, 2)}</span><small class="dia">${ddmm(DIAS[r.ult.d])}</small>` : `<span class="ausente">—</span>`;
+  return `<td class="num u${r.velho ? " velho" : ""}${cs}" data-wmc="${p.id}|${s}" ${Q.item(it)}>${h}</td>`;
+}
+function widgetMercado(corpo, ctx) {
+  const sel = Q.selecao(ctx.wid, { sub: "SE" }, ctx.gp), sub = SUBN[sel.sub] ? sel.sub : "SE", modo = UIW.modo;
+  ctx.acoes(`<span class="seg mini" role="group" aria-label="O que mostrar">${[["ult", "Último"], ["cv", "Compra · venda"]].map(([k, t]) => `<button type="button" data-wmodo="${k}" aria-pressed="${modo === k}">${t}</button>`).join("")}</span>`);
+  corpo.innerHTML = `<div class="wg-rola"><table class="tab wmk"><thead><tr><th>Produto</th>${SUBS.map(([s, nm]) => `<th class="num${s === sub ? " col-sel" : ""}"><button type="button" class="wmk-sub" data-wsub="${s}" aria-pressed="${s === sub}" data-dica="Escolher ${nm} (propaga para o grupo de vínculo)">${nm}</button></th>`).join("")}</tr></thead>
+    <tbody>${LINHAS_W.map(([id, r]) => { const p = PROD[id]; return `<tr><th scope="row">${r} <span class="fraco">${esc(p.rot)}</span></th>${SUBS.map(([s]) => celW(p, s, modo, s === sub)).join("")}</tr>`; }).join("")}</tbody></table></div>
+    <p class="wg-dica">${modo === "ult" ? "Último negócio, com ▲▼ do dia; em cinza com o dia quando não é de hoje; ≈ derivado da curva" : "Melhor compra (em cima) e venda do livro; fundo azul = firme, âmbar = indicativa"}. Clique abre o produto.</p>`;
+  const rodape = () => { const hoje = NEG.filter(q => q.d === T).length;
+    ctx.pe({ quando: { data: `${HOJE}T${hm(agoraS())}`, prazo: 0, rotulo: "Último negócio (simulado)" }, estado: "ok", estadoTxt: "Normal · exemplo fictício", nota: `${encerrado ? "pregão encerrado" : "ao vivo"} · ${hoje} negócios hoje` }); };
+  rodape();
+  ctx.el.querySelectorAll("[data-wmodo]").forEach(b => b.onclick = () => { UIW.modo = b.dataset.wmodo; ctx.remontar(); });
+  corpo.querySelectorAll("[data-wsub]").forEach(b => b.onclick = () => Q.selecionar(ctx.wid, { sub: b.dataset.wsub }, ctx.gp));
+  // ao vivo: troca só a célula do negócio novo e pisca (sem verde/vermelho)
+  ouvir(corpo, q => { const td = corpo.querySelector(`[data-wmc="${q.prod}|${q.sub}"]`);
+    if (td && document.activeElement !== td) { const tr = document.createElement("tr"); tr.innerHTML = celW(PROD[q.prod], q.sub, modo, q.sub === sub); const novo = tr.firstElementChild; td.replaceWith(novo); novo.classList.add("pisca"); setTimeout(() => novo.classList.remove("pisca"), 900); }
+    rodape(); });
+}
+const widgets = [{ id: "grade", nome: "Mercado · produto × submercado", tam: "G", ordem: 30, grupo: "azul", rota: "#mkt/grade", montar: widgetMercado }];
+// preço de referência de um mês na grade (usado pelo widget do Research para comparar com o esperado)
+function precoMes(sub, mes) {
+  const p = PRODS.find(q => q.meses.length === 1 && q.meses[0] === mes && q.id !== "SEM"); if (!p) return null;
+  const pr = preco(sub, p); return ok(pr.v) ? { v: pr.v, rot: p.rot, fonte: pr.fonte, id: p.id } : null;
+}
 function comandos() {
   return PRODS.flatMap(p => SUBS.map(([s, nome]) => ({ titulo: `Mercado · ${nome} ${p.rot}`, sub: `${GRUPOS.find(g => g[0] === p.grupo)[1].toLowerCase()} · grade produto × período`, chaves: [s, nome, p.rot, ...p.rot.split(/\s+/), p.id, "bbce", "preco", ...p.meses.slice(0, 1).map(m => m.slice(0, 4))],
     acao: () => { Q.selecionar(WID, { sub: s, prod: p.id }, GP); Q.aposMontar = () => { const c = document.querySelector(`tr[data-prod="${p.id}"] td[data-mc$=",${SUBS.findIndex(x => x[0] === s) * 3 + 2}"]`); if (c) { c.focus(); c.scrollIntoView({ block: "center", inline: "nearest" }); } }; Q.ir("#mkt/grade"); } })));
@@ -344,7 +362,7 @@ Q.registrar({
   pergunta: "A que preço o mercado negocia cada produto em cada submercado, agora?",
   frescor: () => `<span class="fr-lbl">BBCE · simulado</span>${Q.frescor(`${HOJE}T${hm(agoraS())}`, 0, "Último negócio").html}`,
   abas: [{ id: "grade", nome: "Grade", montar: abaGrade, chaves: ["marketsheet", "produto", "periodo", "spreads"] }, { id: "negocios", nome: "Negócios", montar: abaNegocios, chaves: ["trades", "fita"] }],
-  blocos, comandos, alertaVivo,
+  widgets, comandos, alertaVivo, precoMes,
   alertas: () => [],
 });
 })();

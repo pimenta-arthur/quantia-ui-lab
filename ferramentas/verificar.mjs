@@ -2,6 +2,7 @@
 // Uso: node ferramentas/verificar.mjs <base> <larguras 1600,390> <dark|light> <dirCapturas|-> <url…>
 // Por tela: "over" = rolagem horizontal da página (px), "nan" = NaN/undefined no texto, ERROS = exceções de JS.
 // Limite de 25 s por tela; se o Chrome travar: pkill -f chrome-cdp
+// Opcional: PRE="<expressão JS>" roda na página antes; CLICAR="<seletor CSS>" clica no primeiro elemento que casar antes de medir e capturar.
 import { spawn } from "node:child_process";
 import { writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,6 +33,8 @@ for (const L of largs.split(",").map(Number)) for (const u of urls) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: L, height: L < 600 ? 844 : 950, deviceScaleFactor: 1, mobile: L < 600 });
   await cdp("Page.navigate", { url: "about:blank" }); await espera(100);
   await cdp("Page.navigate", { url: base + u }); await espera(3500);
+  if (process.env.PRE) { const pr = await cdp("Runtime.evaluate", { expression: process.env.PRE, awaitPromise: true, returnByValue: true }); const v = pr.result?.result?.value; if (v != null && v !== "ok") console.log(`   PRE → ${typeof v === "string" ? v : JSON.stringify(v)}`); await espera(1200); }
+  if (process.env.CLICAR) { await cdp("Runtime.evaluate", { expression: `(() => { const e = document.querySelector(${JSON.stringify(process.env.CLICAR)}); if (e) { e.scrollIntoView({ block: "center" }); e.click(); } return !!e; })()`, returnByValue: true }); await espera(1200); }
   const r = await Promise.race([cdp("Runtime.evaluate", { expression: CHECAGEM, returnByValue: true, awaitPromise: true }), espera(25000).then(() => ({ travou: true }))]);
   if (r.travou) { console.log(`${L} ${u}: TRAVOU`); proc.kill("SIGKILL"); process.exit(3); }
   await espera(400);

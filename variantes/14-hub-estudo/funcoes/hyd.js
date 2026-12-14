@@ -86,14 +86,20 @@ function abaClima(el) {
     <div class="cartao"><div class="cartao-cab"><h2>Niño 3.4 relativo · últimos 36 meses</h2><span class="fraco">limiares ±1,5 (forte)</span></div><div id="g-nino"></div></div>`;
   Q.grafico(el.querySelector("#g-nino"), { xs: ms, rotX: rot, h: 220, series: [{ nome: "Mensal", cor: "var(--s1)", v: ms.map((_, i) => E.mensal[i0 + i]) }, ...(E.tres_meses ? [{ nome: "3 meses", cor: "var(--ink)", v: ms.map((_, i) => E.tres_meses[i0 + i]) }] : [])], refs: [{ v: 1.5, nome: "+1,5" }, { v: -1.5, nome: "−1,5" }], casas: 2, fmtY: v => n(v, 1) });
 }
-const blocos = [
-  { id: "ena", titulo: "ENA do mês em curso", subs: SUBS, grupo: "azul", padrao: { sub: "SE" }, rota: "#hyd/ena", calc(sel) {
-    const k = SUBS.some(s => s[0] === sel.sub) ? sel.sub : "SE", a = emCurso(k), b = prev(k)[1];
-    return { titulo: `ENA ${k === "SE" ? "SE/CO" : k} · ${rot(a.alvo)}`, sub: k, valor: `${n(a.media, 0)}%`, unidade: "da MLT", quando: quando(), item: itemSub(k),
-      delta: b ? { v: b.media - a.media, txt: `${rot(b.alvo)}: ${n(b.media, 0)}% (${n(b.p10, 0)}–${n(b.p90, 0)})`, bom: "sobe" } : null,
-      serie: obs(k).slice(-12).map(o => o.v), estado: a.media < 60 ? "alerta" : a.media < 80 ? "atencao" : "ok", estadoTxt: "Faixa: abaixo de 80% da MLT = atenção; abaixo de 60% = alerta" };
-  } },
-];
+/* ---------------- widget da Mesa: ENA % MLT por subsistema × mês (faixa de calor: abaixo × acima da MLT) ---------------- */
+function widgetHyd(corpo, ctx) {
+  const sel = Q.selecao(ctx.wid, { sub: "SE" }, ctx.gp), sub = SUBS.some(s => s[0] === sel.sub) ? sel.sub : "SE", meses = prev("SE").map(p => p.alvo).slice(0, { P: 5, M: 7, G: 10, GG: 13 }[ctx.tam] || 5);
+  corpo.innerHTML = `<div class="wg-rola"><table class="tab whyd"><thead><tr><th>% MLT</th>${meses.map(m => `<th class="num">${rot(m).slice(0, 3)}<small>${m.slice(2, 4)}</small></th>`).join("")}</tr></thead>
+    <tbody>${SUBS.map(([k, nm]) => `<tr class="${k === sub ? "lin-sel" : ""}"><th scope="row"><button type="button" class="wmk-sub" data-wsub="${k}" aria-pressed="${k === sub}" data-dica="${NOME[k]} (propaga para o grupo)">${nm}</button></th>${meses.map(m => { const p = prev(k).find(x => x.alvo === m); if (!p) return `<td class="num">—</td>`;
+      const dv = Math.max(-1, Math.min(1, (p.media - 100) / 50));
+      return `<td class="num hc${X.A && p.h === 0 ? " parcial" : ""}" style="--hv:${Math.abs(dv).toFixed(2)};--hc:${dv < 0 ? "var(--hy-seco)" : "var(--hy-umido)"}" ${Q.item(itemMesHyd(k, m))}>${n(p.media, 0)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="hy-leg"><span><i style="background:var(--hy-seco)"></i>abaixo da MLT</span><span><i style="background:var(--hy-umido)"></i>acima</span><span>modelo-v1 · clique abre o mês</span></div>`;
+  corpo.querySelectorAll("[data-wsub]").forEach(b => b.onclick = () => Q.selecionar(ctx.wid, { sub: b.dataset.wsub }, ctx.gp));
+  const a = emCurso(sub);
+  ctx.pe({ quando: quando(), estado: a.media < 60 ? "alerta" : a.media < 80 ? "atencao" : "ok", estadoTxt: "Faixa: abaixo de 80% da MLT = atenção; abaixo de 60% = alerta",
+    nota: `${sub === "SE" ? "SE/CO" : sub} ${rot(a.alvo)} ${n(a.media, 0)}%` });
+}
+const widgets = [{ id: "ena", nome: "Hidrologia · ENA", tam: "P", ordem: 50, grupo: "azul", rota: "#hyd/ena", montar: widgetHyd }];
 function alertas() {
   const L = [], q = quando(), n34 = P.enso.mensal[P.enso.mensal.length - 1], v = P.rodada.vies_el_nino_forte;
   const dd = Q.u.diasEntre(q.data.slice(0, 10), hojeIso());
@@ -114,7 +120,7 @@ Q.registrar({
   carregar: () => Q.json("hydro_inflow_similarity/produto.json").then(d => { P = d; X = { R: d.rodada, A: d.atualizacao, O: d.observado, I: d.rodada.insumos }; X.PREV = X.A ? X.A.previsoes : X.R.previsoes; }),
   frescor: () => `<span class="fr-lbl">ENA até</span>${frHtml()}`,
   abas: [{ id: "ena", nome: "ENA", montar: abaEna, chaves: ["subsistema", "mlt"] }, { id: "clima", nome: "Clima", montar: abaClima, chaves: ["nino", "enso"] }],
-  blocos, alertas,
+  widgets, alertas,
   comandos: () => SUBS.map(([k, nome]) => ({ titulo: `Hidrologia · ENA ${NOME[k]}`, sub: "observada e modelo-v1, M+0 a M+12", chaves: ["ena", k, nome, NOME[k]], acao: () => { Q.selecionar("hyd:ena", { sub: k }, "azul"); Q.ir("#hyd/ena"); } })),
 });
 })();

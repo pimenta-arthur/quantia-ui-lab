@@ -94,19 +94,52 @@ function abaVersoes(el) {
     <tbody>${VERS.slice().reverse().map(v => `<tr ${Q.item(itemVer(v))}>
       <td>${dh(v.data)}${v === VIG ? ` <span class="fraco">vigente</span>` : ""}</td><td class="quebra">${esc(v.nota)}</td><td class="num">${n(cen(v, "esp").v.SE[0], 2)}</td><td class="num">${v.cen.length}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
-const blocos = [
-  { id: "esp", titulo: "Research · esperado", subs: SUBS, grupo: "azul", padrao: { sub: "SE" }, rota: "#res/cenarios", calc(sel) {
-    const sub = SUBN[sel.sub] ? sel.sub : "SE", e = cen(VIG, "esp"), a = cen(ANT, "esp"), d = e.v[sub][0] - a.v[sub][0];
-    return { titulo: `Research · ${SUBN[sub]} ${rot(MESES[0])}`, sub, valor: `R$ ${n(e.v[sub][0], 0)}`, quando: quando(), item: itemEsp(sub, 0),
-      delta: { v: d, txt: `${n(Math.abs(d), 1)} sobre a versão de ${dataBr(ANT.data.slice(0, 10))}`, bom: null }, serie: e.v[sub] };
-  } },
-];
+/* ---------------- widget da Mesa: esperado do research × mercado (digitável), diferença recalculada ---------------- */
+const CH_MERC = "quantia-14.res.mercado";
+const MERC = (() => { const s = Q.u.ls.json(CH_MERC); return s && typeof s === "object" && !Array.isArray(s) ? s : {}; })();
+const mercadoDe = (sub, i) => { const k = sub + "|" + MESES[i]; if (MERC[k] != null) return { v: MERC[k], fonte: "digitado na Mesa" };
+  const p = Q.F.mkt && Q.F.mkt.precoMes ? Q.F.mkt.precoMes(sub, MESES[i]) : null; return p ? { v: p.v, fonte: `grade do Mercado (${p.rot}, ${p.fonte})`, deriv: true } : null; };
+function itemDif(sub, i) {
+  const m = mercadoDe(sub, i), e = cen(VIG, "esp").v[sub][i], inf = cen(VIG, "inf").v[sub][i], sup = cen(VIG, "sup").v[sub][i], id = `res:dif:${sub}:${MESES[i]}`;
+  if (!m) return { id, titulo: `Mercado − esperado · ${SUBN[sub]} ${rot(MESES[i])}`, valor: Q.ausente("sem preço de mercado"), resumo: "<p>Digite o preço de mercado na Mesa.</p>", origem: ORIG, rota: "#res/cenarios" };
+  const d = m.v - e, pos = m.v > sup ? "acima do cenário superior" : m.v < inf ? "abaixo do cenário inferior" : "dentro da faixa do research";
+  return { id, titulo: `Mercado − esperado · ${SUBN[sub]} ${rot(MESES[i])}`, rota: "#res/cenarios", quando: frHtml(),
+    dica: `${SUBN[sub]} ${rot(MESES[i])}: mercado ${n(m.v, 2)} − esperado ${n(e, 2)} = ${sn(d, 2)}`,
+    valor: `${Q.u.seta(d)} ${sn(d, 1)} <span class="stat-un">R$/MWh · mercado − esperado</span>`,
+    chaves: [{ r: "Mercado", v: n(m.v, 2), d: m.deriv ? "da grade" : "digitado" }, { r: "Esperado", v: n(e, 2) }, { r: "Diferença", v: `${Q.u.seta(d)} ${sn(d, 2)}`, forte: true }, { r: "Faixa do research", v: `${n(inf, 0)}–${n(sup, 0)}`, d: pos }],
+    resumo: `<p>O mercado (${esc(m.fonte)}) está ${n(Math.abs(d), 1)} ${d >= 0 ? "acima" : "abaixo"} do esperado do research para ${SUBN[sub]} em ${rot(MESES[i])}: ${pos} (${n(inf, 1)} a ${n(sup, 1)}). Exemplo fictício.</p>`,
+    dados: () => ({ titulo: "Mercado contra cada cenário", colunas: ["Cenário", "PLD", "Mercado − cenário"], linhas: VIG.cen.map(c => [c.nome, c.v[sub][i], m.v - c.v[sub][i]]), casas: 2 }),
+    origem: ORIG + `<h4>Conta</h4><p>Diferença = mercado − esperado da versão vigente (${dh(VIG.data)}). O mercado é o digitado na Mesa ou, sem digitação, a referência da grade do Mercado (também fictícia).</p>` };
+}
+function widgetResearch(corpo, ctx) {
+  const sel = Q.selecao(ctx.wid, { sub: "SE" }, ctx.gp), sub = SUBN[sel.sub] ? sel.sub : "SE", e = cen(VIG, "esp");
+  ctx.acoes(Q.seletor(ctx.wid, "sub", SUBS, sub, "Submercado"));
+  const difHtml = i => { const m = mercadoDe(sub, i); if (!m) return `<td class="num">—</td>`; const d = m.v - e.v[sub][i], inf = cen(VIG, "inf").v[sub][i], sup = cen(VIG, "sup").v[sub][i];
+    return `<td class="num wres-d${m.deriv ? " deriv" : ""}" data-wdif="${i}" ${Q.item(itemDif(sub, i))}><b>${Q.u.seta(d, 0.05)} ${sn(d, 1)}</b>${m.v > sup || m.v < inf ? `<small>fora da faixa</small>` : ""}</td>`; };
+  corpo.innerHTML = `<div class="wg-rola"><table class="tab wres"><thead><tr><th>${SUBN[sub]} · R$/MWh</th>${MESES.map(m => `<th class="num">${rot(m)}</th>`).join("")}</tr></thead><tbody>
+    <tr><th scope="row">Esperado <span class="fraco">research</span></th>${MESES.map((m, i) => `<td class="num" ${Q.item(itemEsp(sub, i))}>${n(e.v[sub][i], 1)}</td>`).join("")}</tr>
+    <tr><th scope="row">Mercado <span class="fraco">digite</span></th>${MESES.map((m, i) => { const k = sub + "|" + m, g = Q.F.mkt && Q.F.mkt.precoMes ? Q.F.mkt.precoMes(sub, m) : null;
+      return `<td><input type="text" class="campo cel${MERC[k] != null ? " dig" : ""}" inputmode="decimal" data-wmerc="${i}" value="${MERC[k] != null ? n(MERC[k], 2) : ""}" placeholder="${g ? n(g.v, 1) : ""}" aria-label="Mercado ${SUBN[sub]} ${rot(m)} (R$/MWh)" title="${g ? `Em cinza, a grade do Mercado (${esc(g.rot)})` : "Sem preço na grade"}"></td>`; }).join("")}</tr>
+    <tr class="tot"><th scope="row">Mercado − esperado</th>${MESES.map((m, i) => difHtml(i)).join("")}</tr></tbody></table></div>
+    <p class="wg-dica">Em cinza, o preço da grade do Mercado; digite para comparar outro (Enter vai ao mês seguinte, Esc desfaz). Clique na diferença para o detalhe.</p>`;
+  const rodape = () => { const ds = MESES.map((m, i) => { const mm = mercadoDe(sub, i); return mm ? { i, d: mm.v - e.v[sub][i] } : null; }).filter(Boolean), mx = ds.reduce((a, x) => (!a || Math.abs(x.d) > Math.abs(a.d) ? x : a), null);
+    ctx.pe({ quando: quando(), estado: "ok", estadoTxt: "Normal · exemplo fictício", nota: mx ? `maior diferença ${rot(MESES[mx.i])} ${sn(mx.d, 1)}` : "" }); };
+  const gravar = i => { const j = +i.dataset.wmerc, k = sub + "|" + MESES[j], v = Q.u.parseNum(i.value); if (v == null) delete MERC[k]; else MERC[k] = v; Q.u.ls.setJson(CH_MERC, MERC); i.classList.toggle("dig", v != null);
+    const td = corpo.querySelector(`[data-wdif="${j}"]`) || corpo.querySelectorAll("tr.tot td")[j]; if (td) { const tr = document.createElement("tr"); tr.innerHTML = difHtml(j); td.replaceWith(tr.firstElementChild); } rodape(); };
+  const tb = corpo.querySelector(".wres");
+  tb.addEventListener("change", ev => { const i = ev.target.closest("[data-wmerc]"); if (i) gravar(i); });
+  tb.addEventListener("keydown", ev => { const i = ev.target.closest("[data-wmerc]"); if (!i) return; const k = sub + "|" + MESES[+i.dataset.wmerc];
+    if (ev.key === "Enter") { ev.preventDefault(); gravar(i); const p = tb.querySelector(`[data-wmerc="${+i.dataset.wmerc + 1}"]`); if (p) { p.focus(); p.select(); } }
+    else if (ev.key === "Escape") i.value = MERC[k] != null ? n(MERC[k], 2) : ""; });
+  rodape();
+}
+const widgets = [{ id: "esp", nome: "Research · esperado × mercado", tam: "G", ordem: 60, grupo: "azul", rota: "#res/cenarios", montar: widgetResearch }];
 Q.registrar({
   id: "res", codigo: "res", tecla: 6, nome: "Research", icone: "res", ficticio: true, sinonimos: ["cenarios", "research", "pld"],
   pergunta: "O que o research espera para o PLD nos próximos meses?",
   frescor: () => `<span class="fr-lbl">Versão vigente</span>${frHtml()}`,
   abas: [{ id: "cenarios", nome: "Cenários", montar: abaCenarios, chaves: ["esperado", "superior", "inferior"] }, { id: "versoes", nome: "Versões", montar: abaVersoes, chaves: ["historico"] }],
-  blocos, alertas: () => [],
+  widgets, alertas: () => [],
   comandos: () => SUBS.map(([s, nome]) => ({ titulo: `Research · ${nome}`, sub: "cenários de PLD do submercado", chaves: [s, nome, "cenarios"], acao: () => { Q.selecionar("res:sub", { sub: s }, "azul"); Q.ir("#res/cenarios"); } })),
 });
 })();

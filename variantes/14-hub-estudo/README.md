@@ -16,9 +16,9 @@ Abrir em `http://127.0.0.1:8787/variantes/14-hub-estudo/index.html` (precisa do 
 ## Arquivos
 | Arquivo | Papel |
 |---|---|
-| `index.html` | casca: barra lateral, área da vista e as camadas flutuantes (dica, prévia, painel, paleta, ajuda, parede) |
-| `hub.css` | tema de três variáveis em OKLCH (claro padrão, escuro azul-acinzentado), casca, Mesa, camadas, caixa de alertas, grade do Mercado |
-| `hub.js` | núcleo: números pt-BR, dados, frescor, itens e camadas de detalhe, vínculo por cor, mira compartilhada, gráficos SVG, rotas, Mesa, caixa de alertas, paleta, ajuda, teclado, parede (API `Q.registrar`, documentada no topo) |
+| `index.html` | casca: barra lateral, área da vista, o inspetor e as camadas flutuantes (dica, prévia, paleta, ajuda, parede) |
+| `hub.css` | tema de três variáveis em OKLCH (claro padrão, escuro azul-acinzentado), casca, Mesa de widgets, camadas, caixa de alertas, grade do Mercado |
+| `hub.js` | núcleo: números pt-BR, dados, frescor, itens e camadas de detalhe, inspetor, vínculo por cor, mira compartilhada, gráficos SVG, rotas, Mesa de widgets (casca, Personalizar, layouts), caixa de alertas, paleta, ajuda, teclado, parede (API `Q.registrar`, documentada no topo) |
 | `funcoes/band.js` · `risk.js` · `nen.js` · `hyd.js` · `mkt.js` · `res.js` | Bandeiras, PLD diário, Pricing, Hidrologia, Mercado, Research |
 
 Rotas: `#mesa`, `#alertas[/id]`, `#<função>/<aba>`, `#item/<id>`. Parâmetros de teste: `?intervalo=2000` (aviso novo a
@@ -30,15 +30,63 @@ cada 2 s), `?parede=5` (giro da parede em 5 s), `?hoje=AAAA-MM-DD` (simula o dia
 | **Paleta de comando** em `Ctrl K` e `/`: lista agrupada (Nesta tela, Funções, Abas, Produtos e períodos, Ações), o grupo da tela atual no topo, "Melhor resultado" quando o casamento é exato, atalho de cada item à direita, recentes com a busca vazia; aceita código ou nome (`nen 2027`, `pricing compra`, `mkt ne jan`). | Linear (grupos ordenados pelo contexto, Ctrl+K), Koyfin (código ou nome na barra `/`) | 3 |
 | **Ajuda `?` pesquisável** com todos os atalhos; atalho também na dica de cada botão. | Linear (ajuda pesquisável), Grafana (`?`) | 4 |
 | **Teclado seguro**: nenhuma tecla única dispara com foco em campo ou célula editável (Esc sai do campo); `G` + número, `G A`, `G M`; números sozinhos só fora de campos; nada depende de AltGr nem de teclas de acento (ABNT2), e `/` e `?` têm `Ctrl K` como alternativa. | Linear (correção de layouts não americanos em 2026; `G` + letra) | 2 |
-| **Mesa em auto grid**: máximo de colunas (2/3/4) com largura mínima de 230 px, altura curta/padrão/alta, mostrar/esconder/ordenar, "ocultar blocos sem dado", **layouts salvos** com nome (trocar e restaurar; o anterior fica guardado como "Anterior"), edição num painel lateral sem sair da Mesa. | Grafana (Auto grid, regra "No data", versões que restauram sem apagar, painel lateral contextual), Koyfin (templates salvos) | 8 |
-| **Blocos stat**: valor, sparkline de fundo, Δ com ▲▼ e cor invertível pelo significado (bom/ruim/neutro), data do dado e estado num filete lateral; um só mapa faixa → estado → cor (Normal, Atenção, Alerta, Sem dados). | Grafana (stat panel, thresholds, cor invertida), Linear (cor só no dado) | 7 |
+| **Mesa de widgets**: cada função vira um widget interativo numa grade de 12 colunas (8 ou 16 em Personalizar), tamanhos P 3 · M 4 · G 6 · GG 8 colunas; cabeçalho de uma linha (vínculo por cor, nome, atalho, ações curtas, “abrir ›”), corpo interativo e rodapé com o frescor e o estado num filete lateral (Normal, Atenção, Alerta, Sem dados); Personalizar num painel lateral: mostrar/esconder, ordenar, tamanho por widget, colunas, **layouts salvos** com nome (o anterior fica como “Anterior”). | Koyfin (widgets com grupo de cor, templates salvos), Grafana (grade de 12 colunas, estados, versões que restauram sem apagar) | 7, 8 |
 | **Frescor do dado**: todo número tem a data; o que não é de hoje (ou passou do prazo da rodada) fica em cinza com o dia e "há N dias"; não publicado = "—" com o motivo (ex.: "PLD de 10/12/26 não publicado: último deck de 15/10/26"). Datas reais: `gerado_em`, `publicada_em`, `rodada`, `ultimo_deck`, `atualizacao.ate`. | Trayport (último cinza quando não é de hoje), Grafana ("Sem dados" ≠ "Normal", N/A), crítica de atraso da Koyfin | 1 |
 | **Caixa de alertas própria** (`G A` ou `A`), separada do detalhe: lista em split view com o contexto à direita (número, gráfico, regra, link para a função); estados Disparado, Pendente, Recuperando e Sem dados com ícone e texto; agrupar por função, submercado ou estado; `U` lida, `S` silenciar até… (1 hora, 18h, amanhã 9h, segunda 9h; a regra continua avaliando), `Enter` abre; contador na barra lateral. Regras sobre os dados reais + um aviso de exemplo do Mercado a cada 30 s. | Linear (Inbox em split view, ações de uma tecla, adiar), Grafana (estados, silences) | 5 |
-| **Detalhe em camadas**: passar o mouse = dica curta; `Espaço` = prévia flutuante (setas ou J/K percorrem e ela acompanha); clique = painel lateral recolhível, fechado por padrão, com abas **Dados** (tabela + Exportar CSV) e **Origem e cálculo** (arquivo, rodada e qual conta); `Enter` no painel = página inteira do item; `Esc` volta uma camada. | Linear (peek → split → página), Grafana (inspector com Data e CSV), Trayport (hover → expansão → janela) | 6 |
-| **Seleção vinculada por cor**: blocos e painéis com o ponto de cor do grupo; escolher submercado ou produto num deles propaga para todos do mesmo grupo, inclusive em outras telas (ex.: NE no PLD diário → Mercado, Research, Hidrologia e Pricing do grupo azul). **Mira compartilhada** entre gráficos do mesmo eixo de tempo na tela (PLD × desvio por bloco; curva do SE × descolamento; ENA dos quatro subsistemas; ENA × GSF). | Koyfin (grupos de cor dos widgets), Grafana (shared crosshair) | 10 |
+| **Detalhe em camadas**: passar o mouse = dica curta; `Espaço` = prévia flutuante (setas ou J/K percorrem e ela acompanha); clique = **inspetor** (sempre: troca o switch para Detalhe), com abas **Dados** (tabela + Exportar CSV) e **Origem e cálculo** (arquivo, rodada e qual conta); `Enter` no detalhe = página inteira do item; `Esc` volta uma camada. Ver a seção “Inspetor”. | Linear (peek → split → página), Grafana (inspector com Data e CSV), Trayport (hover → expansão → janela), terminal 08 (inspetor fixo) | 6 |
+| **Seleção vinculada por cor**: widgets e painéis com o ponto de cor do grupo; escolher submercado ou produto num deles propaga para todos do mesmo grupo, inclusive em outras telas (ex.: NE no PLD diário → Mercado, Research, Hidrologia e Pricing do grupo azul). **Mira compartilhada** entre gráficos do mesmo eixo de tempo na tela (PLD × desvio por bloco; curva do SE × descolamento; ENA dos quatro subsistemas; ENA × GSF). | Koyfin (grupos de cor dos widgets), Grafana (shared crosshair) | 10 |
 | **Mercado como grade produto × período**: colunas SE/CO, S, NE, N (compra, venda, último), linhas em blocos (curto prazo, meses, trimestres, semestres, anos) com divisórias recolhíveis; último em cinza com o dia quando não é de hoje; `Enter` abre profundidade e negócios; `Espaço` mostra a composição dos preços derivados (∑); spreads SE − S/NE/N como colunas opcionais; estado da cotação (firme, indicativa, derivada) no fundo da célula e variação só com ▲▼ e sinal, sem verde/vermelho; mapa de atividade. | Trayport Joule (marketsheet, barra cinza, último cinza, Espaço investiga, Jump Grid, cor = "posso agir?") | 9 |
 | **Modo parede** (`P`): tela cheia, sem barras, letras maiores, gira Mesa e telas marcadas (Personalizar → Modo parede; 15/30/60 s), barra discreta com a próxima troca; `Esc` sai, setas avançam. | Grafana (playlist em quiosque) | 12 |
 | **Visual**: tokens gerados de três variáveis (`--base-h`, `--acento-h`, `--contraste`) em OKLCH; claro neutro com acento azul como padrão e escuro azul-acinzentado com elevação por tons; Inter com algarismos tabulares (sem mono nos dados); barra lateral um tom mais apagada que o conteúdo; divisórias quase invisíveis; cor reservada ao dado; sem caixa alta; códigos só na paleta. | Linear (3 variáveis, navegação que recua), Koyfin (claro padrão, escuro #121926, grotesca sem mono), Grafana 2026 (acento só em foco e estado) | 12 |
+
+## Inspetor: detalhe e alertas sem sair da Mesa
+Decisão do Arthur: o painel de detalhe, que abria e fechava a cada clique, virou o **inspetor** (como no terminal 08).
+É uma coluna fixa à direita (380 px; 340 px entre 901 e 1100 px), ligada e desligada com `I` ou pelo botão
+“Inspetor” no topo (no celular, o ícone ao lado da busca). Ligado, a página se reorganiza: a grade da Mesa cai de 12 para
+2 colunas e se preenche sem buracos (Bandeiras ao lado do PLD diário); desligado, a página usa a largura toda. No celular
+(≤ 900 px) é uma **folha que sobe de baixo** (64% da altura), começa recolhida e a página ganha folga embaixo para rolar.
+No modo parede o inspetor fica oculto. Estado em `localStorage` (`quantia-14.inspetor`): ligado (computador e celular
+separados), exibição, modo por página e a altura do divisor.
+
+**Switch com regra (padrão).** No topo do inspetor, `Alertas · Detalhe` (`Shift I` alterna), lembrado **por página**:
+a Mesa começa em Alertas (acompanhar) e as páginas de função em Detalhe (investigar); a caixa de alertas e a página de um
+item também começam em Detalhe.
+
+| Modo | O que mostra | Clique num número |
+|---|---|---|
+| **Alertas** (acompanhar) | A lista ao vivo da caixa de alertas (estado com ícone, hora, função, texto), com o contador de não lidos no switch; os novos chegam no topo com um destaque breve. Na lista: `U` marca lido, `S` silencia (`1` 1 hora · `2` até amanhã · `3` escolher: as quatro opções da caixa e data e hora livres), `Enter` ou clique abre o **contexto** (número, mini gráfico, regra, “Abrir na função ›”) dentro do inspetor, com “← voltar aos alertas” (`Esc`). “abrir a caixa ›” leva à triagem completa, que continua existindo. Fora da lista, `U` e `S` agem no alerta em destaque (o mais novo, até o trader escolher outro). | Troca o switch para **Detalhe** e mostra o item no inspetor. Para voltar aos alertas, um clique em “Alertas” no switch. (A prévia flutuante no clique e o modo dividido foram testados e saíram por decisão do Arthur.) |
+| **Detalhe** (investigar) | O detalhe rico de antes: Dados · Origem e cálculo, CSV, `Enter` = página inteira. Quando chega um alerta, aparece uma **faixa** de uma linha no rodapé (“▲ 14:30 SE/CO 1T27: +2,7% no dia · 3 novos”); clicada, troca para Alertas. | Preenche o inspetor. |
+
+Com o inspetor desligado, clicar num número abre a prévia completa (com “Fixar no inspetor”, que o liga); no celular,
+em Detalhe, o clique abre a folha. Os avisos de alerta novo no canto só aparecem com o inspetor desligado (ligado, o aviso
+é a própria lista ou a faixa).
+
+**Dividido:** testado como opção e removido; o switch ficou como a única exibição.
+
+Teclado seguro: `I`, `Shift I`, `U` e `S` não disparam dentro de campos (nem os números do menu de silêncio enquanto se
+digita a data). O contador de alertas da barra lateral continua.
+
+## Mesa: a tela principal do trader
+A Mesa não é uma vitrine de números: cada função tem **um widget** para agir sem sair dela; o detalhe completo fica
+na página da função (“abrir ›”). Clique em qualquer número = o mesmo detalhe em camadas das páginas (dica, `Espaço`,
+inspetor ou prévia, `Enter` = página). Layout padrão em 1600 × 950 (rola pouco): Pricing (GG) e Bandeiras (M); Mercado (G),
+PLD diário (P) e Hidrologia (P); Research (G). Os alertas ficam no inspetor.
+
+| Widget | O que permite fazer |
+|---|---|
+| **Pricing · curva do SE → descolamento** | Anos nas linhas (horizonte do deck: nov–dez/26 a 2030), colunas SE Ano · 1S · 2S · T1–T4 como campos; ▸ em cada ano abre os 12 meses (derivados em cinza, fora do horizonte desligados). Na mesma linha: NE justo, N justo e compra · venda (política vigente, NE ou N pelo vínculo) com ▲▼ contra o valor anterior. Mesmas regras da página: vale o nível mais específico, colar do Excel (linhas = anos, colunas = produtos), `Enter` desce para o mesmo produto do ano seguinte (`Shift Enter` sobe), `Tab` ao lado, `Esc` desfaz, “Preencher todos os anos”, “Limpar”, sazonalidade plana ou histórica. A **mesma curva** (memória e `localStorage`) e as mesmas contas (`ContaDescolamento`, `CVC`): digitar na Mesa muda a página do Pricing e vice-versa (também entre abas do navegador). Começa vazia, com a grade pronta para digitar. |
+| **Bandeiras · 6 meses** | Barras empilhadas da chance de cada cor por mês, com a sigla escrita (Vd, Am, V1, V2); Esperado · Seco · Úmido; o último mês oficial marcado (◆) e os meses que já passaram em cinza; clique num mês abre o detalhe do mês. |
+| **Mercado · produto × submercado** | M+1, M+2, M+3, T+1 e Cal+1 × SE/CO, S, NE, N; último (cinza com o dia quando não é de hoje, ≈ derivado) ou compra · venda do livro; ao vivo; clique abre o produto; selo “dados fictícios”. |
+| **PLD diário** | O último dia real × DECOMP por submercado (com o desvio), 14 dias do submercado escolhido (clique num dia abre o hora a hora) e o campo DECOMP do simulador → PLD previsto do mês pela conta real (`ContaSimulador`), com o mesmo estado da aba Simulador. Substitui os quatro cartões antigos. |
+| **Hidrologia · ENA** | % da MLT por subsistema × meses numa faixa de calor (abaixo da MLT quente, acima azul; mais meses quando o widget é maior); clique abre o mês. |
+| **Research · esperado × mercado** | Esperado do research por mês, a linha do mercado como campos (em cinza, o preço da grade do Mercado; digitado fica guardado) e a diferença recalculada, com “fora da faixa” quando sai do inferior–superior; selo “dados fictícios”. |
+
+Saiu da Mesa: os 12 cartões “stat” (número + sparkline), a altura dos blocos e “ocultar blocos sem dado”. Continuam:
+vínculo por cor, paleta `Ctrl K`, caixa de alertas, modo parede (que gira a nova Mesa) e o teclado seguro: nenhum
+atalho de uma tecla (0–6, G, A, T, P, E) dispara dentro dos campos dos widgets. Layouts salvos no formato antigo
+(blocos) voltam ao padrão novo sem erro e mantêm o nome, com a nota “formato antigo”. O widget **Alertas** saiu da Mesa e
+do Personalizar (o inspetor cumpre o papel): layouts salvos que o tenham perdem só esse widget, sem erro, e, se ele estava
+visível, um aviso diz que os alertas estão no inspetor (tecla `I`).
 
 ## Funções (dados e contas reais)
 - **Pricing**: curva do SE por ano, semestre, trimestre e mês (vale o mais específico; derivado em cinza; colar do Excel;

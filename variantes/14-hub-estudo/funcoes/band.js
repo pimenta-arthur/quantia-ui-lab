@@ -102,14 +102,25 @@ function abaHistorico(el) {
     { nome: "Repetir a bandeira", cor: "var(--s3)", v: ac.persistencia.map(v => v * 100) }, { nome: "Ano anterior", cor: "var(--s4)", v: ac.ano_anterior.map(v => v * 100) }], y0: 0, y1: 100, casas: 0, fmtY: v => n(v, 0) + "%" });
 }
 
-const blocos = [
-  { id: "m1", titulo: "Bandeira mais provável", rota: "#band/projecao", calc() {
-    const a = atual(), t = topo(a);
-    return { titulo: `Bandeira · ${rot(a.alvo)}`, valor: `${chip(t)} ${pct(a.prob[t])}`, quando: quando(), item: itemMes(a),
-      apoio: `${a.anunciada ? `oficial ${a.anunciada} · ` : ""}GSF ${n(a.gsf_esp, 2)} · PLD ${n(a.pld_esp, 0)}`,
-      serie: P.map(p => p.prob[topo(p)] * 100), sparkOpc: { y0: 0 }, estado: a.prob[t] < 0.7 ? "atencao" : "ok", estadoTxt: "Faixa: chance da cor mais provável abaixo de 70% = atenção" };
-  } },
-];
+/* ---------------- widget da Mesa: próximos 6 meses em barras empilhadas, o último mês oficial marcado ---------------- */
+const UIW = { cen: "esp" };
+const TXT_B = { "Verde": "oklch(0.22 0.03 150)", "Amarela": "oklch(0.25 0.04 90)", "Vermelha 1": "oklch(0.99 0 0)", "Vermelha 2": "oklch(0.99 0 0)" };
+const seg = (c, f) => `<i style="--bc:${COR[c] || "var(--ink-4)"};--bt:${TXT_B[c] || "var(--ink)"};flex:${f}" title="${esc(c)}${f < 1 ? " " + pct(f) : ""}">${f >= 0.12 ? curta(c) : ""}</i>`;
+function widgetBandeiras(corpo, ctx) {
+  const cen = UIW.cen, m0 = M0(), H = D.historico, of = P.map(p => p.anunciada ? { mes: p.alvo, cor: p.anunciada } : H.find(h => h.mes === p.alvo)).filter(Boolean), ult = H[H.length - 1];
+  ctx.acoes(`<span class="seg mini" role="group" aria-label="Cenário">${[["esp", "Esperado"], ["li", "Seco"], ["ls", "Úmido"]].map(([k, t]) => `<button type="button" data-wcen="${k}" aria-pressed="${cen === k}" data-dica="${CENS.find(c => c[0] === k)[1]}">${t}</button>`).join("")}</span>`);
+  const colOf = ult && !P.some(p => p.alvo === ult.mes) ? `<div class="bw-mes oficial ref" role="listitem" ${Q.item(itemOficial(ult))}><span class="bw-top">${curta(ult.cor)}</span><span class="bw-barra">${seg(ult.cor, 1)}</span><span class="bw-rot">${rot(ult.mes)}</span><span class="bw-of">◆ oficial</span></div>` : "";
+  corpo.innerHTML = `<div class="bw" role="list" style="--n:${P.length + (colOf ? 1 : 0)}">${colOf}${P.map(p => { const t = topo(p), anunc = of.find(o => o.mes === p.alvo);
+    const barra = cen === "esp" ? ORD.filter(c => p.prob[c] > 0.004).map(c => seg(c, +p.prob[c].toFixed(3))).join("") : seg(p["cor_" + cen], 1);
+    return `<div class="bw-mes${p.alvo < m0 ? " passado" : ""}${anunc ? " oficial" : ""}" role="listitem" ${Q.item(itemMes(p))}>
+      <span class="bw-top">${cen === "esp" ? `${pct(p.prob[t])}` : `GSF ${n(p["gsf_" + cen], 2)}`}</span><span class="bw-barra">${barra}</span><span class="bw-rot">${rot(p.alvo)}</span><span class="bw-of">${anunc ? `◆ oficial ${curta(anunc.cor)}` : p.alvo < m0 ? "passou" : `M+${p.h}`}</span></div>`; }).join("")}</div>
+    <p class="wg-dica">${cen === "esp" ? "Chance de cada cor no esperado (a da mais provável no topo)" : `Cor no cenário ${cen === "li" ? "seco (P10)" : "úmido (P90)"}, com o GSF`} · Vd verde, Am amarela, V1 e V2 vermelhas · ◆ bandeira oficial. Clique num mês para o detalhe.</p>`;
+  ctx.el.querySelectorAll("[data-wcen]").forEach(b => b.onclick = () => { UIW.cen = b.dataset.wcen; ctx.remontar(); });
+  const a = atual(), t = topo(a);
+  ctx.pe({ quando: quando(), estado: a.prob[t] < 0.7 ? "atencao" : "ok", estadoTxt: "Faixa: chance da cor mais provável abaixo de 70% = atenção",
+    nota: `${rot(a.alvo)}: ${t.toLowerCase()} ${pct(a.prob[t])}${ult ? ` · oficial ${rot(ult.mes)} ${ult.cor.toLowerCase()}` : ""}` });
+}
+const widgets = [{ id: "proj", nome: "Bandeiras · 6 meses", tam: "M", ordem: 20, rota: "#band/projecao", montar: widgetBandeiras }];
 function alertas() {
   const L = [], q = D.rodada.publicada_em;
   if (P[0].alvo < M0()) L.push({ id: `band:velha:${D.rodada.id}`, estado: "semdados", titulo: `Rodada das Bandeiras de ${dataBr(q.slice(0, 10))}: horizonte já começou`, desde: q, prazo: 35, valor: Q.ausente("rodada nova não publicada"), regra: "Sem dados: o primeiro mês do horizonte já passou",
@@ -133,6 +144,6 @@ Q.registrar({
   carregar: () => Q.script("forecast_bandeiras/produto_dados.js").then(() => { D = window.DADOS; if (!D || !D.projecoes) throw new Error("produto_dados.js não definiu window.DADOS."); P = D.projecoes; }),
   frescor: () => `<span class="fr-lbl">Rodada</span>${frHtml()}`,
   abas: [{ id: "projecao", nome: "Projeção", montar: abaProjecao, chaves: ["chance", "cor"] }, { id: "historico", nome: "Histórico e desempenho", montar: abaHistorico, chaves: ["acerto", "desempenho"] }],
-  blocos, alertas, comandos,
+  widgets, alertas, comandos,
 });
 })();
