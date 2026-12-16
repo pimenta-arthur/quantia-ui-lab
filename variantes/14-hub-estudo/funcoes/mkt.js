@@ -236,6 +236,8 @@ function htmlGrade(sel) {
     <tr>${SUBS.map(() => `<th class="num ini">Compra</th><th class="num">Venda</th><th class="num">Último</th>`).join("")}${PREF.spreads ? `<th class="num ini">SE−S</th><th class="num">SE−NE</th><th class="num">SE−N</th>` : ""}</tr></thead>
     <tbody>${corpo}</tbody></table>`;
 }
+const selHtml = r => `<div><span class="resp-rot">Último</span><b class="${r.velho ? "velho-v" : ""}">${r.ult ? n(r.ult.p, 2) : "—"}</b>${r.ult ? Q.frescor(r.velho ? DIAS[r.ult.d] : `${HOJE}T${hm(r.ult.s)}`, 0, "Último negócio").html : ""}</div>
+    <div><span class="resp-rot">Variação do dia</span><b>${r.var != null ? `${Q.u.seta(r.var)} ${sn(r.var, 2)}` : Q.ausente("sem negócio hoje")}</b></div><div><span class="resp-rot">Hoje</span><b>${r.hoje.length}</b><span class="fraco">${n(r.mw, 0)} MWm</span></div>`;
 function abaGrade(el) {
   const desenhar = () => {
     const sel = selAtual(), p = PROD[sel.prod], r = est(sel.sub, p.id);
@@ -244,20 +246,25 @@ function abaGrade(el) {
         <div class="mk-leg"><span><i class="sw firme"></i>firme</span><span><i class="sw indic"></i>indicativa</span><span><i class="deriv-v">≈</i> derivado da curva</span><span><span class="velho-v">cinza</span> último de outro dia</span><span>▲▼ variação do dia, sem cor</span><span class="fraco">Setas movem · Enter abre profundidade · Espaço mostra a composição · clique abre o detalhe</span></div>
         <div class="tab-rola livre mk-rola" id="mk-rola">${htmlGrade(sel)}</div></div>
       <div class="grade2">
-        <div class="cartao"><div class="cartao-cab"><h2>${Q.botaoGrupo(WID, GP)}${SUBN[sel.sub]} · ${esc(p.rot)}</h2><div class="ctl">${Q.seletor(WID, "sub", SUBS, sel.sub, "Submercado")}</div></div>
-          <div class="mk-sel"><div><span class="resp-rot">Último</span><b class="${r.velho ? "velho-v" : ""}">${r.ult ? n(r.ult.p, 2) : "—"}</b>${r.ult ? Q.frescor(r.velho ? DIAS[r.ult.d] : `${HOJE}T${hm(r.ult.s)}`, 0, "Último negócio").html : ""}</div>
-            <div><span class="resp-rot">Variação do dia</span><b>${r.var != null ? `${Q.u.seta(r.var)} ${sn(r.var, 2)}` : Q.ausente("sem negócio hoje")}</b></div><div><span class="resp-rot">Hoje</span><b>${r.hoje.length}</b><span class="fraco">${n(r.mw, 0)} MWm</span></div></div>
+        <div class="cartao" id="mk-selc"><div class="cartao-cab"><h2>${Q.botaoGrupo(WID, GP)}<span data-mk-tit>${SUBN[sel.sub]} · ${esc(p.rot)}</span></h2><div class="ctl">${Q.seletor(WID, "sub", SUBS, sel.sub, "Submercado")}</div></div>
+          <div class="mk-sel">${selHtml(r)}</div>
           <div id="mk-graf"></div></div>
         <div class="cartao"><div class="cartao-cab"><h2>Mapa de atividade de hoje</h2><span class="fraco">intensidade pelo volume (MWm)</span></div><div id="mk-mapa">${mapa()}</div></div>
       </div>`;
     grafSel();
-    el.querySelector("#mk-spr").onclick = () => { PREF.spreads = !PREF.spreads; guardar(); desenhar(); };
+    el.querySelector("#mk-spr").onclick = e => { PREF.spreads = !PREF.spreads; guardar(); e.currentTarget.setAttribute("aria-pressed", String(PREF.spreads)); repintar(); };
   };
   const grafSel = () => { const g = el.querySelector("#mk-graf"); if (!g) return; const sel = selAtual(), r = est(sel.sub, sel.prod), L = r.hoje;
     if (L.length < 2) { g.innerHTML = `<p class="fraco">Menos de dois negócios hoje: ${r.ult ? `último em ${dataBr(DIAS[r.ult.d])} a ${n(r.ult.p, 2)}` : "sem negócios"}.</p>`; return; }
     Q.grafico(g, { xs: L.map(q => q.id), rotX: id => { const q = NEG[id - 1]; return q ? hm(q.s) : ""; }, h: 170, titulo: "Negócios de hoje", series: [{ nome: "Preço", cor: "var(--s1)", v: L.map(q => q.p), pontos: true }], refs: r.ant ? [{ v: r.ant.p, nome: "fechamento anterior" }] : [], casas: 2, fmtY: v => n(v, 1) }); };
+  // trocar o submercado ou o produto atualiza no lugar: a grade (seleção), o título, os números e o gráfico; nada é recriado
+  const atualizar = () => { const sel = selAtual(), p = PROD[sel.prod], r = est(sel.sub, p.id), c = el.querySelector("#mk-selc"); if (!c) { desenhar(); return; }
+    c.querySelector("[data-mk-tit]").textContent = `${SUBN[sel.sub]} · ${p.rot}`; c.querySelector(".mk-sel").innerHTML = selHtml(r);
+    c.querySelectorAll(`[data-sel="${WID}"]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === sel.sub)));
+    el.querySelectorAll(`[data-grupo="${WID}"]`).forEach(b => { b.outerHTML = Q.botaoGrupo(WID, GP); });
+    repintar(); grafSel(); };
   desenhar();
-  Q.ouvirVinculo(WID, el, desenhar, GP);
+  Q.ouvirVinculo(WID, el, atualizar, GP);
   el.addEventListener("click", e => {
     const g = e.target.closest("[data-grupo-mkt]"); if (g) { const k = g.dataset.grupoMkt; PREF.fechados = PREF.fechados.includes(k) ? PREF.fechados.filter(x => x !== k) : [...PREF.fechados, k]; guardar(); repintar(); return; }
     const x = e.target.closest("[data-exp]"); if (x) { alternarExp(x.dataset.exp); return; }
@@ -309,8 +316,10 @@ function abaNegocios(el) {
   const desenhar = () => {
     const sel = Q.selecao(wid, { sub: "todos" }, GP), sub = SUBN[sel.sub] ? sel.sub : "todos";
     const L = NEG.filter(q => q.d === T && (sub === "todos" || q.sub === sub)).slice(-80).reverse();
+    const tb0 = el.querySelector("#mk-neg tbody");
+    if (tb0) { tb0.innerHTML = L.map(linhaNeg).join(""); el.querySelectorAll(`[data-sel="${wid}"]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === sub))); return; }
     el.innerHTML = `<div class="cartao"><div class="cartao-cab"><h2>${Q.botaoGrupo(wid, GP)}Negócios de hoje</h2><div class="ctl">${Q.seletor(wid, "sub", [["todos", "Todos"], ...SUBS], sub, "Submercado")}<span class="mk-vivo"><i></i>ao vivo</span></div></div>
-      <div class="tab-rola alto"><table class="tab" id="mk-neg"><thead><tr><th>Hora</th><th>Produto</th><th>Submercado</th><th class="num">Preço</th><th class="num">MWm</th><th class="num">Δ sobre o anterior</th></tr></thead>
+      <div class="tab-rola alto"><table class="tab fixa" id="mk-neg"><colgroup><col style="width:15%"><col style="width:25%"><col style="width:16%"><col style="width:13%"><col style="width:11%"><col style="width:20%"></colgroup><thead><tr><th>Hora</th><th>Produto</th><th>Submercado</th><th class="num">Preço</th><th class="num">MWm</th><th class="num">Δ sobre o anterior</th></tr></thead>
       <tbody>${L.map(linhaNeg).join("")}</tbody></table></div><p class="cartao-nota">Variação com ▲▼ e sinal, sem cor: aqui a cor fica para o estado da cotação.</p></div>`;
   };
   desenhar();

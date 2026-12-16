@@ -89,16 +89,55 @@ do Personalizar (o inspetor cumpre o papel): layouts salvos que o tenham perdem 
 visível, um aviso diz que os alertas estão no inspetor (tecla `I`).
 
 ## Funções (dados e contas reais)
-- **Pricing**: curva do SE por ano, semestre, trimestre e mês (vale o mais específico; derivado em cinza; colar do Excel;
-  plana × histórica), `ContaDescolamento` real → justo e faixa por produto, NE | N, Descolamento | PLD implícito, gráfico
-  mensal; **Compra e venda** com `CVC` e a política Conservador (âncora, p/α/λ); Realizado. Abre vazia, como o app.
+- **Pricing** (paridade com o app, 15/12/26; ver `MAPA-APP.md` › 2). A aba Descolamento **saiu** (a mesa só usa compra e
+  venda; `#nen/descolamento` leva à Compra e venda). Abas: **Compra e venda** (principal: 1 curva do SE compacta, a mesma
+  grade do widget da Mesa → política numa linha, “Política: Conservador · âncora ligada ▾”, que abre um popover pequeno com
+  âncora, p, α, λ e Voltar ao Conservador, e “ⓘ Leia antes de usar” → 2 cotação por produto alinhada à curva, compra em
+  cima e venda embaixo, com NE | N, Descolamento | PLD implícito, Fechar o ano, Mostrar justo e Conferir o ano → 3 mês a
+  mês, curva do SE e descolamento, clique no mês → detalhe → Resumo por produto e Backtest recolhidos), **Realizado e
+  deck**, **Física e desempenho** e **Metodologia**. O detalhe de cada produto (inspetor) tem as seções **Mês a mês**
+  (justo, faixa e trava por mês). O choque no SE foi retirado por decisão do Arthur (não será mais usado).
+  Uma curva do SE só; Swap fora, como no app. Abre vazia, como o app.
+  **Visão Compacta | Completa** (16/12/26, proposta para o Arthur reavaliar; chave na linha das abas, à direita, guardada em
+  `quantia-14.nen.visao`). Compacta = o descrito acima. **Completa** = o benefício do terminal 08 (NEN-1 + NEN-2): UMA
+  tabela (um colgroup, `table-layout: fixed`) com Ano | 1S 2S | T1–T4 | jan–dez de **todos os anos com os meses abertos**,
+  a curva do SE em cima (mesmas regras de edição; colar uma linha a partir do Ano segue pelos semestres, trimestres e
+  meses) e, depois de uma faixa “Cotação · NE” com NE | N, Descolamento | PLD, Fechar o ano e Mostrar justo, a cotação
+  (compra em cima, venda embaixo; clique → inspetor). Densidade de terminal só nessa grade (linhas de 26 px na curva e
+  31 px na cotação, 11,5 px tabular, separadores entre os grupos). Abaixo: política numa linha, mês a mês só do
+  descolamento (mais baixo; a curva já está na grade) e os recolhidos. A barra lateral recolhe para os ícones enquanto a
+  Completa está na tela e volta ao sair. Medido em 1600×950 com o SE em 250: colunas de 72 px (inspetor fechado) e 52 px
+  (aberto), nenhuma célula cortada, curva + cotação terminam em 531/560 px e a página inteira cabe na dobra (sobram 32/3
+  px); filtros com deslocamento 0. Abaixo de ~1490 px com o inspetor aberto, a grade rola na horizontal dentro de si (o
+  rótulo fica fixo; 126 px em 1366). No celular (≤ 900 px) vale sempre a Compacta e a chave some.
 - **PLD diário**: Hoje e mês (nível × DECOMP com faixa horária, desvio por bloco, por mês), **Simulador** com
   `ContaSimulador.resumo` e `diasMes` (mês, DECOMP, janela), Desempenho.
 - **Bandeiras**: chance de cada cor M+1 a M+6, cenários seco e úmido, ENA e GSF; histórico desde 2015 e acerto.
 - **Hidrologia**: ENA dos quatro subsistemas com modelo-v1 e p10–p90; Clima (Niño 3.4).
 - **Mercado** e **Research**: dados fictícios.
 
+## Fluidez (15/12/26)
+Diagnóstico aprovado pelo Arthur: colunas que mudavam de largura ao filtrar, painéis redesenhados inteiros, dicas secas
+que piscavam, quase sem transição, áreas que mudavam de altura. O que mudou:
+- **Tabelas estáveis** (`Q.estabilizar` no `hub.js`): toda tabela de dados do `#vista` ganha um `colgroup` em px e
+  `table-layout: fixed`, medidos na primeira vez (largura do conteúdo + folga para sinal, ▲▼ e um dígito) e guardados pela
+  posição na tela; ao redesenhar, a tabela volta com as mesmas larguras (só cresce se o conteúdo novo não couber). Números
+  em `tabular-nums`; no Realizado, um lugar fixo para ◆ e ▲▼ em toda célula. Curva e cotação do Pricing usam o mesmo
+  colgroup (colunas alinhadas). Remede quando a fonte Inter termina de carregar.
+- **Atualizar no lugar**: Compra e venda, Mercado (grade e negócios) trocam só o `tbody`, os números e o gráfico; os
+  controles só mudam o `aria-pressed`. `Q.grafico` guarda a altura enquanto refaz o SVG.
+- **Altura reservada**: gráfico mês a mês do Pricing e gráfico do Mercado têm a altura final com ou sem dados.
+- **Dicas**: fade de 100 ms; depois que uma apareceu, o modo fica “aquecido” por 400 ms e passar para o vizinho troca o
+  conteúdo e desliza, sem fechar; mantém o lado (acima do item, abaixo só sem espaço); nunca cobre o valor; some ao rolar.
+- **Transições** de 120–140 ms em abas, segmentados, botões, recolhidos, popover e inspetor (só cor e opacidade, nada de
+  animar a grade); `prefers-reduced-motion` desliga tudo. Estados de hover, foco e pressionado iguais em botões,
+  células clicáveis e abas.
+- **Conferência objetiva** (script no scratchpad, baseado em `ferramentas/verificar.mjs`): aciona cada filtro, segmentado,
+  seletor, chave, ▸ e recolhido de cada rota e mede posição e largura de painéis e tabelas acima e de cada coluna. Antes:
+  até 152 px (Mostrar justo), 148 (âncora), 139 (Fundamentos por semestre), 137 (Mercado, rolagem), 128 (Negócios);
+  depois: 0 px em todas as rotas, em 1600 e 390.
+
 ## O que ficou fora
-Relato do DECOMP das Bandeiras, perfis e mapas de calor do PLD diário, similares e El Niño da Hidrologia, cadastro do
+Swap do Pricing (oculto no app), Relato do DECOMP das Bandeiras, perfis e mapas de calor do PLD diário, similares e El Niño da Hidrologia, cadastro do
 Research, criação de alerta no número (recomendação 11, P3) e favoritos com estrela. Não registrada na galeria
 (`index.html` da raiz), porque a tarefa pediu para não editar fora desta pasta.

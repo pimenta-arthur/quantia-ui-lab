@@ -172,25 +172,53 @@ Q.regua = (el, o) => {
    5. CAMADAS · dica, prévia (peek), inspetor (detalhe ou alertas) e página inteira
    ===================================================================================================================== */
 const DICA = () => $("#dica");
-let dicaT = null, dicaAlvo = null;
-function mostrarDica(alvo, html) {
-  const d = DICA(); d.innerHTML = html; d.hidden = false;
+/* dica: espera de 280 ms na primeira vez e entra com fade de 100 ms; depois que uma dica apareceu, o modo fica "aquecido"
+   (até 400 ms depois de sair): passar para o vizinho troca o conteúdo e desliza a dica, sem fechar e reabrir. Fica acima do
+   item (abaixo só sem espaço) e mantém o lado enquanto aquecida, para não pular; nunca cobre o valor apontado; some ao rolar. */
+const DIC = { alvo: null, t: null, th: null, vis: false, fim: 0, lado: null };
+let dicaAlvo = null;
+function mostrarDica(alvo, html, aquecida = false) {
+  const d = DICA(); clearTimeout(DIC.th);
+  d.innerHTML = html; d.hidden = false;
   const r = alvo.getBoundingClientRect(), W = innerWidth, H = innerHeight, dw = d.offsetWidth, dhh = d.offsetHeight;
-  let x = r.left + r.width / 2 - dw / 2, y = r.top - dhh - 8;
-  if (y < 6) y = r.bottom + 8;
+  const cabeCima = r.top - dhh - 8 >= 6, cabeBaixo = r.bottom + 8 + dhh <= H - 6;
+  let lado = aquecida && DIC.lado ? DIC.lado : "cima";
+  if (lado === "cima" && !cabeCima) lado = cabeBaixo ? "baixo" : "cima"; else if (lado === "baixo" && !cabeBaixo) lado = "cima";
+  let x = r.left + r.width / 2 - dw / 2, y = lado === "cima" ? r.top - dhh - 8 : r.bottom + 8;
   x = Math.max(6, Math.min(W - dw - 6, x)); y = Math.max(6, Math.min(H - dhh - 6, y));
-  d.style.left = x + "px"; d.style.top = y + "px";
+  d.classList.toggle("desliza", aquecida && DIC.vis);
+  d.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  if (!DIC.vis) { d.classList.remove("vis"); void d.offsetWidth; }
+  d.classList.add("vis"); DIC.vis = true; DIC.lado = lado;
 }
-function esconderDica() { clearTimeout(dicaT); dicaAlvo = null; const d = DICA(); if (d) d.hidden = true; }
+function esconderDica(imediato = true) {
+  clearTimeout(DIC.t); dicaAlvo = DIC.alvo = null;
+  const d = DICA(); if (!d) return;
+  if (DIC.vis) DIC.fim = imediato === true ? 0 : performance.now();
+  DIC.vis = false; d.classList.remove("vis", "desliza");
+  clearTimeout(DIC.th);
+  if (imediato === true) d.hidden = true; else DIC.th = setTimeout(() => { if (!DIC.vis) d.hidden = true; }, 110);
+}
 Q.dica = (el, html) => { el.dataset.dicaHtml = "1"; el._dica = html; };
+const htmlDica = a => a._dica ? (typeof a._dica === "function" ? a._dica() : a._dica) : esc(a.dataset.dica);
 document.addEventListener("mouseover", e => {
   const a = e.target.closest("[data-dica], [data-dica-html]");
-  if (!a || a === dicaAlvo) return;
-  esconderDica(); dicaAlvo = a;
-  dicaT = setTimeout(() => { if (dicaAlvo !== a || !a.isConnected) return; const h = a._dica ? (typeof a._dica === "function" ? a._dica() : a._dica) : esc(a.dataset.dica); if (h) mostrarDica(a, h); }, 280);
+  if (!a || a === DIC.alvo) return;
+  clearTimeout(DIC.t);
+  const aquecida = DIC.vis || performance.now() - DIC.fim < 400;
+  DIC.alvo = dicaAlvo = a;
+  const mostrar = () => { if (DIC.alvo !== a || !a.isConnected) return; const h = htmlDica(a); if (h) mostrarDica(a, h, aquecida); else esconderDica(false); };
+  if (aquecida) mostrar(); else DIC.t = setTimeout(mostrar, 280);
 });
-document.addEventListener("mouseout", e => { const a = e.target.closest("[data-dica], [data-dica-html]"); if (a && !a.contains(e.relatedTarget)) esconderDica(); });
-document.addEventListener("scroll", esconderDica, true);
+document.addEventListener("mouseout", e => {
+  const a = e.target.closest("[data-dica], [data-dica-html]"); if (!a || a.contains(e.relatedTarget)) return;
+  // indo direto para um vizinho com dica: o mouseover troca o conteúdo (sem fechar)
+  const prox = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest("[data-dica], [data-dica-html]") : null;
+  if (prox && prox !== a) return;
+  if (prox === a) return;
+  esconderDica(false);
+});
+document.addEventListener("scroll", () => esconderDica(true), true);
 
 /* ---------- prévia (peek): Espaço com um item focado (resumida) ou clique com o inspetor em Alertas (completa, com rolagem);
    setas/J/K percorrem e a prévia acompanha; "Fixar no inspetor" troca o inspetor para Detalhe e mostra o item ---------- */
@@ -583,6 +611,62 @@ document.addEventListener("click", e => {
   Q.selecionar(wid, { [b.dataset.chave]: b.dataset.v }, o ? o.gp : null);
 });
 
+/* ---------- tabelas estáveis: toda tabela de dados do #vista ganha um colgroup com larguras em px e layout fixo ----------
+   Na primeira vez a largura de cada coluna é medida no layout automático (largura natural + folga para sinal, ▲▼ e um dígito
+   a mais) e guardada pela posição da tabela na tela; quando um filtro redesenha a tabela, ela volta com as MESMAS larguras
+   (a coluna só cresce se o conteúdo novo não couber). Assim trocar NE por N, a medida ou o período não mexe nas colunas. */
+const LARG = new Map();
+function colunasDe(t) {
+  let nc = 0; for (const r of t.rows) { let s = 0; for (const c of r.cells) s += c.colSpan; if (s > nc) nc = s; }
+  const ref = [...t.rows].find(r => r.cells.length === nc && [...r.cells].every(c => c.colSpan === 1));
+  return { nc, ref };
+}
+function chaveTab(t, nc) {
+  const anc = t.parentElement.closest("[id], [data-rec], [data-wg]") || $("#vista"), r = rota();
+  const nome = anc.id || anc.dataset.rec || anc.dataset.wg || "vista";
+  return `${r.tela}/${r.aba || ""}|${nome}|${[...anc.querySelectorAll("table")].indexOf(t)}|${nc}`;
+}
+const larguraUtil = el => { const cs = getComputedStyle(el); return el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
+function rolaX(el) { for (let p = el.parentElement; p && p.id !== "vista"; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === "auto" || o === "scroll") return true; } return false; }
+function travarTabela(t) {
+  if (!t.isConnected || !t.offsetParent || t.classList.contains("solta")) return;
+  if (!t.dataset.trava && getComputedStyle(t).tableLayout === "fixed") return;   // já tem colunas definidas no CSS (curva, cotação, grade do Mercado)
+  const { nc, ref } = colunasDe(t); if (!ref || nc < 2) return;
+  const k = chaveTab(t, nc), soma = a => a.reduce((x, y) => x + y, 0); let w = LARG.get(k);
+  if (!w) {
+    const cg0 = t.querySelector("colgroup[data-trava]"); if (cg0) cg0.remove();
+    t.classList.remove("fixa"); t.style.tableLayout = "auto"; t.style.minWidth = "";
+    const atual = [...ref.cells].map(c => Math.floor(c.getBoundingClientRect().width));   // como está, na largura do cartão
+    t.style.width = "auto";
+    const nat = [...ref.cells].map(c => Math.ceil(c.getBoundingClientRect().width));     // o que o conteúdo pede (sem quebrar)
+    t.style.width = ""; t.style.tableLayout = "";
+    const cont = larguraUtil(t.parentElement), hr = nat.map((b, i) => ref.cells[i].classList.contains("num") ? Math.max(12, b * 0.14) : Math.max(16, b * 0.3));
+    if (soma(nat) <= cont) {
+      // cabe: folga para sinal, ▲▼ e um dígito a mais; se a folga inteira não couber, ela é dividida no que sobra
+      const f = Math.min(1, (cont - soma(nat)) / soma(hr)); w = nat.map((b, i) => Math.floor(b + hr[i] * f));
+    } else if (t.querySelector("input")) w = atual;   // grades de digitação (curva): ficam como o navegador ajustou ao cartão
+    else if (rolaX(t)) w = nat.map((b, i) => Math.floor(b + hr[i]));   // não cabe: rola dentro do cartão, com folga
+    else return;                                      // não cabe e não rola: fica no layout automático (sem rolagem na página)
+    LARG.set(k, w);
+  }
+  let cg = t.querySelector("colgroup[data-trava]");
+  if (!cg) { cg = document.createElement("colgroup"); cg.dataset.trava = "1"; t.insertBefore(cg, t.firstChild); }
+  const pintar = () => { const h = w.map(x => `<col style="width:${x}px">`).join(""); if (cg.innerHTML !== h) cg.innerHTML = h; const tot = soma(w); t.style.minWidth = tot > larguraUtil(t.parentElement) + 1 ? tot + "px" : ""; };
+  pintar(); t.classList.add("fixa"); t.dataset.trava = "1";
+  // conteúdo novo maior que a coluna guardada: só essa coluna cresce (e só neste caso)
+  let cresceu = false;
+  for (const r of t.rows) { if (r.cells.length !== nc) continue; [...r.cells].forEach((c, i) => { if (c.querySelector("input")) return; const s = c.scrollWidth, cw = c.clientWidth; if (s > cw) { w[i] += s - cw + 2; cresceu = true; } }); }
+  if (cresceu) { LARG.set(k, w); pintar(); }
+}
+const tabelasDe = n => n.nodeType !== 1 ? [] : n.tagName === "TABLE" ? [n] : n.closest && n.closest("table") ? [n.closest("table")] : [...n.querySelectorAll("table")];
+Q.estabilizar = raiz => (raiz ? tabelasDe(raiz) : $$("#vista table")).forEach(travarTabela);
+new MutationObserver(ms => { const T = new Set(); ms.forEach(m => m.addedNodes.forEach(nd => /^(COL|COLGROUP)$/.test(nd.nodeName) ? 0 : tabelasDe(nd).forEach(t => T.add(t)))); T.forEach(t => { if (t.closest("#vista")) travarTabela(t); }); })
+  .observe(document.getElementById("vista") || document.body, { childList: true, subtree: true });
+// a fonte (Inter) chega depois do primeiro desenho: mede de novo com ela, antes de qualquer filtro
+const remedir = () => { LARG.clear(); $$("#vista table[data-trava]").forEach(t => { delete t.dataset.trava; t.classList.remove("fixa"); t.style.minWidth = ""; const cg = t.querySelector("colgroup[data-trava]"); if (cg) cg.remove(); }); Q.estabilizar(); };
+if (document.fonts) { document.fonts.addEventListener("loadingdone", remedir); if (document.fonts.ready) document.fonts.ready.then(remedir); }
+document.addEventListener("toggle", e => { if (e.target.open && e.target.closest && e.target.closest("#vista")) e.target.querySelectorAll("table").forEach(travarTabela); }, true);
+
 /* ---------- mira compartilhada: gráficos com o mesmo eixo de tempo na mesma tela ---------- */
 const MIRAS = new Set();
 function mirar(eixoK, x, origem) { MIRAS.forEach(c => { if (!c.svg.isConnected) { MIRAS.delete(c); return; } if (c.eixo === eixoK) c.marcar(x, c === origem); }); }
@@ -595,6 +679,8 @@ const S = (pai, tag, at = {}, txt) => { const e = document.createElementNS(NS, t
 Q.S = S;
 Q.grafico = function (el, o) {
   el.classList.add("graf");
+  // redesenho no lugar: a altura de antes fica reservada enquanto o SVG é refeito (a página não encolhe nem pula a rolagem)
+  const h0 = el.offsetHeight; if (h0) el.style.minHeight = h0 + "px";
   el.innerHTML = `<div class="graf-leg"></div><svg role="img" aria-label="${esc(o.titulo || "gráfico")}"></svg>`;
   const svg = el.querySelector("svg"), leg = el.querySelector(".graf-leg");
   const c = { svg, eixo: o.eixo || null, xs: o.xs, marcar: () => { } };
@@ -637,27 +723,30 @@ Q.grafico = function (el, o) {
     const ponto = S(svg, "g", { visibility: "hidden" });
     const alvo = S(svg, "rect", { x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b, class: "g-alvo" });
     const visiveis = o.series.filter(s => s.nome && !s.semLegenda);
-    function legenda(i) {
-      leg.innerHTML = (o.legTitulo ? `<span class="leg-x">${esc(i == null ? o.legTitulo : (o.rotDica || o.rotX || String)(xs[i], i))}</span>` : (i != null ? `<span class="leg-x">${esc((o.rotDica || o.rotX || String)(xs[i], i))}</span>` : "")) +
-        visiveis.map(s => { const k = i == null ? (s.v || []).map((v, j) => ok(v) ? j : -1).filter(j => j >= 0).pop() : i;
-          const v = s.tipo === "faixa" ? (k != null && k >= 0 && ok(s.lo[k]) ? `${(s.fmt || fy)(s.lo[k])} a ${(s.fmt || fy)(s.hi[k])}` : "—") : (k != null && k >= 0 ? (s.fmt || (z => n(z, o.casas ?? 1)))(s.v[k]) : "—");
-          return `<span class="leg-s"><i class="${s.tipo === "faixa" ? "faixa" : s.tracejado ? "trac" : s.tipo === "barra" || s.tipo === "pilha" ? "barra" : ""}" style="--c:${s.cor}"></i>${esc(s.nome)} <b>${v}</b></span>`; }).join("");
-    }
-    legenda(null);
+    // legenda FIXA: diz o que cada série representa (nunca muda com o cursor); os valores do ponto vão na dica
+    leg.innerHTML = (o.legTitulo ? `<span class="leg-x">${esc(o.legTitulo)}</span>` : "") +
+      visiveis.map(s => `<span class="leg-s"><i class="${s.tipo === "faixa" ? "faixa" : s.tracejado ? "trac" : s.tipo === "barra" || s.tipo === "pilha" ? "barra" : ""}" style="--c:${s.cor}"></i>${esc(s.nome)}</span>`).join("");
+    const valorDe = (s, k) => s.tipo === "faixa" ? (ok(s.lo[k]) && ok(s.hi[k]) ? `${(s.fmt || fy)(s.lo[k])} a ${(s.fmt || fy)(s.hi[k])}` : null) : ok(s.v[k]) ? (s.fmt || (z => n(z, o.casas ?? 1)))(s.v[k]) : null;
+    const htmlPonto = i => `<div class="gd-cab">${esc((o.rotDica || o.rotX || String)(xs[i], i))}</div>` +
+      visiveis.map(s => { const v = valorDe(s, i); return v == null ? "" : `<div class="gd-l"><i class="${s.tipo === "faixa" ? "faixa" : s.tracejado ? "trac" : s.tipo === "barra" || s.tipo === "pilha" ? "barra" : ""}" style="--c:${s.cor}"></i><span>${esc(s.nome)}</span><b>${v}</b></div>`; }).join("") +
+      (o.clique ? `<div class="gd-pe">clique para o detalhe</div>` : "");
     c.marcar = (xv, propria) => {
       const i = xv == null ? null : ix.get(String(xv));
-      if (i == null) { mira.setAttribute("visibility", "hidden"); ponto.setAttribute("visibility", "hidden"); legenda(null); return; }
+      if (i == null) { mira.setAttribute("visibility", "hidden"); ponto.setAttribute("visibility", "hidden"); if (propria) esconderDica(false); return; }
       mira.setAttribute("x1", x(i)); mira.setAttribute("x2", x(i)); mira.setAttribute("visibility", "visible");
-      ponto.replaceChildren(); o.series.forEach(s => { if (s.tipo === "linha" || !s.tipo) { const v = s.v[i]; if (ok(v)) S(ponto, "circle", { cx: x(i), cy: y(v), r: 3.2, fill: s.cor, stroke: "var(--surface)", "stroke-width": 1.5 }); } });
-      ponto.setAttribute("visibility", "visible"); legenda(i);
+      ponto.replaceChildren(); let topo = h - m.b; o.series.forEach(s => { if (s.tipo === "linha" || !s.tipo) { const v = s.v[i]; if (ok(v)) { S(ponto, "circle", { cx: x(i), cy: y(v), r: 3.2, fill: s.cor, stroke: "var(--surface)", "stroke-width": 1.5 }); topo = Math.min(topo, y(v)); } } });
+      ponto.setAttribute("visibility", "visible");
       svg.classList.toggle("mira-alheia", !propria);
+      // a dica só aparece no gráfico sob o cursor (nos outros da mira compartilhada, só a linha e os pontos)
+      if (propria) { const r = svg.getBoundingClientRect(), k = r.width / w, ax0 = r.left + x(i) * k, ay = r.top + Math.max(m.t, topo) * k;
+        mostrarDica({ getBoundingClientRect: () => ({ left: ax0 - 6, right: ax0 + 6, top: ay - 6, bottom: ay + 6, width: 12, height: 12 }) }, htmlPonto(i), DIC.vis); }
     };
     const idx = ev => { const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (w / r.width); return Math.max(0, Math.min(N - 1, Math.floor((px - m.l) / bw))); };
     alvo.addEventListener("pointermove", ev => { mirar(c.eixo, xs[idx(ev)], c); if (!c.eixo) c.marcar(xs[idx(ev)], true); });
     alvo.addEventListener("pointerleave", () => { if (c.eixo) mirar(c.eixo, null, c); else c.marcar(null); });
     if (o.clique) { alvo.style.cursor = "pointer"; alvo.addEventListener("click", ev => o.clique(xs[idx(ev)], idx(ev))); }
   }
-  desenhar();
+  desenhar(); el.style.minHeight = "";
   if (c.eixo) MIRAS.add(c);
   let rt = null, larg = el.clientWidth;
   const ro = new ResizeObserver(() => { if (!svg.isConnected) { ro.disconnect(); return; } if (Math.abs(el.clientWidth - larg) < 4) return; larg = el.clientWidth; clearTimeout(rt); rt = setTimeout(desenhar, 80); });
@@ -729,7 +818,9 @@ Q.render = render;
 function rerender() { render(); }
 
 async function renderFuncao(v, f, abaId, tk) {
-  const a = f.abas.find(x => x.id === abaId) || f.abas[0];
+  // aba que saiu (ex.: #nen/descolamento): o endereço antigo leva à aba que ficou com o conteúdo, sem criar entrada no histórico
+  if (abaId && f.apelidos && f.apelidos[abaId]) { abaId = f.apelidos[abaId]; history.replaceState(null, "", `#${f.id}/${abaId}`); }
+  const a =f.abas.find(x => x.id === abaId) || f.abas[0];
   v.innerHTML = `<header class="cab">
       <div class="cab-l"><nav class="migalha" aria-label="Caminho"><a href="#mesa">Mesa</a><span aria-hidden="true">›</span><span>${esc(f.nome)}</span></nav>
         <h1>${esc(f.nome)}${f.ficticio ? ` <span class="selo-fict" data-dica="Mercado e Research não existem no app: dados gerados no navegador, com semente fixa">dados fictícios</span>` : ""}</h1>

@@ -1,7 +1,8 @@
 // Verificação das variantes no Chrome headless pelo protocolo de depuração (sem dependências).
 // Uso: node ferramentas/verificar.mjs <base> <larguras 1600,390> <dark|light> <dirCapturas|-> <url…>
 // Por tela: "over" = rolagem horizontal da página (px), "nan" = NaN/undefined no texto, ERROS = exceções de JS.
-// Limite de 25 s por tela; se o Chrome travar: pkill -f chrome-cdp
+// Limite de 25 s por tela. Se o Chrome travar, encerre pelo PID (o pkill -f chrome-cdp também casa com o próprio shell
+// que o chama e o derruba): pgrep -f "user-data-dir=.*chrome-cdp" | xargs kill
 // Opcional: PRE="<expressão JS>" roda na página antes; CLICAR="<seletor CSS>" clica no primeiro elemento que casar antes de medir e capturar.
 import { spawn } from "node:child_process";
 import { writeFileSync, mkdirSync, rmSync } from "node:fs";

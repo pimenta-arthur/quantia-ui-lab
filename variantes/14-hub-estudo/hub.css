@@ -788,3 +788,286 @@ body.parede .corpo { margin-right: 0; }
 
 /* etiquetas (mais descolado, menos, parcial) em célula numérica: ficam à esquerda, o número continua alinhado à direita */
 .det-tab td.num .tag { float: left; margin: 2px 8px 0 0; }
+
+/* Pricing na Mesa: cotação por produto embaixo da curva, na mesma tabela (colunas alinhadas), como o NEN-2 do terminal */
+.tab.wnen tbody.wcot tr.wcot-tit th { padding: 14px 4px 6px; text-align: left; font-weight: 600; font-size: 12.5px; color: var(--ink); border-top: 1px solid var(--line); }
+.tab.wnen tbody.wcot tr.wcot-tit th span { font-weight: 400; color: var(--ink-3); margin-left: 8px; font-size: 11.5px; }
+.tab.wnen td.wq { line-height: 1.2; padding-top: 4px; padding-bottom: 4px; cursor: pointer; }
+.tab.wnen td.wq b { display: block; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tab.wnen td.wq small { display: block; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tab.wnen td.wq.fora { cursor: default; }
+.tab.wnen td.wq[data-item]:hover { background: var(--acc-soft); }
+.meses-grade.cotm .wqm { display: grid; gap: 1px; justify-items: end; padding: 2px 4px; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 4px; }
+.meses-grade.cotm .wqm span { font-size: 10.5px; color: var(--ink-3); justify-self: start; }
+.meses-grade.cotm .wqm b { font-size: 12px; font-weight: 600; } .meses-grade.cotm .wqm small { font-size: 10.5px; color: var(--ink-2); }
+.meses-grade.cotm .wqm[data-item]:hover { background: var(--acc-soft); }
+
+/* ---------------- Pricing completo (paridade com o app): seções numeradas, recolhidos, física, documento ---------------- */
+.sn { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: var(--acc-soft); color: var(--acc-2); font-size: 12px; font-weight: 600; flex: none; }
+details.cartao.rec { margin-top: 12px; padding: 0; }
+details.cartao.rec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; }
+details.cartao.rec > summary::-webkit-details-marker { display: none; }
+details.cartao.rec > summary:hover { background: var(--surface-2); }
+details.cartao.rec > summary:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.rec-tit { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; }
+.rec-tit::before { content: "▸"; color: var(--ink-3); font-size: 12px; width: 10px; }
+details.cartao.rec[open] > summary .rec-tit::before { content: "▾"; }
+.rec-corpo { padding: 0 16px 16px; min-width: 0; }
+.cartao + details.cartao.rec, details.cartao.rec + .cartao, details.cartao.rec + details.cartao.rec { margin-top: 12px; }
+details.cartao.rec.leia > summary .rec-tit { color: var(--atencao-txt); }
+.meses-grade.prevm .pm { display: grid; gap: 1px; justify-items: end; padding: 3px 5px; border-radius: 5px; font-variant-numeric: tabular-nums; min-width: 0; }
+.meses-grade.prevm .pm span { font-size: 10.5px; color: var(--ink-3); justify-self: start; }
+.meses-grade.prevm .pm b { font-size: 12.5px; font-weight: 600; }
+.meses-grade.prevm .pm small, .meses-grade.prevm .pm i { font-size: 10.5px; color: var(--ink-3); font-style: normal; white-space: nowrap; }
+.meses-grade.prevm .pm[data-item] { cursor: pointer; } .meses-grade.prevm .pm[data-item]:hover { background: var(--acc-soft); }
+.tab.prev td.num small, .tab td.num > small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 400; }
+.tab th.delta, .tab td.delta { background: var(--acc-soft); }
+.tab tr.sub-lin th { padding-left: 22px; font-weight: 400; color: var(--ink-2); }
+.tab tr.tot td, .tab tr.tot th { font-weight: 600; border-top: 1px solid var(--line); }
+.tab tr.dest td, .tab tr.dest th { background: var(--acc-soft); }
+.tab td.perda { background: color-mix(in oklch, var(--ruim) 16%, transparent); }
+.tab td.melhor { background: var(--acc-soft); font-weight: 600; }
+.tab th.grupo { text-align: center; border-left: 1px solid var(--line); }
+.tab td.g, .tab th.g { border-left: 1px solid var(--line-soft); }
+.campo.curto { width: 72px; }
+.ctl .chave { font-size: 12.5px; color: var(--ink-2); }
+/* cotação compacta (compra / venda na mesma célula, como no app) */
+.tab.cmp td { line-height: 1.25; }
+.tab.cmp .par { white-space: nowrap; }
+.tab.cmp .par b { font-weight: 600; }
+.tab.cmp .par span[data-item] { cursor: pointer; border-radius: 4px; padding: 0 2px; }
+.tab.cmp .par span[data-item]:hover { background: var(--acc-soft); }
+.tab.cmp .barra { color: var(--ink-4); margin: 0 3px; }
+.tab.cmp td.ano-c { background: var(--surface-2); }
+.tab .det-mes th, .tab .det-mes td { padding: 2px 6px; font-size: 12px; border: 0; }
+/* mapas, minis e figuras em SVG de largura fixa: rolam dentro do cartão no celular */
+.rola-svg { overflow-x: auto; min-width: 0; }
+.rola-svg > svg, .rola-svg > div > svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig text, .rola-svg text { fill: var(--ink-3); font-size: 11px; font-family: var(--fonte); }
+.fig text.forte, .rola-svg text.forte { fill: var(--ink); font-weight: 600; }
+.minis9 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px 14px; }
+.minis9 .mini-t { font-size: 12.5px; font-weight: 500; color: var(--ink-2); display: flex; justify-content: space-between; gap: 6px; }
+.minis9 .mini-t span { color: var(--ink-3); font-weight: 400; }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda i { display: inline-block; width: 12px; height: 9px; border-radius: 2px; }
+.legenda i.l { height: 0; border-top: 2px solid; border-radius: 0; width: 16px; }
+.legenda i.t { height: 0; border-top: 2px dashed; border-radius: 0; width: 16px; }
+.mapa-leg { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.mapa-leg .grad { width: 160px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--sunken), var(--ink-3)); }
+.conclusao { margin: 10px 0 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--acc); color: var(--ink); font-size: 13.5px; max-width: 88ch; }
+.conclusao strong { font-weight: 600; }
+.fluxo4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.fluxo4 > div { border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 3px; }
+.fluxo4 .n { font-size: 11.5px; color: var(--acc-2); font-weight: 600; }
+.fluxo4 b { color: var(--ink); font-weight: 600; }
+.fluxo4 a { color: var(--acc-2); }
+.lista-t { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); max-width: 96ch; }
+.lista-t li { display: grid; grid-template-columns: minmax(96px, max-content) 1fr; gap: 10px; align-items: baseline; }
+.lista-t li > .tag { margin: 0; justify-self: start; white-space: nowrap; }
+@media (max-width: 560px) { .lista-t li { grid-template-columns: 1fr; gap: 2px; } }
+.mult { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.mult .pmini { border: 1px solid var(--line-soft); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.mult .pmini h4 { margin: 0 0 4px; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+.mult .pmini h4 span { font-weight: 400; color: var(--ink-3); font-size: 12px; }
+.barras-h { display: grid; gap: 6px; max-width: 720px; }
+.barras-h .bh { display: grid; grid-template-columns: minmax(120px, 210px) 1fr 52px; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.barras-h .bh.forte { color: var(--ink); font-weight: 600; }
+.barras-h .bh b { text-align: right; font-weight: inherit; }
+.barras-h .trilho { height: 12px; background: var(--sunken); border-radius: 4px; overflow: hidden; }
+.barras-h .trilho i { display: block; height: 100%; border-radius: 4px; background: var(--ink-4); }
+.barras-h .bh.forte .trilho i { background: var(--acc); }
+.filtros-l { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.filtros-l label { display: inline-flex; align-items: center; gap: 6px; }
+.filtros-l select { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 7px; padding: 3px 6px; font: 400 12.5px var(--fonte); }
+.cartoes3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin: 8px 0; }
+.cartoes3 > div { border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--ink-2); }
+.cartoes3 > div.principal { border-color: var(--acc-line); background: var(--acc-soft); }
+.cartoes3 .cifra { font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.cartoes3 .cifra small { font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.eq { font-size: 13px; background: var(--sunken); border-radius: 8px; padding: 8px 12px; margin: 8px 0; color: var(--ink); overflow-x: auto; }
+.nota-b { border-left: 3px solid var(--atencao); background: var(--surface-2); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 10px 0 0; font-size: 13px; color: var(--ink-2); max-width: 96ch; }
+.nota-b strong { color: var(--ink); }
+/* documento da Metodologia: índice que acompanha a rolagem e capítulos numerados */
+.doc { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 22px; align-items: start; }
+.doc-ind { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; padding-right: 4px; }
+.doc-ind .parte { font-size: 11.5px; color: var(--ink-3); font-weight: 600; margin: 10px 0 3px; }
+.doc-ind .parte:first-child { margin-top: 0; }
+.doc-ind a { color: var(--ink-2); text-decoration: none; padding: 3px 8px; border-radius: 6px; display: grid; grid-template-columns: 22px 1fr; gap: 4px; }
+.doc-ind a span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.doc-ind a:hover { background: var(--surface-2); color: var(--ink); }
+.doc-ind a[aria-current="true"] { background: var(--acc-soft); color: var(--acc-2); font-weight: 500; }
+.doc-ind a[aria-current="true"] span { color: var(--acc-2); }
+.doc-art { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.doc-parte { font-size: 17px; margin: 10px 0 0; letter-spacing: -0.01em; }
+.doc-parte:first-child { margin-top: 0; }
+.doc-parte small { display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 400; margin-top: 2px; }
+.cap { scroll-margin-top: 14px; }
+.cap .cartao-cab h2 { font-size: 15px; }
+.cap p { font-size: 13.5px; color: var(--ink-2); max-width: 96ch; margin: 6px 0; }
+.cap p strong, .cap li strong { color: var(--ink); }
+.cap h3 { font-size: 13.5px; margin: 14px 0 4px; }
+.cap .lead { font-size: 14px; color: var(--ink); }
+.cap details.tec { margin-top: 6px; }
+.cap details.tec > summary { cursor: pointer; font-size: 12.5px; color: var(--acc-2); }
+.cap details.tec[open] > summary { margin-bottom: 6px; }
+.passo-d { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.passo-d:first-child { border-top: 0; }
+.passo-d > .n { font-size: 15px; font-weight: 600; color: var(--acc-2); }
+.passo-d h3 { margin: 0 0 2px; }
+.glos { display: grid; grid-template-columns: minmax(120px, 210px) 1fr; gap: 6px 14px; font-size: 13px; margin: 6px 0 0; }
+.glos dt { font-weight: 600; } .glos dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 900px) { .doc { grid-template-columns: 1fr; } .doc-ind { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 4px; } .doc-ind .parte { width: 100%; } .doc-ind a { display: inline-flex; border: 1px solid var(--line-soft); } .glos { grid-template-columns: 1fr; } }
+.sub-h { font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: var(--ink); }
+.tab td.quebra, .tab.quebra-t td, .tab.quebra-t th { white-space: normal; min-width: 120px; vertical-align: top; }
+.cap .tab td, .cap .tab th { font-size: 12.5px; }
+
+/* ---------------- Pricing · Compra e venda compacta: curva e cotação alinhadas, política numa linha, popover ---------------- */
+.h2-d { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.tab.cvg { table-layout: fixed; min-width: 640px; }
+.tab.cvg col.c-rot { width: 118px; }
+.tab.cvg th, .tab.cvg td { padding: 3px 4px; }
+.tab.cvg th[scope="row"] { white-space: nowrap; font-weight: 500; color: var(--ink); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+.tab.cvg .mini-btn { font-size: 13px; color: var(--ink-2); margin-right: 2px; }
+.tab.cvg .campo.cel { min-width: 0; padding: 3px 6px; font-size: 13px; }
+.tab.cvg tr.meses-lin td { padding: 2px 4px 6px; }
+.tab.cmp.cvg td.cq { line-height: 1.22; padding-top: 4px; padding-bottom: 4px; }
+.tab.cmp.cvg td.cq > span { display: block; border-radius: 4px; padding: 0 3px; margin-left: auto; width: fit-content; cursor: pointer; }
+.tab.cmp.cvg .cq-c { font-weight: 600; color: var(--ink); }
+.tab.cmp.cvg .cq-v { font-size: 11.5px; color: var(--ink-2); }
+.tab.cmp.cvg .cq-j { font-size: 11px; color: var(--ink-3); }
+.tab.cmp.cvg td.cq > span:hover, .meses-grade.cotm .wqm [data-item]:hover { background: var(--acc-soft); color: var(--ink); }
+.tab.cmp.cvg tr.vazio-lin td { white-space: normal; padding: 10px 4px; }
+.meses-grade.cotm .wqm b, .meses-grade.cotm .wqm small, .meses-grade.cotm .wqm i { border-radius: 3px; padding: 0 2px; }
+.meses-grade.cotm .wqm i { font-size: 10.5px; color: var(--ink-3); font-style: normal; }
+.meses-grade.cotm .wqm.fora { opacity: 0.45; cursor: default; }
+.avisos-box:empty { display: none; }
+.cv-cartao { padding-top: 10px; padding-bottom: 12px; }
+.cv-cartao .cartao-cab { margin-bottom: 6px; }
+.cv-cartao .cartao-nota { margin-top: 6px; }
+/* a política em uma linha (como o <details> discreto do app) e o popover pequeno */
+.pol-linha { position: relative; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 2px; font-size: 12.5px; min-height: 26px; }
+.pol-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; background: transparent; color: var(--ink); font: 500 12.5px/1.3 var(--fonte); padding: 3px 7px; border-radius: 6px; cursor: pointer; }
+.pol-btn:hover, .pol-btn[aria-expanded="true"] { background: var(--surface); border-color: var(--line); }
+.pol-btn.leve { color: var(--atencao-txt); font-weight: 400; }
+.pol-v { color: var(--ink-3); font-size: 10px; }
+.pol-sep { color: var(--ink-4); }
+.pol-d { margin-left: auto; font-size: 11.5px; }
+.pop { position: absolute; top: calc(100% + 4px); z-index: 30; width: min(380px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--sh-2); padding: 10px 12px; font-size: 12.5px; opacity: 0; transform: translateY(-3px); transition: opacity 0.12s ease, transform 0.12s ease; }
+.pop.vis { opacity: 1; transform: none; }
+.pop.pop-txt { width: min(520px, calc(100vw - 32px)); color: var(--ink-2); }
+.pop.pop-txt p { margin: 0; }
+.pop-tit { margin: 0 0 8px; font-weight: 500; }
+.pop .chave { font-size: 12.5px; align-items: flex-start; }
+.pol-tab { border-collapse: collapse; margin: 8px 0 6px; }
+.pol-tab th { font-weight: 500; color: var(--ink-3); font-size: 12px; text-align: center; padding: 2px 4px; }
+.pol-tab th[scope="row"] { text-align: left; color: var(--ink-2); padding-right: 10px; }
+.pol-tab td { padding: 2px 4px; }
+.pol-tab .campo.cel { width: 64px; min-width: 0; padding: 3px 6px; }
+.pop-msg { margin: 4px 0; color: var(--ink-2); }
+.pop .fraco { font-size: 11.5px; margin: 4px 0; }
+.pop-pe { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; }
+/* gráfico mês a mês com altura reservada (vazio e cheio do mesmo tamanho) */
+.g-mes.g-se { min-height: 124px; }
+.g-mes.g-desc { min-height: 178px; }
+.g-vazio { margin: 0; padding: 40px 0; text-align: center; }
+/* recolhidos de uma linha */
+details.rec-linha { margin-top: 6px; border-top: 1px solid var(--line-soft); }
+details.rec-linha > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 2px; border-radius: 6px; }
+details.rec-linha > summary::-webkit-details-marker { display: none; }
+details.rec-linha > summary:hover { background: var(--surface-2); }
+details.rec-linha .rec-tit { font-size: 13px; font-weight: 500; }
+details.rec-linha[open] > summary .rec-tit::before { content: "▾"; }
+details.rec-linha > .rec-corpo { padding: 4px 0 2px; }
+details.cartao.rec > summary { padding: 9px 14px; }
+/* ---------- Compra e venda · chave de visão (na linha das abas, à direita) ---------- */
+.cv-visao { position: relative; height: 0; display: flex; justify-content: flex-end; align-items: flex-start; gap: 6px; }
+.cv-visao > * { position: relative; top: -46px; }
+.cv-visao .rot-seg { line-height: 24px; }
+@media (max-width: 900px) { .cv-visao { display: none; } }
+/* ---------- Compra e venda · visão Completa (densidade de terminal só nesta grade) ----------
+ * uma tabela de layout fixo: coluna do rótulo + 19 de valor (Ano | 1S 2S | T1–T4 | jan–dez), separadores entre os grupos;
+ * se a largura não der (inspetor aberto em tela estreita), a grade rola na horizontal dentro de si, com o rótulo fixo */
+.cvx-cartao { padding-left: 12px; padding-right: 12px; }
+.cvx-rola { overflow-x: auto; overflow-y: hidden; }
+.tab.cvx { table-layout: fixed; min-width: 960px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.tab.cvx col.c-rot { width: 78px; }
+.tab.cvx th, .tab.cvx td { padding: 0 2px; height: 26px; border-bottom-color: var(--line-soft); }
+.tab.cvx thead th { font-size: 11px; height: 22px; padding: 0 4px 2px; vertical-align: bottom; }
+.tab.cvx thead th:first-child { color: var(--ink); font-weight: 600; font-size: 11.5px; }
+.tab.cvx th[scope="row"], .tab.cvx thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); padding-left: 4px; }
+.tab.cvx th[scope="row"] { font-weight: 500; color: var(--ink); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab.cvx tr > :nth-child(2), .tab.cvx tr > :nth-child(3), .tab.cvx tr > :nth-child(5), .tab.cvx tr > :nth-child(9) { border-left: 1px solid var(--line); }
+.tab.cvx .campo.cel { min-width: 0; width: 100%; height: 21px; padding: 0 4px; font-size: 11.5px; border-radius: 4px; border-color: var(--line-soft); }
+.tab.cvx .campo.cel.dig { font-weight: 600; border-color: var(--line); }
+.tab.cvx .campo.cel:focus { border-color: var(--acc); outline: none; box-shadow: 0 0 0 2px var(--acc-soft); }
+.tab.cvx .campo.cel:disabled { background: transparent; }
+.tab.cvx .campo.cel:disabled::placeholder { color: transparent; }
+/* separação entre a curva e a cotação: uma faixa com o título e os controles da cotação */
+.tab.cvx tbody.cvx-sep th { height: auto; padding: 5px 4px; background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: static; }
+.cvx-sep-in { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 400; color: var(--ink-2); }
+.cvx-tit { font-weight: 600; color: var(--ink); font-size: 12.5px; min-width: 96px; }
+.cvx-sep-in .chave { font-size: 12px; gap: 6px; }
+.cvx-d { margin-left: auto; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* cotação: duas linhas pequenas por célula (compra forte em cima, venda embaixo; o justo opcional em cinza) */
+.tab.cvx td.cq { height: auto; padding: 2px 2px; line-height: 1.17; text-align: right; }
+.tab.cvx td.cq > span { display: block; width: fit-content; margin-left: auto; padding: 0 2px; border-radius: 3px; cursor: pointer; }
+.tab.cvx .cq-c { font-size: 11.5px; font-weight: 600; color: var(--ink); }
+.tab.cvx .cq-v { font-size: 10.5px; color: var(--ink-2); }
+.tab.cvx .cq-j { font-size: 10px; color: var(--ink-3); }
+.tab.cvx td.cq.ano-c { background: var(--surface-2); }
+.tab.cvx td.cq > span:hover { background: var(--acc-soft); color: var(--ink); }
+.tab.cvx tr.vazio-lin td { white-space: normal; height: auto; padding: 10px 4px; }
+.cvx-modo .cv-cartao .cartao-nota { font-size: 11.5px; }
+.cvx-modo .pol-linha { margin: 4px 2px; }
+/* abaixo da grade: o mês a mês mais baixo; os recolhidos empilhados como na Compacta (abrir não move o vizinho) */
+.cvx-mes { padding-top: 10px; padding-bottom: 8px; }
+.cvx-mes .cartao-cab { margin-bottom: 4px; }
+.cvx-modo .g-mes.g-desc { min-height: 142px; }
+.cvx-modo details.cartao.rec { margin-top: 8px; }
+.cvx-modo details.cartao.rec > summary { padding: 7px 14px; }
+details.cartao.rec .rec-tit { font-size: 13.5px; }
+.rec-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+/* ---------------- Fluidez (toda a 14): tabelas estáveis, dicas suaves, transições curtas, estados consistentes ---------------- */
+/* tabelas de dados: números de largura fixa; as colunas são travadas por Q.estabilizar (colgroup + layout fixo) */
+.tab, .tab td, .tab th { font-variant-numeric: tabular-nums; }
+.tab.fixa { table-layout: fixed; }
+.tab.fixa td, .tab.fixa th { overflow: hidden; text-overflow: ellipsis; }
+/* dica: fade curto; no modo "aquecido" desliza para o vizinho sem fechar e reabrir */
+.dica { left: 0; top: 0; opacity: 0; transition: opacity 0.1s ease; will-change: transform, opacity; }
+.dica.vis { opacity: 1; }
+.dica.desliza { transition: opacity 0.1s ease, transform 0.09s ease-out; }
+/* transições curtas nos controles; nada de animar a grade */
+.seg > button, .seg > a, .btn, .ico-btn, .chip, .pol-btn, .nav-it, details > summary, .tab td, .tab th, .tab td > span[data-item], .wqm, .resp-it, .campo { transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; }
+.seg > button:active, .seg > a:active, .btn:active, .ico-btn:active, .chip:active, .pol-btn:active { background: color-mix(in oklch, var(--ink) 10%, transparent); }
+.btn.prim:active { background: var(--acc-2); }
+.btn:focus-visible, .seg > button:focus-visible, .pol-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.tab td[data-item]:hover, .tab tr[data-item]:hover td, .tab th[data-item]:hover { background: var(--acc-soft); }
+.tab td[data-item]:active, .tab td > span[data-item]:active, .wqm [data-item]:active { background: color-mix(in oklch, var(--acc) 24%, transparent); }
+[data-item]:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+details[open] > .rec-corpo { animation: abreRec 0.14s ease-out; }
+@keyframes abreRec { from { opacity: 0; } }
+.tela { animation: abreRec 0.12s ease-out; }
+#insp-det .painel-corpo, #insp-al { animation: abreRec 0.12s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+.tab.fixa th[scope="row"] small, .tab.fixa td.quebra, .tab.fixa .quebra { white-space: normal; }
+/* Mercado: o gráfico do produto escolhido reserva a altura (com ou sem negócios, a página não encolhe) */
+#mk-graf { min-height: 194px; }
+#mk-graf > p.fraco { margin: 0; padding: 80px 0 0; text-align: center; }
+@media (max-width: 600px) { .pol-d { display: none; } }
+/* Realizado: lugar fixo para ◆ e ▲▼ em toda célula (com ou sem marca, a coluna tem a mesma largura) */
+.marca-r { display: inline-block; width: 18px; text-align: left; padding-left: 2px; font-size: 10px; color: var(--ink-3); }
+#mk-neg { min-width: 620px; }
+
+/* dica dos gráficos: o valor de cada série no ponto (a legenda fica fixa) */
+.dica .gd-cab { font-weight: 600; margin-bottom: 4px; }
+.dica .gd-l { display: grid; grid-template-columns: 12px 1fr auto; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.dica .gd-l i { display: inline-block; width: 12px; height: 3px; background: var(--c); border-radius: 2px; }
+.dica .gd-l i.faixa { height: 9px; opacity: 0.45; } .dica .gd-l i.barra { height: 9px; width: 9px; }
+.dica .gd-l i.trac { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+.dica .gd-l b { font-weight: 600; text-align: right; padding-left: 10px; }
+.dica .gd-pe { margin-top: 4px; opacity: 0.7; font-size: 11px; }
