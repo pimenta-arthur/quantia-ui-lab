@@ -1,8 +1,8 @@
 /* hub.css · variante 14 · Hub estudo
  * Tema gerado de três variáveis (Linear 2024: base, acento e contraste, em LCH; aqui em OKLCH):
  *   --base-h (matiz dos neutros), --acento-h (matiz do acento azul) e --contraste (0 a 1).
- * Claro neutro com acento azul (Koyfin, Linear) é o padrão; o escuro é azul-acinzentado com elevação por tons (Koyfin
- * #121926), não preto. Navegação um tom mais apagada que o conteúdo, divisórias quase invisíveis ("Structure should be
+ * Claro neutro com acento azul (Koyfin, Linear) é o padrão; o escuro é profundo, perto do preto do terminal (fundo
+ * oklch 0,16), com elevação por tons e os campos de entrada MAIS escuros que o painel (o número branco salta, como no app). Navegação um tom mais apagada que o conteúdo, divisórias quase invisíveis ("Structure should be
  * felt not seen"), cor reservada ao dado (Grafana 2026: acento só em foco, seleção e estado). Sem caixa alta. */
 
 :root {
@@ -25,6 +25,15 @@
   --acc-soft: oklch(0.955 0.028 var(--acento-h));
   --acc-line: oklch(0.84 0.07 var(--acento-h));
   --on-acc: oklch(1 0 0);
+  /* campos de entrada: no claro, branco com borda firme sobre a grade levemente tingida; digitado forte, derivado cinza itálico */
+  --campo: oklch(1 0 0); --campo-borda: oklch(0.8 0.014 var(--base-h)); --campo-dig: var(--ink); --campo-der: oklch(0.6 0.012 var(--base-h));
+  --foco: oklch(0.56 0.19 var(--acento-h)); --foco-anel: oklch(0.56 0.19 var(--acento-h) / 0.28);
+  /* orientação (o papel do âmbar no terminal): só cabeçalhos de grupo, rótulos de linha e o produto selecionado */
+  --orienta: oklch(0.47 0.15 var(--acento-h)); --orienta-soft: oklch(0.95 0.03 var(--acento-h));
+  /* grupos de colunas: faixa alternada sutil e separador mais forte entre grupos */
+  --faixa-g: oklch(0.972 0.008 var(--acento-h)); --sep-g: oklch(0.78 0.016 var(--base-h));
+  /* submercados (marca de cor nas linhas NE e N da cotação) */
+  --sub-ne: var(--s3); --sub-n: var(--s2);
   /* um único mapa faixa → estado → cor (Grafana thresholds), usado em bloco, célula e linha */
   --ok: oklch(0.62 0.13 155);
   --atencao: oklch(0.75 0.15 75);
@@ -56,8 +65,12 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: oklch(0.205 0.022 262); --lat: oklch(0.182 0.02 262); --surface: oklch(0.238 0.022 262); --surface-2: oklch(0.262 0.022 262);
-    --sunken: oklch(0.19 0.02 262); --line: oklch(0.34 0.02 262); --line-soft: oklch(0.29 0.02 262);
+    --bg: oklch(0.16 0.012 262); --lat: oklch(0.14 0.011 262); --surface: oklch(0.19 0.014 262); --surface-2: oklch(0.215 0.015 262);
+    --sunken: oklch(0.145 0.011 262); --line: oklch(0.31 0.016 262); --line-soft: oklch(0.25 0.014 262);
+    --campo: oklch(0.115 0.008 262); --campo-borda: oklch(0.36 0.018 262); --campo-dig: oklch(0.985 0.003 262); --campo-der: oklch(0.62 0.014 262);
+    --foco: oklch(0.74 0.14 var(--acento-h)); --foco-anel: oklch(0.74 0.14 var(--acento-h) / 0.35);
+    --orienta: oklch(0.8 0.11 var(--acento-h)); --orienta-soft: oklch(0.27 0.05 var(--acento-h));
+    --faixa-g: oklch(0.212 0.017 262); --sep-g: oklch(0.42 0.02 262);
     --ink: oklch(calc(0.9 + 0.06 * var(--contraste)) 0.006 262); --ink-2: oklch(calc(0.76 + 0.04 * var(--contraste)) 0.012 262);
     --ink-3: oklch(0.64 0.014 262); --ink-4: oklch(0.47 0.016 262); --ink-velho: oklch(0.7 0.012 262);
     --acc: oklch(0.68 0.16 var(--acento-h)); --acc-2: oklch(0.77 0.12 var(--acento-h)); --acc-soft: oklch(0.31 0.06 var(--acento-h));
@@ -74,8 +87,12 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: oklch(0.205 0.022 262); --lat: oklch(0.182 0.02 262); --surface: oklch(0.238 0.022 262); --surface-2: oklch(0.262 0.022 262);
-  --sunken: oklch(0.19 0.02 262); --line: oklch(0.34 0.02 262); --line-soft: oklch(0.29 0.02 262);
+  --bg: oklch(0.16 0.012 262); --lat: oklch(0.14 0.011 262); --surface: oklch(0.19 0.014 262); --surface-2: oklch(0.215 0.015 262);
+  --sunken: oklch(0.145 0.011 262); --line: oklch(0.31 0.016 262); --line-soft: oklch(0.25 0.014 262);
+  --campo: oklch(0.115 0.008 262); --campo-borda: oklch(0.36 0.018 262); --campo-dig: oklch(0.985 0.003 262); --campo-der: oklch(0.62 0.014 262);
+  --foco: oklch(0.74 0.14 var(--acento-h)); --foco-anel: oklch(0.74 0.14 var(--acento-h) / 0.35);
+  --orienta: oklch(0.8 0.11 var(--acento-h)); --orienta-soft: oklch(0.27 0.05 var(--acento-h));
+  --faixa-g: oklch(0.212 0.017 262); --sep-g: oklch(0.42 0.02 262);
   --ink: oklch(calc(0.9 + 0.06 * var(--contraste)) 0.006 262); --ink-2: oklch(calc(0.76 + 0.04 * var(--contraste)) 0.012 262);
   --ink-3: oklch(0.64 0.014 262); --ink-4: oklch(0.47 0.016 262); --ink-velho: oklch(0.7 0.012 262);
   --acc: oklch(0.68 0.16 var(--acento-h)); --acc-2: oklch(0.77 0.12 var(--acento-h)); --acc-soft: oklch(0.31 0.06 var(--acento-h));
@@ -112,8 +129,9 @@ kbd { display: inline-block; font: 500 11px/17px var(--fonte); min-width: 18px; 
 .btn.prim kbd { background: transparent; color: inherit; border-color: color-mix(in oklch, var(--on-acc) 45%, transparent); }
 .btn.mini { padding: 3px 9px; font-size: 12px; }
 .btn .ico { width: 14px; height: 14px; }
-input[type="text"], .campo { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 7px; padding: 6px 9px; font: 400 13.5px var(--fonte); min-width: 0; font-variant-numeric: tabular-nums; }
-input[type="text"]:focus, .campo:focus { outline: 2px solid var(--acc-line); outline-offset: 0; border-color: var(--acc); }
+input[type="text"], .campo { border: 1px solid var(--campo-borda); background: var(--campo); color: var(--campo-dig); border-radius: 7px; padding: 6px 9px; font: 400 13.5px var(--fonte); min-width: 0; font-variant-numeric: tabular-nums; }
+input[type="text"]:focus, .campo:focus { outline: none; border-color: var(--foco); box-shadow: 0 0 0 3px var(--foco-anel); }
+input[type="text"]::placeholder, .campo::placeholder { color: var(--campo-der); font-style: italic; opacity: 1; }
 .chave { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .chave input { accent-color: var(--acc); width: 15px; height: 15px; margin: 0; flex: none; }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; font: 500 12.5px var(--fonte); color: var(--ink-2); cursor: pointer; }
@@ -250,9 +268,10 @@ main { padding: 20px 32px 64px; max-width: 1720px; outline: none; transition: pa
 .wg-nota { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .wg-nota.aten { color: var(--atencao-txt); }
 .wg-erro { color: var(--ink-2); font-size: 13px; margin: 0; }
-.item-ativo, .em-peek { outline: 2px solid var(--acc); outline-offset: 1px; }
+.item-ativo, .em-peek { outline: 2px solid var(--orienta); outline-offset: 1px; }
 .wg [data-item] { cursor: pointer; }
-.wg [data-item]:focus-visible, .wg .item-ativo { outline: 2px solid var(--acc); outline-offset: -1px; border-radius: 4px; }
+.wg [data-item]:focus-visible { outline: 2px solid var(--acc); outline-offset: -1px; border-radius: 4px; }
+.wg .item-ativo { outline: 2px solid var(--orienta); outline-offset: -1px; border-radius: 4px; }
 .wg-rola { overflow-x: auto; min-width: 0; }
 .wg-dica { font-size: 11.5px; color: var(--ink-3); margin: 0; }
 .stat-un { font-size: 13px; color: var(--ink-3); font-weight: 500; margin-left: 5px; letter-spacing: 0; }
@@ -587,11 +606,12 @@ body.parede .corpo { margin-right: 0; }
 .tab.curva td { padding: 3px 4px; }
 .tab.curva th[scope="row"] { white-space: nowrap; }
 .campo.cel { width: 100%; min-width: 64px; text-align: right; padding: 4px 7px; }
-.campo.cel::placeholder { color: var(--ink-4); }
-.campo.cel:disabled { background: var(--sunken); color: var(--ink-4); border-color: transparent; }
+.campo.cel::placeholder { color: var(--campo-der); font-style: italic; font-weight: 400; }
+.campo.cel:disabled { background: transparent; color: var(--ink-4); border-color: var(--line-soft); border-style: dashed; }
+.campo.cel:disabled::placeholder { color: var(--ink-4); font-style: normal; }
 .meses-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; padding: 4px 0 6px; }
 .meses-grade label { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; color: var(--ink-3); }
-.campo.cel.dig { font-weight: 500; }
+.campo.cel.dig { font-weight: 650; color: var(--campo-dig); }
 /* widget do Pricing na Mesa */
 .wg-barra { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
 .wg-barra label { display: inline-flex; align-items: center; gap: 6px; }
@@ -827,7 +847,7 @@ details.cartao.rec.leia > summary .rec-tit { color: var(--atencao-txt); }
 .tab tr.dest td, .tab tr.dest th { background: var(--acc-soft); }
 .tab td.perda { background: color-mix(in oklch, var(--ruim) 16%, transparent); }
 .tab td.melhor { background: var(--acc-soft); font-weight: 600; }
-.tab th.grupo { text-align: center; border-left: 1px solid var(--line); }
+.tab th.grupo { text-align: center; border-left: 1px solid var(--sep-g); color: var(--orienta); font-weight: 600; }
 .tab td.g, .tab th.g { border-left: 1px solid var(--line-soft); }
 .campo.curto { width: 72px; }
 .ctl .chave { font-size: 12.5px; color: var(--ink-2); }
@@ -925,12 +945,13 @@ details.cartao.rec.leia > summary .rec-tit { color: var(--atencao-txt); }
 
 /* ---------------- Pricing · Compra e venda compacta: curva e cotação alinhadas, política numa linha, popover ---------------- */
 .h2-d { font-size: 12px; font-weight: 400; color: var(--ink-3); }
-.tab.cvg { table-layout: fixed; min-width: 640px; }
-.tab.cvg col.c-rot { width: 118px; }
+.tab.cvg { table-layout: fixed; min-width: 740px; }
+.tab.cvg col.c-rot { width: 108px; }
+.tab.cvg col.c-p { width: 7%; }   /* Ano, 1S e 2S mais estreitos: os trimestres ganham espaço para os 3 meses de cada um */
 .tab.cvg th, .tab.cvg td { padding: 3px 4px; }
 .tab.cvg th[scope="row"] { white-space: nowrap; font-weight: 500; color: var(--ink); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
 .tab.cvg .mini-btn { font-size: 13px; color: var(--ink-2); margin-right: 2px; }
-.tab.cvg .campo.cel { min-width: 0; padding: 3px 6px; font-size: 13px; }
+.tab.cvg .campo.cel { min-width: 0; padding: 3px 4px 3px 2px; font-size: 12px; }
 .tab.cvg tr.meses-lin td { padding: 2px 4px 6px; }
 .tab.cmp.cvg td.cq { line-height: 1.22; padding-top: 4px; padding-bottom: 4px; }
 .tab.cmp.cvg td.cq > span { display: block; border-radius: 4px; padding: 0 3px; margin-left: auto; width: fit-content; cursor: pointer; }
@@ -991,32 +1012,29 @@ details.cartao.rec > summary { padding: 9px 14px; }
  * se a largura não der (inspetor aberto em tela estreita), a grade rola na horizontal dentro de si, com o rótulo fixo */
 .cvx-cartao { padding-left: 12px; padding-right: 12px; }
 .cvx-rola { overflow-x: auto; overflow-y: hidden; }
-.tab.cvx { table-layout: fixed; min-width: 960px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.tab.cvx col.c-rot { width: 78px; }
-.tab.cvx th, .tab.cvx td { padding: 0 2px; height: 26px; border-bottom-color: var(--line-soft); }
+.tab.cvx { table-layout: fixed; min-width: 920px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.tab.cvx col.c-rot { width: 99px; }
+.tab.cvx th, .tab.cvx td { padding: 0 1px; height: 26px; border-bottom-color: var(--line-soft); }
 .tab.cvx thead th { font-size: 11px; height: 22px; padding: 0 4px 2px; vertical-align: bottom; }
-.tab.cvx thead th:first-child { color: var(--ink); font-weight: 600; font-size: 11.5px; }
-.tab.cvx th[scope="row"], .tab.cvx thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); padding-left: 4px; }
+.tab.cvx thead th.rot-h { color: var(--ink); font-weight: 600; font-size: 11.5px; }
+.tab.cvx th[scope="row"], .tab.cvx thead th.rot-h { position: sticky; left: 0; z-index: 2; background: var(--surface); padding-left: 4px; }
 .tab.cvx th[scope="row"] { font-weight: 500; color: var(--ink); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tab.cvx tr > :nth-child(2), .tab.cvx tr > :nth-child(3), .tab.cvx tr > :nth-child(5), .tab.cvx tr > :nth-child(9) { border-left: 1px solid var(--line); }
-.tab.cvx .campo.cel { min-width: 0; width: 100%; height: 21px; padding: 0 4px; font-size: 11.5px; border-radius: 4px; border-color: var(--line-soft); }
-.tab.cvx .campo.cel.dig { font-weight: 600; border-color: var(--line); }
-.tab.cvx .campo.cel:focus { border-color: var(--acc); outline: none; box-shadow: 0 0 0 2px var(--acc-soft); }
-.tab.cvx .campo.cel:disabled { background: transparent; }
+.tab.cvx .campo.cel { min-width: 0; width: 100%; height: 21px; padding: 0 3px 0 1px; font-size: 11px; border-radius: 4px; letter-spacing: -0.01em; }
+.tab.cvx .campo.cel:focus { box-shadow: 0 0 0 2px var(--foco-anel); }
+.tab.cvx .campo.cel:disabled { background: transparent; border-color: transparent; }
 .tab.cvx .campo.cel:disabled::placeholder { color: transparent; }
 /* separação entre a curva e a cotação: uma faixa com o título e os controles da cotação */
 .tab.cvx tbody.cvx-sep th { height: auto; padding: 5px 4px; background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: static; }
 .cvx-sep-in { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 400; color: var(--ink-2); }
-.cvx-tit { font-weight: 600; color: var(--ink); font-size: 12.5px; min-width: 96px; }
+.cvx-tit { font-weight: 600; color: var(--ink); font-size: 12.5px; width: 124px; flex: none; }
 .cvx-sep-in .chave { font-size: 12px; gap: 6px; }
-.cvx-d { margin-left: auto; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cvx-d { margin-left: auto; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; text-align: right; }
 /* cotação: duas linhas pequenas por célula (compra forte em cima, venda embaixo; o justo opcional em cinza) */
 .tab.cvx td.cq { height: auto; padding: 2px 2px; line-height: 1.17; text-align: right; }
-.tab.cvx td.cq > span { display: block; width: fit-content; margin-left: auto; padding: 0 2px; border-radius: 3px; cursor: pointer; }
+.tab.cvx td.cq > span { display: block; width: fit-content; margin-left: auto; padding: 0 1px; letter-spacing: -0.01em; border-radius: 3px; cursor: pointer; }
 .tab.cvx .cq-c { font-size: 11.5px; font-weight: 600; color: var(--ink); }
 .tab.cvx .cq-v { font-size: 10.5px; color: var(--ink-2); }
 .tab.cvx .cq-j { font-size: 10px; color: var(--ink-3); }
-.tab.cvx td.cq.ano-c { background: var(--surface-2); }
 .tab.cvx td.cq > span:hover { background: var(--acc-soft); color: var(--ink); }
 .tab.cvx tr.vazio-lin td { white-space: normal; height: auto; padding: 10px 4px; }
 .cvx-modo .cv-cartao .cartao-nota { font-size: 11.5px; }
@@ -1029,6 +1047,46 @@ details.cartao.rec > summary { padding: 9px 14px; }
 .cvx-modo details.cartao.rec > summary { padding: 7px 14px; }
 details.cartao.rec .rec-tit { font-size: 13.5px; }
 .rec-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+/* ---------- grupos de colunas e orientação (componentes comuns: toda grade Ano | Semestres | Trimestres | Meses) ----------
+ * faixa de fundo alternada sutil (Ano e Trimestres tingidos), separador mais forte no início de cada grupo (gi), cabeçalho em
+ * dois níveis com os nomes dos grupos na cor de orientação; os rótulos de linha também na orientação */
+.tab td.ga, .tab td.gt, .tab th.ga, .tab th.gt { background: var(--faixa-g); }
+.tab tbody tr:hover td.ga, .tab tbody tr:hover td.gt { background: color-mix(in oklch, var(--faixa-g) 40%, var(--surface-2)); }
+.tab .gi { border-left: 1px solid var(--sep-g); }
+.tab thead tr.cab-g th { border-bottom: 0; padding-bottom: 0; }
+.tab thead th.g-cab { color: var(--orienta); font-weight: 600; font-size: 11.5px; text-align: center; }
+.tab thead th.g-cab.ga { text-align: right; vertical-align: bottom; padding-bottom: 3px; }
+.tab thead th.rot-h { vertical-align: bottom; color: var(--ink-2); font-weight: 600; }
+.tab thead tr.cab-i th { color: var(--ink-3); font-size: 11.5px; padding-top: 1px; }
+.tab.cvg tbody th[scope="row"], .tab.cvx tbody th[scope="row"], .tab.wnen tbody th[scope="row"] { color: var(--orienta); font-weight: 600; }
+.tab .mini-btn { color: var(--orienta); }
+/* marca do submercado e rótulo das linhas da cotação (ano à esquerda, NE ou N à direita; no "Ambos", o ano só na 1ª linha) */
+.sub-m { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; flex: none; }
+.sub-m.s-ne { background: var(--sub-ne); } .sub-m.s-n { background: var(--sub-n); }
+.rc { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.rc-ano { overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 12px; letter-spacing: -0.01em; }
+.rc-sub { display: inline-flex; align-items: center; margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ink-2); flex: none; }
+.tab.cvx .rc-ano { font-size: 11px; } .tab.cvx .rc-sub { font-size: 10.5px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tab tbody tr.ano-seg ~ tr.ano-ini > * { border-top: 2px solid var(--line); }
+/* cotação: produto informado na curva (digitado) em destaque; derivado mais apagado */
+.tab td.cq.inf .cq-c, .tab td.wq.inf b, .m3c.inf b { color: var(--ink); font-weight: 700; }
+.tab td.cq.inf .cq-v, .tab td.wq.inf small, .m3c.inf small { color: var(--ink-2); }
+.tab td.cq.der .cq-c, .tab td.wq.der b, .m3c.der b { color: var(--ink-2); font-weight: 500; }
+.tab td.cq.der .cq-v, .tab td.wq.der small, .m3c.der small { color: var(--ink-3); }
+/* linha aberta de um ano: os meses sob os trimestres, 3 mini colunas (rótulo em cima, valor embaixo, à direita) */
+.tab tr.m3-lin > td { padding: 2px 1px 6px; vertical-align: top; }
+.tab tbody tr.m3-lin > th.m3-rot { font-size: 11px; font-weight: 500; color: var(--ink-3); vertical-align: bottom; padding-bottom: 8px; }
+.m3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; }
+.m3c { display: grid; justify-items: end; align-content: start; gap: 1px; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.m3-m { font-size: 10px; color: var(--ink-3); padding-right: 2px; }
+.m3c.fora .m3-m { color: var(--ink-4); }
+.tab .m3 .campo.cel { min-width: 0; width: 100%; height: 22px; padding: 0 2px; font-size: 10.5px; border-radius: 4px; letter-spacing: -0.01em; }
+.tab .m3 .campo.cel:disabled { border-color: transparent; }
+.m3c b, .m3c small, .m3c i { display: block; border-radius: 3px; padding: 0; white-space: nowrap; cursor: pointer; }
+.m3c b { font-size: 10.5px; letter-spacing: -0.01em; } .m3c small { font-size: 10px; letter-spacing: -0.01em; } .m3c i { font-size: 10px; color: var(--ink-3); font-style: normal; }
+.m3c [data-item]:hover { background: var(--acc-soft); color: var(--ink); }
 
 /* ---------------- Fluidez (toda a 14): tabelas estáveis, dicas suaves, transições curtas, estados consistentes ---------------- */
 /* tabelas de dados: números de largura fixa; as colunas são travadas por Q.estabilizar (colgroup + layout fixo) */
@@ -1071,3 +1129,26 @@ details[open] > .rec-corpo { animation: abreRec 0.14s ease-out; }
 .dica .gd-l i.trac { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
 .dica .gd-l b { font-weight: 600; text-align: right; padding-left: 10px; }
 .dica .gd-pe { margin-top: 4px; opacity: 0.7; font-size: 11px; }
+
+/* o derivado é itálico e alinhado à direita: a inclinação passa da borda com margem mínima e corta o último dígito
+   ("250,(" em vez de "250,0"); folga à direita nos campos das grades estreitas */
+.tab.cvx .campo.cel { padding-right: 5px; letter-spacing: 0; }
+.tab .m3 .campo.cel { padding-right: 4px; letter-spacing: 0; }
+.tab.cvg .campo.cel, .tab.wnen .campo.cel { padding-right: 6px; }
+.campo.cel::placeholder { padding-right: 1px; }
+
+/* paleta "anterior" (as cores da versão v14-antes-enfase, para comparar): neutros do escuro antigos e campos com o fundo
+   do painel; a estrutura (cabeçalho em dois níveis, separadores, NE e N) continua a mesma */
+:root[data-paleta="anterior"] { --campo: var(--surface); --campo-borda: var(--line); --campo-der: var(--ink-4); --campo-dig: var(--ink); }
+:root[data-paleta="anterior"][data-theme="dark"] {
+  --bg: oklch(0.205 0.022 262); --lat: oklch(0.182 0.02 262); --surface: oklch(0.238 0.022 262); --surface-2: oklch(0.262 0.022 262);
+  --sunken: oklch(0.19 0.02 262); --line: oklch(0.34 0.02 262); --line-soft: oklch(0.29 0.02 262);
+  --faixa-g: oklch(0.255 0.022 262); --sep-g: oklch(0.42 0.02 262);
+}
+
+/* derivado sem itálico (pedido do Arthur): só o cinza o distingue do digitado */
+input[type="text"]::placeholder, .campo::placeholder, .campo.cel::placeholder { font-style: normal; }
+/* NE e N com o mesmo alinhamento: a sigla ocupa sempre a largura de duas letras (o N fica à esquerda, como o NE) */
+.rc-sub { min-width: 3.2em; justify-content: flex-start; }
+.rc-sub > :not(.sub-m) { display: inline-block; min-width: 2ch; text-align: left; }
+.rc-sg { display: inline-block; width: 2.1ch; text-align: left; }

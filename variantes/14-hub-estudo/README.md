@@ -110,6 +110,26 @@ visível, um aviso diz que os alertas estão no inspetor (tecla `I`).
   (aberto), nenhuma célula cortada, curva + cotação terminam em 531/560 px e a página inteira cabe na dobra (sobram 32/3
   px); filtros com deslocamento 0. Abaixo de ~1490 px com o inspetor aberto, a grade rola na horizontal dentro de si (o
   rótulo fica fixo; 126 px em 1366). No celular (≤ 900 px) vale sempre a Compacta e a chave some.
+  **Ênfase e leitura (16/12/26, aprovado pelo Arthur; versão anterior na tag `v14-antes-enfase`)**:
+  - *Ordem* (as duas visões): curva → política → cotação → **Resumo por produto aberto** → **Mês a mês recolhido** (uma
+    linha; o gráfico é desenhado ao abrir) → Backtest recolhido. Na Completa, curva e cotação seguem na mesma tabela e a
+    política vem logo depois dela.
+  - *Campos* (tokens comuns, valem na aplicação toda): `--campo`, `--campo-borda`, `--campo-dig`, `--campo-der`, `--foco`,
+    `--foco-anel`. No escuro o campo é mais escuro que o painel (0,115 contra 0,19) e o número digitado sai branco e em
+    negrito; o derivado é cinza, sem itálico e sem casa decimal (as contas usam o valor exato). No claro, campo branco com borda firme sobre a grade tingida. Foco com anel de 3 px.
+  - *Escuro mais profundo*, perto do preto do terminal: `--bg` 0,16 · `--lat` 0,14 · `--surface` 0,19 · `--surface-2`
+    0,215 · `--sunken` 0,145 · `--line` 0,31 · `--line-soft` 0,25 (OKLCH, matiz 262, croma 0,008–0,016).
+  - *Grupos de colunas* (componentes comuns `cab2`, `GCOL`, classes `ga gs gt gm` e `gi`): cabeçalho em dois níveis (Ano |
+    Semestres | Trimestres | Meses em cima), faixa alternada `--faixa-g` em Ano e Trimestres, separador `--sep-g` no início de
+    cada grupo. `--orienta` (o papel do âmbar do terminal) só em cabeçalhos de grupo, rótulos de linha e no produto
+    selecionado (`.item-ativo`). Na cotação, produto informado na curva em destaque e derivado mais apagado.
+  - *Meses alinhados* (Compacta e widget): ▸ abre uma linha em que cada trimestre vira 3 mini colunas com os seus meses
+    (rótulo em cima, valor embaixo, à direita); a cotação abre do mesmo jeito, por submercado. Ano, 1S e 2S mais estreitos
+    (7%) para os meses caberem sem corte em 1470.
+  - *NE e N juntos*: seletor NE · N · **Ambos** (padrão) na cotação das duas visões; duas linhas por ano com a marca de cor do
+    submercado (`--sub-ne`, `--sub-n`) e um separador entre anos; o Conferir o ano segue. O widget da Mesa continua NE/N.
+  - Conferência: over 0, nan 0, sem erros em 1470, 1600 e 390, claro e escuro (Pricing nas duas visões, Mesa e as outras
+    funções); deslocamento 0 ao trocar NE/N/Ambos, Descolamento/PLD, Fechar o ano, Mostrar justo e ao abrir ▸ (o que está acima).
 - **PLD diário**: Hoje e mês (nível × DECOMP com faixa horária, desvio por bloco, por mês), **Simulador** com
   `ContaSimulador.resumo` e `diasMes` (mês, DECOMP, janela), Desempenho.
 - **Bandeiras**: chance de cada cor M+1 a M+6, cenários seco e úmido, ENA e GSF; histórico desde 2015 e acerto.

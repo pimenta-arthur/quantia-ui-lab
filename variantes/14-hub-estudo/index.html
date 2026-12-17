@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try { document.documentElement.dataset.paleta = localStorage.getItem("quantia-14.paleta") === "anterior" ? "anterior" : "nova"; } catch (e) {}</script>
 <script>try { const t = localStorage.getItem("quantia-tema"); document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }</script>
 <link rel="stylesheet" href="hub.css">
 </head>
@@ -30,6 +31,7 @@
     <div class="lat-pe">
       <button type="button" class="nav-it" id="btn-parede" data-dica="Modo parede · tecla P"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg><span>Modo parede</span></button>
       <button type="button" class="nav-it" id="btn-tema" data-dica="Tema claro ou escuro · tecla T"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" class="cheio"/></svg><span id="tema-txt">Tema escuro</span></button>
+      <button type="button" class="nav-it" id="btn-cores" data-dica="Paleta para comparar: a nova (campos e ênfase) ou a anterior · tecla Shift+T"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><circle cx="8" cy="11" r="2"/></svg><span id="paleta-txt">Paleta: nova</span></button>
       <button type="button" class="nav-it" id="btn-ajuda" data-dica="Atalhos de teclado · tecla ?"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 7h1M7 7h2M11 7h1M5 9.5h6"/></svg><span>Atalhos</span></button>
     </div>
   </aside>

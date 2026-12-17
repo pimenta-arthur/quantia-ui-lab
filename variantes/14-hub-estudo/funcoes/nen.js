@@ -293,23 +293,27 @@ function itemBt(l, sub, tipo) {
 
 /* ---------------- curva do SE: grade ano × semestre × trimestre (+ meses), colar do Excel ---------------- */
 const CAB = ["Ano", "1º sem", "2º sem", "T1", "T2", "T3", "T4"];
-const ABERTOS = new Set();
 const fmtEnt = v => n(v, 2).replace(/,00$/, "").replace(Q.u.MENOS, "-");
-function celula(k, ms, info) {
+function celula(k, ms, info, cls = "") {
   const dis = !ms.length, i = info[k] || {}, dig = !dis && ST.ent[k] != null;
-  return `<td><input type="text" class="campo cel${dig ? " dig" : ""}" inputmode="decimal" data-ck="${k}" ${dis ? 'disabled placeholder="fora"' : ""} value="${dig ? fmtEnt(ST.ent[k]) : ""}" placeholder="${!dis && i.v != null && !i.digitado ? n(i.v, 1) : dis ? "fora" : ""}" aria-label="SE ${rotChave(k)}" title="${dis ? "Fora do horizonte do deck" : `SE ${rotChave(k)}`}"></td>`;
+  return `<td${cls ? ` class="${cls}"` : ""}><input type="text" class="campo cel${dig ? " dig" : ""}" inputmode="decimal" data-ck="${k}" ${dis ? 'disabled placeholder="fora"' : ""} value="${dig ? fmtEnt(ST.ent[k]) : ""}" placeholder="${!dis && i.v != null && !i.digitado ? n(i.v, 0) : dis ? "fora" : ""}" aria-label="SE ${rotChave(k)}" title="${dis ? "Fora do horizonte do deck" : `SE ${rotChave(k)}`}"></td>`;
 }
-// os 12 meses de um ano como campos (derivados em cinza, fora do horizonte desligados)
-function mesesHtml(a, info) {
-  return Array.from({ length: 12 }, (_, i) => { const p = `${a.y}-${String(i + 1).padStart(2, "0")}`, k = "M" + p, dentro = a.meses.includes(p), dig = dentro && ST.ent[k] != null, f = info[k];
-    return `<label><span>${MESC[i]}</span><input type="text" class="campo cel${dig ? " dig" : ""}" inputmode="decimal" data-ck="${k}" ${dentro ? "" : "disabled"} value="${dig ? fmtEnt(ST.ent[k]) : ""}" placeholder="${dentro && f && f.v != null && !f.digitado ? n(f.v, 1) : dentro ? "" : "fora"}" aria-label="SE ${MESC[i]}/${String(a.y).slice(2)}"></label>`; }).join("");
+/* ---------- grupos de colunas (Ano | Semestres | Trimestres | Meses), comuns à página e ao widget ----------
+ * cada célula leva a classe do grupo (ga, gs, gt, gm: faixa de fundo alternada nos grupos ga e gt) e "gi" no início do
+ * grupo (separador mais forte); o cabeçalho tem dois níveis, o de cima com os nomes dos grupos na cor de orientação. */
+const GCOL = j => j === 0 ? "ga gi" : j <= 2 ? `gs${j === 1 ? " gi" : ""}` : j <= 6 ? `gt${j === 3 ? " gi" : ""}` : `gm${j === 7 ? " gi" : ""}`;
+const cab2 = (rot0, meses = false) => `<tr class="cab-g"><th rowspan="2" scope="col" class="rot-h">${rot0}</th><th rowspan="2" scope="col" class="num g-cab ga gi">Ano</th><th colspan="2" scope="colgroup" class="g-cab gs gi">Semestres</th><th colspan="4" scope="colgroup" class="g-cab gt gi">Trimestres</th>${meses ? `<th colspan="12" scope="colgroup" class="g-cab gm gi">Meses</th>` : ""}</tr>
+  <tr class="cab-i">${PCAB.slice(1).map((c, i) => `<th scope="col" class="num ${GCOL(i + 1)}">${c}</th>`).join("")}${meses ? MESC.map((m, i) => `<th scope="col" class="num ${GCOL(7 + i)}">${m}</th>`).join("") : ""}</tr>`;
+// linha aberta de um ano (C): Ano, 1S e 2S vazios; cada trimestre dividido em 3 mini colunas com os meses dele (rótulo em cima,
+// valor embaixo, tudo à direita). conteudo(p, i, dentro) devolve o valor do mês p (i = 0..11).
+const linhaMeses3 = (a, rotulo, conteudo, cls = "") => `<tr class="meses-lin m3-lin${cls ? " " + cls : ""}" data-meses="${a.y}"><th scope="row" class="m3-rot">${rotulo}</th>${[0, 1, 2].map(j => `<td class="${GCOL(j)}"></td>`).join("")}${[0, 1, 2, 3].map(t => `<td class="${GCOL(3 + t)}"><div class="m3">${[0, 1, 2].map(q => { const i = t * 3 + q, p = `${a.y}-${String(i + 1).padStart(2, "0")}`, dentro = a.meses.includes(p);
+  return `<div class="m3c${dentro ? (ST.ent["M" + p] != null ? " inf" : " der") : " fora"}"><span class="m3-m">${MESC[i]}</span>${conteudo(p, i, dentro)}</div>`; }).join("")}</div></td>`).join("")}</tr>`;
+// campo de um mês da curva (derivado em cinza, inteiro; fora do horizonte desligado)
+function campoMes(p, info, dentro) {
+  const k = "M" + p, dig = dentro && ST.ent[k] != null, f = info[k];
+  return `<input type="text" class="campo cel${dig ? " dig" : ""}" inputmode="decimal" data-ck="${k}" ${dentro ? "" : "disabled"} value="${dig ? fmtEnt(ST.ent[k]) : ""}" placeholder="${dentro && f && f.v != null && !f.digitado ? n(f.v, 0) : ""}" aria-label="SE ${rotM(p)}" title="${dentro ? `SE ${rotM(p)}` : "Fora do horizonte do deck"}">`;
 }
-function htmlCurva() {
-  const x = avaliar(), info = x.r.info;
-  return C.PER.map(a => `<tr><th scope="row">${esc(a.rot)} <button type="button" class="ico-btn mini-btn" data-abrir="${a.y}" aria-expanded="${ABERTOS.has(a.y)}" data-dica="Meses de ${a.rot}">${ABERTOS.has(a.y) ? "▾" : "▸"}</button></th>
-      ${celula(a.k, a.meses, info)}${a.S.map(s => celula(s.k, s.meses, info)).join("")}${a.T.map(t => celula(t.k, t.meses, info)).join("")}</tr>
-    ${ABERTOS.has(a.y) ? `<tr class="meses-lin"><td colspan="8"><div class="meses-grade">${mesesHtml(a, info)}</div></td></tr>` : ""}`).join("");
-}
+const marcaSub = s => `<i class="sub-m s-${s.toLowerCase()}" aria-hidden="true"></i>`;
 
 /* ---------- regras de edição da curva, as mesmas na página e no widget da Mesa ----------
  * vale o nível mais específico (ContaDescolamento.resolver); Enter grava e desce para o mesmo produto do ano seguinte
@@ -396,7 +400,8 @@ function htmlBacktest() {
     <p class="cartao-nota">Política ${nomePol()}, ${bt.casos} casos (deck × período) com o SE realizado como insumo; cada período com o mesmo peso. Clique num período para a cotação de cada deck.</p>`;
 }
 /* ---------------- aba Compra e venda (compra_venda.html + compra_venda.js) ---------------- */
-const UI_CV = { modo: "d", ref: "sozinho", justo: false, rprod: "ano" };
+// ambos: a cotação mostra NE e N juntos (duas linhas por ano), o padrão; NE ou N sozinho seguem o vínculo do submercado
+const UI_CV = { modo: "d", ref: "sozinho", justo: false, rprod: "ano", ambos: true };
 const ABERTOS_CV = new Set();
 const WID_COT = "nen:cot";
 // Visão da aba: Compacta (curva e cotação em cartões, meses abertos por ano com ▸) ou Completa (a do terminal 08: uma grade
@@ -433,66 +438,70 @@ const fCV = (v, se, pld) => pld ? n(v + se, 1) : dn(v);
 const LEIA = `<p>A compra fica no pior ano climático do modelo (λ = 1). A venda, com a âncora ligada, fica no maior valor entre o melhor ano do modelo e o <b>maior descolamento já realizado naquele mês</b> (em proporção da folga do SE informado), mês a mês. A cotação <strong>não inclui o erro do modelo</strong> nem o risco do SE. No backtest (5 períodos), sem a âncora a venda do NE perdeu em 27% dos períodos; com a âncora, em 0%, mas a regra foi escolhida depois de ver os dados, a amostra é pequena e o histórico vem de poucos anos. Use como ponto de partida para discussão. Metodologia, decisões e limites na aba <a href="#nen/metodologia">Metodologia</a>.</p>`;
 // as duas grades da Compra e venda (curva e cotação) usam o MESMO colgroup em tabelas de layout fixo: as colunas ficam
 // alinhadas entre si e não mudam de largura com o submercado, a medida ou o "Mostrar justo"
-const COLG = `<colgroup><col class="c-rot"><col span="7"></colgroup>`;
+const COLG = `<colgroup><col class="c-rot"><col class="c-p" span="3"><col span="4"></colgroup>`;
 const PCAB = ["Ano", "1S", "2S", "T1", "T2", "T3", "T4"];
 function curvaLinhas(x) {
   const info = x.r.info;
   return C.PER.map(a => { const ab = ABERTOS_CV.has(a.y);
-    return `<tr data-ano="${a.y}"><th scope="row"><button type="button" class="ico-btn mini-btn" data-cvabrir="${a.y}" aria-expanded="${ab}" aria-label="${ab ? "Esconder" : "Abrir"} os meses de ${esc(a.rot)}" data-dica="${ab ? "Esconder" : "Abrir"} os 12 meses de ${esc(a.rot)} (curva e cotação)">${ab ? "▾" : "▸"}</button>${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map(z => celula(z.k, z.meses, info)).join("")}</tr>
-      ${ab ? `<tr class="meses-lin"><td colspan="8"><div class="meses-grade w">${mesesHtml(a, info)}</div></td></tr>` : ""}`; }).join("");
+    return `<tr data-ano="${a.y}"><th scope="row"><button type="button" class="ico-btn mini-btn" data-cvabrir="${a.y}" aria-expanded="${ab}" aria-label="${ab ? "Esconder" : "Abrir"} os meses de ${esc(a.rot)}" data-dica="${ab ? "Esconder" : "Abrir"} os 12 meses de ${esc(a.rot)} (curva e cotação)">${ab ? "▾" : "▸"}</button>${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map((z, j) => celula(z.k, z.meses, info, GCOL(j))).join("")}</tr>
+      ${ab ? linhaMeses3(a, "meses", (p, i, dentro) => campoMes(p, info, dentro)) : ""}`; }).join("");
 }
-// célula da cotação: compra em cima (forte), venda embaixo e, com "Mostrar justo", o justo (o preço justo da antiga aba Descolamento)
-function celCot(x, k, z, sub, pld, J, ano) {
-  if (!z.meses.length) return `<td class="num cq fora">${Q.ausente("fora do horizonte do deck")}</td>`;
+// submercados da cotação (E): um só, ou os dois ("Ambos", o padrão), em duas linhas por ano com a marca da cor de cada um
+const subsCot = () => UI_CV.ambos ? ["NE", "N"] : [subDe(WID_COT)];
+const rotCot = (a, s, primeira) => `<span class="rc"><span class="rc-ano${primeira ? "" : " vh"}">${esc(a.rot)}</span><span class="rc-sub">${marcaSub(s)}<span class="rc-sg">${s}</span></span></span>`;
+// célula da cotação: compra em cima (forte), venda embaixo e, com "Mostrar justo", o justo. Produto informado na curva
+// (digitado) em destaque; derivado mais apagado.
+function celCot(x, k, z, sub, pld, J, cls = "") {
+  if (!z.meses.length) return `<td class="num cq fora ${cls}">${Q.ausente("fora do horizonte do deck")}</td>`;
   const P = { rot: z.rot, meses: z.meses, k: z.k }, r = linhaProd(x, k, P, sub);
-  if (!r) return `<td class="num cq">${Q.ausente("sem SE em todos os meses do período")}</td>`;
+  if (!r) return `<td class="num cq ${cls}">${Q.ausente("sem SE em todos os meses do período")}</td>`;
   const f = v => fCV(v, r.se, pld);
-  return `<td class="num cq${ano ? " ano-c" : ""}"><span class="cq-c" ${Q.item(itemCotacao(P, sub, "compra"))}>${f(r.compra)}</span><span class="cq-v" ${Q.item(itemCotacao(P, sub, "venda"))}>${f(r.venda)}</span>${J ? `<span class="cq-j" ${Q.item(itemProduto(P, sub, pld))}>${f(r.justo)}</span>` : ""}</td>`;
+  return `<td class="num cq ${ST.ent[z.k] != null ? "inf" : "der"} ${cls}"><span class="cq-c" ${Q.item(itemCotacao(P, sub, "compra"))}>${f(r.compra)}</span><span class="cq-v" ${Q.item(itemCotacao(P, sub, "venda"))}>${f(r.venda)}</span>${J ? `<span class="cq-j" ${Q.item(itemProduto(P, sub, pld))}>${f(r.justo)}</span>` : ""}</td>`;
 }
+// os meses de um ano aberto na cotação (C): sob os trimestres, como os da curva
+const cotMes = (x, k, s, pld, J) => (p, i, dentro) => { if (!dentro) return "";
+  const P = { rot: rotM(p), meses: [p], k: "M" + p }, r = linhaProd(x, k, P, s); if (!r) return `<b>${Q.ausente("sem SE no mês")}</b>`;
+  const f = v => fCV(v, r.se, pld);
+  return `<b ${Q.item(itemCotacao(P, s, "compra"))}>${f(r.compra)}</b><small ${Q.item(itemCotacao(P, s, "venda"))}>${f(r.venda)}</small>${J ? `<i ${Q.item(itemProduto(P, s, pld))}>${f(r.justo)}</i>` : ""}`; };
+const VAZIO_COT = cs => `<tr class="vazio-lin"><td colspan="${cs}">${Q.ausente(motivoVazio())} <span class="fraco">Informe a curva do SE acima (ou “Todos os anos com R$”): a cotação sai dela. A página abre vazia, como no app.</span></td></tr>`;
 function cotLinhas(x) {
-  const sub = subDe(WID_COT), pld = UI_CV.modo === "pld", J = UI_CV.justo;
-  if (x.vazio) return `<tr class="vazio-lin"><td colspan="8">${Q.ausente(motivoVazio())} <span class="fraco">Informe a curva do SE acima (ou “Todos os anos com R$”): a cotação sai dela. A página abre vazia, como no app.</span></td></tr>`;
-  return C.PER.map(a => { const k = x.calcComp(a, sub), ab = ABERTOS_CV.has(a.y);
-    let h = `<tr data-cot="${a.y}"><th scope="row">${sub} ${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map((z, j) => celCot(x, k, z, sub, pld, J, j === 0)).join("")}</tr>`;
-    if (ab) h += `<tr class="meses-lin"><td colspan="8"><div class="meses-grade w cotm">${Array.from({ length: 12 }, (_, i) => { const p = `${a.y}-${String(i + 1).padStart(2, "0")}`;
-      if (!a.meses.includes(p)) return `<div class="wqm fora"><span>${MESC[i]}</span></div>`;
-      const P = { rot: rotM(p), meses: [p], k: "M" + p }, r = linhaProd(x, k, P, sub); if (!r) return `<div class="wqm"><span>${MESC[i]}</span></div>`;
-      const f = v => fCV(v, r.se, pld);
-      return `<div class="wqm"><span>${MESC[i]}</span><b ${Q.item(itemCotacao(P, sub, "compra"))}>${f(r.compra)}</b><small ${Q.item(itemCotacao(P, sub, "venda"))}>${f(r.venda)}</small>${J ? `<i ${Q.item(itemProduto(P, sub, pld))}>${f(r.justo)}</i>` : ""}</div>`; }).join("")}</div></td></tr>`;
-    return h; }).join("");
+  const pld = UI_CV.modo === "pld", J = UI_CV.justo, subs = subsCot();
+  if (x.vazio) return VAZIO_COT(8);
+  return C.PER.map(a => { const ab = ABERTOS_CV.has(a.y);
+    return subs.map((s, i) => { const k = x.calcComp(a, s);
+      return `<tr data-cot="${a.y}" data-sub="${s}" class="${i === 0 ? "ano-ini" : "ano-seg"}"><th scope="row">${rotCot(a, s, i === 0)}</th>${[a, ...a.S, ...a.T].map((z, j) => celCot(x, k, z, s, pld, J, GCOL(j))).join("")}</tr>`
+        + (ab ? linhaMeses3(a, `${marcaSub(s)}${s} · meses`, cotMes(x, k, s, pld, J), "cotm3") : ""); }).join(""); }).join("");
 }
 /* ---- visão Completa: UMA tabela (um colgroup só) com a curva do SE em cima e a cotação embaixo; as 19 colunas de valor
  * (Ano · 1S · 2S · T1–T4 · jan–dez) são as mesmas nas duas partes, todos os anos com os meses abertos ---- */
 const COLGX = `<colgroup><col class="c-rot"><col span="19"></colgroup>`;
-const CABX = [...PCAB.slice(1).map((c, i) => [c, i === 0 ? "gs" : i === 2 ? "gt" : ""]), ...MESC.map((m, i) => [m, i === 0 ? "gm" : ""])];
-const cabX = rot0 => `<th scope="col">${rot0}</th><th class="num ga" scope="col">Ano</th>${CABX.map(([c, g]) => `<th class="num${g ? " " + g : ""}" scope="col">${c}</th>`).join("")}`;
 const mesesDoAno = a => Array.from({ length: 12 }, (_, i) => `${a.y}-${String(i + 1).padStart(2, "0")}`);
 function curvaLinhasX(x) {
   const info = x.r.info;
-  return C.PER.map(a => `<tr data-ano="${a.y}"><th scope="row">${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map(z => celula(z.k, z.meses, info)).join("")}${mesesDoAno(a).map(p => celula("M" + p, a.meses.includes(p) ? [p] : [], info)).join("")}</tr>`).join("");
+  return C.PER.map(a => `<tr data-ano="${a.y}"><th scope="row">${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map((z, j) => celula(z.k, z.meses, info, GCOL(j))).join("")}${mesesDoAno(a).map((p, i) => celula("M" + p, a.meses.includes(p) ? [p] : [], info, GCOL(7 + i))).join("")}</tr>`).join("");
 }
 function cotLinhasX(x) {
-  const sub = subDe(WID_COT), pld = UI_CV.modo === "pld", J = UI_CV.justo;
-  if (x.vazio) return `<tr class="vazio-lin"><td colspan="20">${Q.ausente(motivoVazio())} <span class="fraco">Informe a curva do SE acima (ou “Todos os anos com R$”): a cotação sai dela. A página abre vazia, como no app.</span></td></tr>`;
-  return C.PER.map(a => { const k = x.calcComp(a, sub);
-    return `<tr data-cot="${a.y}"><th scope="row">${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map((z, j) => celCot(x, k, z, sub, pld, J, j === 0)).join("")}${mesesDoAno(a).map(p => celCot(x, k, { rot: rotM(p), meses: a.meses.includes(p) ? [p] : [], k: "M" + p }, sub, pld, J, false)).join("")}</tr>`; }).join("");
+  const pld = UI_CV.modo === "pld", J = UI_CV.justo, subs = subsCot();
+  if (x.vazio) return VAZIO_COT(20);
+  return C.PER.map(a => subs.map((s, i) => { const k = x.calcComp(a, s);
+    return `<tr data-cot="${a.y}" data-sub="${s}" class="${i === 0 ? "ano-ini" : "ano-seg"}"><th scope="row">${rotCot(a, s, i === 0)}</th>${[a, ...a.S, ...a.T].map((z, j) => celCot(x, k, z, s, pld, J, GCOL(j))).join("")}${mesesDoAno(a).map((p, m) => celCot(x, k, { rot: rotM(p), meses: a.meses.includes(p) ? [p] : [], k: "M" + p }, s, pld, J, GCOL(7 + m))).join("")}</tr>`; }).join("")).join("");
 }
 // "Conferir o ano" (recolhido dentro da cotação): compra do ano sozinho × pelos semestres e pelos trimestres
 function confHtml(x) {
-  const sub = subDe(WID_COT), pld = UI_CV.modo === "pld", J = UI_CV.justo; if (x.vazio) return `<p class="fraco">Informe a curva do SE para conferir o ano.</p>`;
-  const lin = C.PER.map(a => { const k = x.calcComp(a, sub); return conferirAno(x, a, [a, ...a.S, ...a.T].map(z => linhaProd(x, k, { rot: z.rot, meses: z.meses, k: z.k }, sub)), sub, pld); }).filter(Boolean);
+  const pld = UI_CV.modo === "pld", J = UI_CV.justo, subs = subsCot(); if (x.vazio) return `<p class="fraco">Informe a curva do SE para conferir o ano.</p>`;
+  const lin = C.PER.flatMap(a => subs.map(sub => { const k = x.calcComp(a, sub); return conferirAno(x, a, [a, ...a.S, ...a.T].map(z => linhaProd(x, k, { rot: z.rot, meses: z.meses, k: z.k }, sub)), sub, pld, subs.length > 1); })).filter(Boolean);
   if (!lin.length) return `<p class="fraco">Sem ano com os dois semestres precificados.</p>`;
   return `<div class="tab-rola livre"><table class="tab"><colgroup><col style="width:16%"><col span="${J ? 5 : 4}"></colgroup><thead><tr><th rowspan="2">Ano</th><th class="grupo" colspan="3">Compra</th>${J ? `<th class="num" rowspan="2">Justo</th>` : ""}<th class="num" rowspan="2">Venda</th></tr><tr><th class="num g">Pelo ano</th><th class="num">Pelos semestres</th><th class="num">Pelos trimestres</th></tr></thead><tbody>${lin.join("")}</tbody></table></div>
     <p class="cartao-nota">Compra pelo ano = o ano cotado sozinho; pelos semestres / trimestres = média por horas dos produtos cotados sozinhos, mais conservadora porque o pior ano muda de período. O justo e a venda são os mesmos nas três contas; só a compra muda com o produto.</p>`;
 }
 // "Conferir o ano" (compra_venda.js gradeCompacta_ conferir): compra do ano sozinho × semestres e trimestres sozinhos (D074)
-function conferirAno(x, a, cols, sub, pld) {
+function conferirAno(x, a, cols, sub, pld, comSub = false) {
   const y = cols[0]; if (!y || cols.slice(1, 3).filter(Boolean).length < 2) return null;
   const solo = y.solo || y, H = C.horas(a.meses), f = v => fCV(v, y.se, pld);
   const peso = r => C.horas(r.P.meses) / H, media = (rs, l) => { const W = rs.reduce((t, r) => t + peso(r), 0); return rs.reduce((t, r) => t + peso(r) * (r.solo || r)[l], 0) / W; };
   const Sm = cols.slice(1, 3), T = cols.slice(3).filter(Boolean), pt = x.compraAnoPelosTri(a.meses, sub), vS = media(Sm, "venda"), vT = T.length === 4 ? media(T, "venda") : null;
   const vIgual = [solo.venda, vS, vT].filter(v => v != null).every(v => Math.abs(v - solo.venda) < 0.06);
-  return `<tr ${Q.item(itemConferir(x, a, sub))}><th scope="row">${esc(a.rot)}</th><td class="num g"><b>${f(solo.compra)}</b></td><td class="num">${f(media(Sm, "compra"))}</td><td class="num">${pt == null ? "—" : f(pt)}</td>${UI_CV.justo ? `<td class="num">${f(solo.justo)}</td>` : ""}<td class="num">${vIgual ? f(solo.venda) : `${f(solo.venda)} · ${f(vS)} · ${vT == null ? "—" : f(vT)}`}</td></tr>`;
+  return `<tr ${Q.item(itemConferir(x, a, sub))}><th scope="row">${comSub ? `${marcaSub(sub)}${sub} ` : ""}${esc(a.rot)}</th><td class="num g"><b>${f(solo.compra)}</b></td><td class="num">${f(media(Sm, "compra"))}</td><td class="num">${pt == null ? "—" : f(pt)}</td>${UI_CV.justo ? `<td class="num">${f(solo.justo)}</td>` : ""}<td class="num">${vIgual ? f(solo.venda) : `${f(solo.venda)} · ${f(vS)} · ${vT == null ? "—" : f(vT)}`}</td></tr>`;
 }
 function itemConferir(x, a, sub) {
   const k = x.calcComp(a, sub), c = k && k.c;
@@ -565,11 +574,10 @@ const linhaRec = (id, titulo, corpo, dica) => `<details class="rec-linha" data-r
 function abaCompra(el) {
   const x0 = avaliar(), sub0 = subDe(WID_COT);
   const campo = (lado, k, r) => `<input type="text" class="campo cel" inputmode="decimal" size="4" data-pol="${lado}.${k}" value="${n(POL[lado][k], 2)}" aria-label="${NOME_LADO[lado]}: ${r}">`;
-  const cabP = `${PCAB.map(c => `<th class="num">${c}</th>`).join("")}`;
   const ctlCurva = `<label class="rot-seg">Todos os anos com R$ <input type="text" class="campo cel curto" id="nen-todos" inputmode="decimal" placeholder="250" aria-label="SE de todos os anos (R$/MWh)"></label>
         <button type="button" class="btn mini" id="nen-aplicar">Preencher todos</button><button type="button" class="btn mini" id="nen-limpar">Limpar</button>
         <span class="seg mini" role="group" aria-label="Sazonalidade do SE">${[["plana", "Plana"], ["hist", "Sazonal histórica"]].map(([v, t]) => `<button type="button" data-saz="${v}" aria-pressed="${ST.saz === v}">${t}</button>`).join("")}</span>`;
-  const ctlCot = `${Q.seletor(WID_COT, "sub", SUBS, sub0, "Submercado da cotação")}${segL("cmodo", [["d", "Descolamento"], ["pld", "PLD implícito"]], UI_CV.modo, "Medida")}
+  const ctlCot = `${segL("csub", [["NE", "NE"], ["N", "N"], ["ambos", "Ambos"]], UI_CV.ambos ? "ambos" : sub0, "Submercado da cotação")}${segL("cmodo", [["d", "Descolamento"], ["pld", "PLD implícito"]], UI_CV.modo, "Medida")}
         ${chaveL("ref", "Fechar o ano", UI_CV.ref === "ano", "Mostra a contribuição de cada pedaço para o preço do ano, em vez do produto sozinho")}${chaveL("justo", "Mostrar justo", UI_CV.justo, "O preço justo (média dos anos climáticos) embaixo, em cinza; clique para a faixa e os anos climáticos")}${Q.botaoGrupo(WID_COT, null)}`;
   const polHtml = `<div class="pol-linha">
       <span class="rot-seg">Política</span>
@@ -587,46 +595,47 @@ function abaCompra(el) {
       </div>
       <div class="pop pop-txt" data-popc="leia" role="dialog" aria-label="Leia antes de usar" hidden>${LEIA}</div>
     </div>`;
+  // ordem (as duas visões): curva → política → cotação → resumo por produto (aberto) → mês a mês e backtest recolhidos
+  const resumoHtml = num => `<div class="cartao" id="nen-rcv">
+      <div class="cartao-cab"><h2><span class="sn">${num}</span>Resumo por produto <span class="h2-d">NE e N · descolamento e PLD implícito</span></h2><div class="ctl">${segL("rprod", PRODS, UI_CV.rprod, "Produto do resumo")}<button type="button" class="btn mini" data-copiar="cv">Copiar tabela</button></div></div>
+      <div data-rcv></div>
+    </div>`;
+  const mesHtml = graficos => recolhido("mes", null, `<span data-mes-tit>Mês a mês</span>`, `<div class="rec-barra">${Q.seletor(WID_COT, "sub", SUBS, sub0, "Submercado do gráfico")}<span class="fraco">mira compartilhada · clique num mês para o detalhe</span></div>${graficos}`, "o justo por mês e a faixa dos anos climáticos");
+  const btHtml = recolhido("bt", null, "Backtest · como essa cotação se saiu no passado", `<div class="rec-barra">${btCtl()}</div><div data-btc></div>`, "perda da compra e da venda por período");
   const htmlCompacta = () => `<div class="cartao cv-cartao" id="nen-curvabox">
       <div class="cartao-cab"><h2><span class="sn">1</span>Curva do Sudeste <span class="h2-d">R$/MWh · horizonte do deck ${horiz()}</span></h2><div class="ctl">${ctlCurva}</div></div>
-      <div class="tab-rola livre"><table class="tab curva cvg" id="nen-curva">${COLG}<thead><tr><th>SE</th>${cabP}</tr></thead><tbody>${curvaLinhas(x0)}</tbody></table></div>
+      <div class="tab-rola livre"><table class="tab curva cvg" id="nen-curva">${COLG}<thead>${cab2("SE")}</thead><tbody>${curvaLinhas(x0)}</tbody></table></div>
       <div id="nen-avisos" class="avisos-box"></div>
-      <p class="cartao-nota">Vale o nível mais específico; em cinza, o derivado · ▸ abre os meses (curva e cotação) · Enter desce um ano, Tab vai ao lado, Esc desfaz · cole do Excel (linhas = anos) a partir de qualquer campo.</p>
+      <p class="cartao-nota">Digitado em branco e negrito; em cinza e inteiro, o derivado (vale o nível mais específico) · ▸ abre os meses sob os trimestres (curva e cotação) · Enter desce um ano, Tab vai ao lado, Esc desfaz · cole do Excel (linhas = anos) a partir de qualquer campo.</p>
     </div>
     ${polHtml}
     <div class="cartao cv-cartao" id="nen-cot">
       <div class="cartao-cab"><h2><span class="sn">2</span>Cotação por produto <span class="h2-d" data-cot-d></span></h2><div class="ctl">${ctlCot}</div></div>
-      <div class="tab-rola livre"><table class="tab cmp cvg" id="nen-cott">${COLG}<thead><tr><th data-cot-th></th>${cabP}</tr></thead><tbody>${cotLinhas(x0)}</tbody></table></div>
-      <p class="cartao-nota">Clique na compra, na venda ou no justo para o detalhe (anos climáticos e mês a mês). Cada célula é o produto sozinho, o que se negocia e o que foi testado no backtest; “Fechar o ano” mostra a contribuição de cada pedaço para o preço do ano.</p>
+      <div class="tab-rola livre"><table class="tab cmp cvg" id="nen-cott">${COLG}<thead>${cab2(`<span data-cot-th></span>`)}</thead><tbody>${cotLinhas(x0)}</tbody></table></div>
+      <p class="cartao-nota">Em destaque, os produtos informados na curva; mais apagados, os derivados. Clique na compra, na venda ou no justo para o detalhe (anos climáticos e mês a mês). Cada célula é o produto sozinho, o que se negocia e o que foi testado no backtest; “Fechar o ano” mostra a contribuição de cada pedaço para o preço do ano.</p>
       ${linhaRec("conf", "Conferir o ano", `<div data-conf></div>`, "compra do ano pelo ano, pelos semestres e pelos trimestres")}
     </div>
-    <div class="cartao" id="nen-mes">
-      <div class="cartao-cab"><h2><span class="sn">3</span><span data-mes-tit></span></h2><div class="ctl">${Q.seletor(WID_COT, "sub", SUBS, sub0, "Submercado do gráfico")}<span class="fraco">mira compartilhada · clique num mês para o detalhe</span></div></div>
-      <div class="g-mes g-se" id="g-se"></div><div class="g-mes g-desc" id="g-desc"></div>
-    </div>
-    ${recolhido("rcv", null, "Resumo por produto", `<div class="rec-barra">${segL("rprod", PRODS, UI_CV.rprod, "Produto do resumo")}<button type="button" class="btn mini" data-copiar="cv">Copiar tabela</button></div><div data-rcv></div>`, "NE e N · descolamento e PLD implícito · copiar para o Excel")}
-    ${recolhido("bt", null, "Backtest · como essa cotação se saiu no passado", `<div class="rec-barra">${btCtl()}</div><div data-btc></div>`, "perda da compra e da venda por período")}`;
-  // visão Completa (a do terminal 08): curva e cotação numa tabela só, todos os meses abertos; a política, o gráfico mês a mês
-  // (só o descolamento, mais baixo: a curva já está na grade) e os recolhidos lado a lado logo abaixo
+    ${resumoHtml(3)}
+    ${mesHtml(`<div class="g-mes g-se" id="g-se"></div><div class="g-mes g-desc" id="g-desc"></div>`)}
+    ${btHtml}`;
+  // visão Completa (a do terminal 08): curva e cotação numa tabela só, todos os meses abertos; depois a política, o resumo
+  // aberto e os recolhidos (o mês a mês só com o descolamento: a curva já está na grade)
   const htmlCompleta = () => `<div class="cvx-modo">
     <div class="cartao cv-cartao cvx-cartao" id="nen-cot">
       <div class="cartao-cab"><h2><span class="sn">1</span>Curva do SE e cotação <span class="h2-d">R$/MWh · horizonte do deck ${horiz()} · todos os meses abertos</span></h2><div class="ctl">${ctlCurva}</div></div>
       <div class="tab-rola livre cvx-rola"><table class="tab cvx" id="nen-curva">${COLGX}
-        <thead><tr>${cabX("Curva do SE")}</tr></thead>
+        <thead>${cab2("Curva do SE", true)}</thead>
         <tbody class="cvx-curva">${curvaLinhasX(x0)}</tbody>
         <tbody class="cvx-sep"><tr><th colspan="20" scope="rowgroup"><div class="cvx-sep-in"><span class="cvx-tit" data-cot-th></span>${ctlCot}<span class="fraco cvx-d" data-cot-d></span></div></th></tr></tbody>
         <tbody class="cvx-cot">${cotLinhasX(x0)}</tbody></table></div>
       <div id="nen-avisos" class="avisos-box"></div>
-      <p class="cartao-nota" data-dica="Colar do Excel: linhas = anos; a partir do Ano, a linha segue pelos semestres, trimestres e meses. Cada cotação é o produto sozinho (o que se negocia); “Fechar o ano” mostra a contribuição para o ano.">Curva: vale o mais específico, em cinza o derivado · Enter desce, Tab vai ao lado, Esc desfaz, cole do Excel · Cotação: compra em cima, venda embaixo; clique para o detalhe.</p>
+      <p class="cartao-nota" data-dica="Colar do Excel: linhas = anos; a partir do Ano, a linha segue pelos semestres, trimestres e meses. Cada cotação é o produto sozinho (o que se negocia); “Fechar o ano” mostra a contribuição para o ano.">Curva: digitado em branco e negrito, derivado em cinza e inteiro · Enter desce, Tab vai ao lado, Esc desfaz, cole do Excel · Cotação: compra em cima, venda embaixo; informados em destaque; clique para o detalhe.</p>
       ${linhaRec("conf", "Conferir o ano", `<div data-conf></div>`, "compra do ano pelo ano, pelos semestres e pelos trimestres")}
     </div>
     ${polHtml}
-    <div class="cartao cvx-mes" id="nen-mes">
-      <div class="cartao-cab"><h2><span class="sn">2</span><span data-mes-tit></span></h2><div class="ctl">${Q.seletor(WID_COT, "sub", SUBS, sub0, "Submercado do gráfico")}<span class="fraco">clique num mês para o detalhe</span></div></div>
-      <div class="g-mes g-desc" id="g-desc"></div>
-    </div>
-    ${recolhido("rcv", null, "Resumo por produto", `<div class="rec-barra">${segL("rprod", PRODS, UI_CV.rprod, "Produto do resumo")}<button type="button" class="btn mini" data-copiar="cv">Copiar tabela</button></div><div data-rcv></div>`, "NE e N · copiar para o Excel")}
-    ${recolhido("bt", null, "Backtest da cotação", `<div class="rec-barra">${btCtl()}</div><div data-btc></div>`, "perda da compra e da venda por período")}
+    ${resumoHtml(2)}
+    ${mesHtml(`<div class="g-mes g-desc" id="g-desc"></div>`)}
+    ${btHtml}
     </div>`;
   const visaoSw = `<div class="cv-visao"><span class="rot-seg">Visão</span><span class="seg mini" role="group" aria-label="Visão da Compra e venda">${[["compacta", "Compacta", "Curva e cotação em cartões; os meses de cada ano abrem com ▸"], ["completa", "Completa", "Tudo numa grade só, como no terminal: Ano, semestres, trimestres e os 12 meses de todos os anos, curva em cima e cotação embaixo"]].map(([v, t, d]) => `<button type="button" data-visao="${v}" aria-pressed="${cvCompleta() ? v === "completa" : v === "compacta"}" data-dica="${d}">${t}</button>`).join("")}</span></div>`;
   const comp = cvCompleta();
@@ -640,19 +649,21 @@ function abaCompra(el) {
   // ---- pintores: cada um troca só o que é dele ----
   const pintarCurva = () => { tbC.innerHTML = comp ? curvaLinhasX(avaliar()) : curvaLinhas(avaliar()); };
   const placeholders = () => { const info = avaliar().r.info; tbC.querySelectorAll("input[data-ck]").forEach(i => { if (i.disabled) return; const k = i.dataset.ck, f = info[k], dig = ST.ent[k] != null;
-    i.placeholder = f && f.v != null && !f.digitado ? n(f.v, 1) : ""; i.classList.toggle("dig", dig); if (document.activeElement !== i) i.value = dig ? fmtEnt(ST.ent[k]) : ""; }); };
+    i.placeholder = f && f.v != null && !f.digitado ? n(f.v, 0) : ""; i.classList.toggle("dig", dig); if (document.activeElement !== i) i.value = dig ? fmtEnt(ST.ent[k]) : ""; }); };
   const avisos = () => { const a = avaliar().r.avisos; $1("#nen-avisos").innerHTML = a.length ? `<ul class="avisos-curva">${[...new Set(a.map(textoAviso))].slice(0, 6).map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""; };
-  const pintarCot = () => { const sub = subDe(WID_COT);
+  const pressCsub = () => pressionar("[data-nv=csub]", b => b.dataset.v === (UI_CV.ambos ? "ambos" : subDe(WID_COT)));
+  const pintarCot = () => { const sub = UI_CV.ambos ? "NE e N" : subDe(WID_COT);
     $1("[data-cot-th]").textContent = comp ? `Cotação · ${sub}` : `${sub} · ${UI_CV.modo === "pld" ? "PLD" : "desc."}`;
     $1("[data-cot-d]").textContent = comp ? `compra em cima, venda embaixo${UI_CV.justo ? ", justo em cinza" : ""} · ${UI_CV.modo === "pld" ? "PLD implícito (SE + descolamento)" : "descolamento"}${UI_CV.ref === "ano" ? " · contribuição para o ano" : ""}`
-      : `${sub} · compra em cima, venda embaixo${UI_CV.justo ? ", justo em cinza" : ""} · ${UI_CV.modo === "pld" ? "PLD implícito" : "R$/MWh de descolamento"}`;
+      : "R$/MWh · compra em cima, venda embaixo";   // texto fixo: o submercado e a medida ficam no canto da grade (não muda a altura do cabeçalho)
     tbQ.innerHTML = comp ? cotLinhasX(avaliar()) : cotLinhas(avaliar()); };
   const pintarConf = () => { const d = $1("details[data-rec=conf]"); if (d.open) d.querySelector("[data-conf]").innerHTML = confHtml(avaliar()); else d.dataset.sujo = "1"; };
-  const pintarRes = () => { const d = $1("details[data-rec=rcv]"); if (d.open) d.querySelector("[data-rcv]").innerHTML = htmlResumoCV(avaliar()); else d.dataset.sujo = "1"; };
+  const pintarRes = () => { $1("[data-rcv]").innerHTML = htmlResumoCV(avaliar()); };
   const pintarBt = () => { const d = $1("details[data-rec=bt]"); if (d.open) d.querySelector("[data-btc]").innerHTML = htmlBacktest(); else d.dataset.sujo = "1"; };
   const pintarGraf = () => {
     const x = avaliar(), sub = subDe(WID_COT), pld = UI_CV.modo === "pld", gs = $1("#g-se"), gd = $1("#g-desc");
     $1("[data-mes-tit]").textContent = comp ? `Mês a mês · ${pld ? "PLD implícito" : "descolamento"} justo do ${sub} e a faixa dos anos climáticos` : `Mês a mês · curva do SE e ${pld ? "PLD implícito" : "descolamento"} do ${sub}`;
+    const dm = $1("details[data-rec=mes]"); if (!dm.open) { dm.dataset.sujo = "1"; return; }
     if (x.vazio) { (gs || gd).innerHTML = `<p class="g-vazio fraco">${esc(motivoVazio())}</p>`; if (gs) gd.innerHTML = ""; return; }
     const MS = C.M.map(m => m.mes).filter(p => x.RES[p]), ad = p => (pld ? x.RES[p].se : 0);
     if (gs) Q.grafico(gs, { xs: MS, rotX: rotM, h: 96, eixo: "nen-meses", titulo: "Curva do SE", series: [{ nome: "SE resolvido", cor: "var(--ink)", v: MS.map(p => x.RES[p].se) }, { nome: "Piso", cor: "var(--ink-3)", v: MS.map(p => C.M[C.IDX[p]].piso), tracejado: true }], casas: 1, fmtY: v => n(v, 0) });
@@ -664,7 +675,7 @@ function abaCompra(el) {
   const depois = () => { placeholders(); resultado(); };
   // recolhidos: o conteúdo é montado ao abrir (e refeito só se algo mudou enquanto fechado)
   el.querySelectorAll("details[data-rec]").forEach(d => d.addEventListener("toggle", () => { ABERTO[d.dataset.rec] = d.open; if (!d.open || (d.dataset.ok && !d.dataset.sujo)) return;
-    d.dataset.ok = "1"; delete d.dataset.sujo; ({ conf: pintarConf, rcv: pintarRes, bt: pintarBt })[d.dataset.rec](); }));
+    d.dataset.ok = "1"; delete d.dataset.sujo; ({ conf: pintarConf, mes: pintarGraf, bt: pintarBt })[d.dataset.rec](); }));
   // ---- curva ----
   tabC.addEventListener("change", e => { const i = e.target.closest("input[data-ck]"); if (i) { gravarCampo(i); depois(); } });
   tabC.addEventListener("keydown", e => teclaCurva(e, tabC, depois));
@@ -698,15 +709,20 @@ function abaCompra(el) {
     if (v == null) { i.value = n(POL[lado][k], 2); return; } POL[lado][k] = k === "lam" ? Math.max(0, Math.min(1, v)) : Math.max(0.01, Math.min(0.5, v)); i.value = n(POL[lado][k], 2); aposPol(); }));
   // ---- cotação, gráfico, resumo e backtest ----
   const cot = $1("#nen-cot");
-  cot.addEventListener("click", e => { const b = e.target.closest("[data-nv=cmodo]"); if (!b) return; UI_CV.modo = b.dataset.v; pressionar("[data-nv=cmodo]", z => z.dataset.v === UI_CV.modo); pintarCot(); pintarConf(); pintarGraf(); });
+  cot.addEventListener("click", e => { const bs = e.target.closest("[data-nv=csub]");
+    if (bs) { const v = bs.dataset.v; UI_CV.ambos = v === "ambos";
+      if (!UI_CV.ambos && v !== subDe(WID_COT)) { Q.selecionar(WID_COT, { sub: v }); return; }   // o vínculo repinta (e o gráfico segue)
+      pressCsub(); pintarCot(); pintarConf(); return; }
+    const b = e.target.closest("[data-nv=cmodo]"); if (!b) return; UI_CV.modo = b.dataset.v; pressionar("[data-nv=cmodo]", z => z.dataset.v === UI_CV.modo); pintarCot(); pintarConf(); pintarGraf(); });
   cot.addEventListener("change", e => { const c = e.target.closest("[data-ck2]"); if (!c) return; if (c.dataset.ck2 === "ref") UI_CV.ref = c.checked ? "ano" : "sozinho"; else UI_CV.justo = c.checked; pintarCot(); pintarConf(); pintarRes(); });
-  Q.ouvirVinculo(WID_COT, cot, () => { const s = subDe(WID_COT); pressionar(`[data-sel="${WID_COT}"]`, b => b.dataset.v === s); pintarCot(); pintarConf(); pintarGraf(); }, null);
-  const rcv = $1("details[data-rec=rcv]");
+  Q.ouvirVinculo(WID_COT, cot, () => { const s = subDe(WID_COT); pressionar(`[data-sel="${WID_COT}"]`, b => b.dataset.v === s); pressCsub(); pintarCot(); pintarConf(); pintarGraf(); }, null);
+  const rcv = $1("#nen-rcv");
   rcv.addEventListener("click", e => { const b = e.target.closest("[data-nv=rprod]"); if (b) { UI_CV.rprod = b.dataset.v; pressionar("[data-nv=rprod]", z => z.dataset.v === UI_CV.rprod); pintarRes(); return; } if (e.target.closest("[data-copiar=cv]")) copiarResumoCV(); });
   $1("details[data-rec=bt]").addEventListener("click", e => { const b = e.target.closest("[data-bt]"); if (!b) return; UI_BT[b.dataset.bt] = b.dataset.v; pressionar(`[data-bt="${b.dataset.bt}"]`, z => z.dataset.v === UI_BT[b.dataset.bt]); pintarBt(); });
   // primeira pintura (os recolhidos abertos montam o conteúdo agora)
   avisos(); pintarCot(); pintarGraf();
-  el.querySelectorAll("details[data-rec][open]").forEach(d => { d.dataset.ok = "1"; ({ conf: pintarConf, rcv: pintarRes, bt: pintarBt })[d.dataset.rec](); });
+  pintarRes();
+  el.querySelectorAll("details[data-rec][open]").forEach(d => { d.dataset.ok = "1"; ({ conf: pintarConf, mes: pintarGraf, bt: pintarBt })[d.dataset.rec](); });
 }
 
 /* ---------------- aba Realizado e deck: realizado (index e compra_venda › det-hist), fundamentos do deck, hidráulica do NE ---------------- */
@@ -1310,30 +1326,30 @@ function widgetPricing(corpo, ctx) {
   corpo.innerHTML = `<div class="wg-barra"><label class="rot-seg">Todos os anos com R$ <input type="text" class="campo cel curto" data-wtodos inputmode="decimal" placeholder="250" aria-label="SE de todos os anos (R$/MWh)"></label>
       <button type="button" class="btn mini" data-wacao="todos">Preencher todos os anos</button><button type="button" class="btn mini" data-wacao="limpar">Limpar</button>
       <span class="seg mini" role="group" aria-label="Sazonalidade do SE">${[["plana", "Plana"], ["hist", "Sazonal histórica"]].map(([v, t]) => `<button type="button" data-wsaz="${v}" aria-pressed="${ST.saz === v}">${t}</button>`).join("")}</span></div>
-    <div class="wg-rola"><table class="tab wnen"><thead><tr><th>SE R$/MWh</th>${["Ano", "1S", "2S", "T1", "T2", "T3", "T4"].map(c => `<th class="num">${c}</th>`).join("")}</tr></thead><tbody></tbody><tbody class="wcot"></tbody></table></div>
-    <p class="wg-dica">Curva: vale o nível mais específico; em cinza, o derivado · ▸ meses · Enter desce um ano, Tab ao lado, Esc desfaz · cole do Excel (linhas = anos). Cotação: compra em cima, venda embaixo, alinhada ao produto; clique para o detalhe.</p>`;
+    <div class="wg-rola"><table class="tab wnen cvg">${COLG}<thead>${cab2("SE R$/MWh")}</thead><tbody></tbody><tbody class="wcot"></tbody></table></div>
+    <p class="wg-dica">Curva: digitado em negrito; em cinza e inteiro, o derivado (vale o nível mais específico) · ▸ meses sob os trimestres · Enter desce um ano, Tab ao lado, Esc desfaz · cole do Excel (linhas = anos). Cotação: compra em cima, venda embaixo, alinhada ao produto; clique para o detalhe.</p>`;
   const tb = corpo.querySelector(".wnen").tBodies[0], tc = corpo.querySelector(".wnen").tBodies[1];
   // cotação por produto (como o NEN-2 do terminal): mesmas colunas da curva, uma linha por ano do submercado escolhido,
   // compra em cima e venda embaixo; todos os produtos, inclusive os derivados da curva
-  const celCot = (P, x) => { if (!P.meses.length) return `<td class="num wq fora"><span class="fraco" data-dica="Fora do horizonte do deck">·</span></td>`; if (x.vazio) return `<td class="num wq"><span class="fraco">—</span></td>`;
-    const c = x.cotarProduto(P.meses, sub); if (!c) return `<td class="num wq"><span class="fraco">—</span></td>`;
-    return `<td class="num wq" ${Q.item(itemCotacao(P, sub, "compra"))} data-dica="${sub} ${esc(P.rot)}: comprar até ${dn(c.compra)} · vender a partir de ${dn(c.venda)}"><b>${dn(c.compra)}</b><small>${dn(c.venda)}</small></td>`; };
+  const celCot = (P, x, cls) => { if (!P.meses.length) return `<td class="num wq fora ${cls}"><span class="fraco" data-dica="Fora do horizonte do deck">·</span></td>`; if (x.vazio) return `<td class="num wq ${cls}"><span class="fraco">—</span></td>`;
+    const c = x.cotarProduto(P.meses, sub); if (!c) return `<td class="num wq ${cls}"><span class="fraco">—</span></td>`;
+    return `<td class="num wq ${ST.ent[P.k] != null ? "inf" : "der"} ${cls}" ${Q.item(itemCotacao(P, sub, "compra"))} data-dica="${sub} ${esc(P.rot)}: comprar até ${dn(c.compra)} · vender a partir de ${dn(c.venda)}"><b>${dn(c.compra)}</b><small>${dn(c.venda)}</small></td>`; };
+  const mesCot = x => (p, i, dentro) => { if (!dentro || x.vazio) return ""; const c = x.cotarProduto([p], sub); if (!c) return "";
+    return `<b ${Q.item(itemCotacao({ rot: rotM(p), meses: [p], k: "M" + p }, sub, "compra"))}>${dn(c.compra)}</b><small ${Q.item(itemCotacao({ rot: rotM(p), meses: [p], k: "M" + p }, sub, "venda"))}>${dn(c.venda)}</small>`; };
   const cotacao = x => { tc.innerHTML = `<tr class="wcot-tit"><th colspan="8">Cotação por produto · ${sub} <span>compra em cima · venda embaixo · ${esc(nomePol())}</span></th></tr>` +
-    C.PER.map(a => `<tr data-cot="${a.y}"><th scope="row">${sub} ${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map(z => celCot({ rot: z.rot, meses: z.meses, k: z.k }, x)).join("")}</tr>` +
-      (ABERTOS_W.has(a.y) ? `<tr class="meses-lin"><td colspan="8"><div class="meses-grade w cotm">${Array.from({ length: 12 }, (_, i) => { const p = `${a.y}-${String(i + 1).padStart(2, "0")}`;
-        if (!a.meses.includes(p) || x.vazio) return `<div class="wqm"><span>${MESC[i]}</span></div>`; const c = x.cotarProduto([p], sub);
-        return `<div class="wqm" ${c ? Q.item(itemCotacao({ rot: rotM(p), meses: [p], k: "M" + p }, sub, "compra")) : ""}><span>${MESC[i]}</span>${c ? `<b>${dn(c.compra)}</b><small>${dn(c.venda)}</small>` : ""}</div>`; }).join("")}</div></td></tr>` : "")).join(""); };
+    C.PER.map(a => `<tr data-cot="${a.y}" class="ano-ini"><th scope="row">${rotCot(a, sub, true)}</th>${[a, ...a.S, ...a.T].map((z, j) => celCot({ rot: z.rot, meses: z.meses, k: z.k }, x, GCOL(j))).join("")}</tr>` +
+      (ABERTOS_W.has(a.y) ? linhaMeses3(a, `${marcaSub(sub)}${sub} · meses`, mesCot(x), "cotm3") : "")).join(""); };
   const linhas = () => { const x = avaliar(), info = x.r.info;
     tb.innerHTML = C.PER.map(a => { const ab = ABERTOS_W.has(a.y);
-      return `<tr data-ano="${a.y}"><th scope="row"><button type="button" class="ico-btn mini-btn" data-wabrir="${a.y}" aria-expanded="${ab}" aria-label="${ab ? "Esconder" : "Abrir"} os meses de ${esc(a.rot)}" data-dica="${ab ? "Esconder" : "Abrir"} os 12 meses de ${esc(a.rot)}">${ab ? "▾" : "▸"}</button>${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map(p => celula(p.k, p.meses, info)).join("")}</tr>
-        ${ab ? `<tr class="meses-lin" data-meses="${a.y}"><td colspan="8"><div class="meses-grade w">${mesesHtml(a, info)}</div></td></tr>` : ""}`; }).join(""); cotacao(x); };
+      return `<tr data-ano="${a.y}"><th scope="row"><button type="button" class="ico-btn mini-btn" data-wabrir="${a.y}" aria-expanded="${ab}" aria-label="${ab ? "Esconder" : "Abrir"} os meses de ${esc(a.rot)}" data-dica="${ab ? "Esconder" : "Abrir"} os 12 meses de ${esc(a.rot)}">${ab ? "▾" : "▸"}</button>${esc(a.rot)}</th>${[a, ...a.S, ...a.T].map((p, j) => celula(p.k, p.meses, info, GCOL(j))).join("")}</tr>
+        ${ab ? linhaMeses3(a, "meses", (p, i, dentro) => campoMes(p, info, dentro)) : ""}`; }).join(""); cotacao(x); };
   const rodape = () => { const x = avaliar(), av = [...new Set(x.r.avisos.map(textoAviso))], aP = anoP(), g = x.vazio ? null : x.agregar(aP.meses), trava = g && g.trava > 0.3;
     ctx.pe({ quando: quando(), estado: x.vazio ? "semdados" : av.length || trava ? "atencao" : "ok",
       estadoTxt: x.vazio ? "Sem dados: curva do SE vazia; digite na grade" : av.length ? "Atenção: " + av.join("; ") : trava ? `Mais de 30% das horas travadas no NE em ${aP.rot}` : "Normal",
       nota: av.length ? `<span class="aten" data-dica="${esc(av.join(" · "))}">${av.length} ${av.length === 1 ? "aviso" : "avisos"} na curva</span>` : `${nomePol()} · ${ST.saz === "hist" ? "sazonal histórica" : "plana"}` }); };
   const atualizar = () => { const x = avaliar(), info = x.r.info;
     tb.querySelectorAll("input[data-ck]").forEach(i => { if (i.disabled) return; const k = i.dataset.ck, f = info[k], dig = ST.ent[k] != null;
-      i.placeholder = f && f.v != null && !f.digitado ? n(f.v, 1) : ""; i.classList.toggle("dig", dig); if (document.activeElement !== i) i.value = dig ? fmtEnt(ST.ent[k]) : ""; });
+      i.placeholder = f && f.v != null && !f.digitado ? n(f.v, 0) : ""; i.classList.toggle("dig", dig); if (document.activeElement !== i) i.value = dig ? fmtEnt(ST.ent[k]) : ""; });
     cotacao(x);
     rodape(); };
   linhas(); rodape();

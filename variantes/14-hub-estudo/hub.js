@@ -660,6 +660,30 @@ function travarTabela(t) {
 }
 const tabelasDe = n => n.nodeType !== 1 ? [] : n.tagName === "TABLE" ? [n] : n.closest && n.closest("table") ? [n.closest("table")] : [...n.querySelectorAll("table")];
 Q.estabilizar = raiz => (raiz ? tabelasDe(raiz) : $$("#vista table")).forEach(travarTabela);
+/* valor derivado (placeholder) que não cabe no campo: mostra arredondado ("250" em vez de "250,0") e o completo na dica.
+   Vale em qualquer grade estreita (meses abertos com o inspetor ligado, visão Completa); os digitados não mudam. */
+const _cv = document.createElement("canvas").getContext("2d");
+function caberDerivados(raiz) {
+  (raiz || document).querySelectorAll("input.campo.cel").forEach(i => {
+    if (i.disabled) return;
+    const atual = i.getAttribute("placeholder") || "";
+    if (i.dataset.phAj !== atual) { i.dataset.phCheio = atual; }       // placeholder novo vindo do código: guarda o cheio
+    const cheio = i.dataset.phCheio || "";
+    if (!/^[−-]?[\d.]+,\d+$/.test(cheio)) { i.dataset.phAj = atual; return; }
+    const cs = getComputedStyle(i); _cv.font = `400 ${cs.fontSize} ${cs.fontFamily}`;
+    const util = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+    const v = Number(cheio.replace(/\./g, "").replace(",", ".").replace("−", "-")), curto = Math.round(v).toLocaleString("pt-BR").replace("-", "−");
+    const usar = _cv.measureText(cheio).width <= util ? cheio : curto;
+    if (atual !== usar) i.setAttribute("placeholder", usar);
+    i.dataset.phAj = usar;
+    if (usar !== cheio) i.title = `derivado: ${cheio}`; else if (i.title && i.title.startsWith("derivado:")) i.removeAttribute("title");
+  });
+}
+Q.caberDerivados = caberDerivados;
+{ let pend = 0; const agendar = () => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; caberDerivados(document.getElementById("vista")); caberDerivados(document.getElementById("insp")); }); };
+  new MutationObserver(agendar).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["placeholder", "class"] });
+  addEventListener("resize", agendar); }
+
 new MutationObserver(ms => { const T = new Set(); ms.forEach(m => m.addedNodes.forEach(nd => /^(COL|COLGROUP)$/.test(nd.nodeName) ? 0 : tabelasDe(nd).forEach(t => T.add(t)))); T.forEach(t => { if (t.closest("#vista")) travarTabela(t); }); })
   .observe(document.getElementById("vista") || document.body, { childList: true, subtree: true });
 // a fonte (Inter) chega depois do primeiro desenho: mede de novo com ela, antes de qualquer filtro
@@ -1218,6 +1242,7 @@ function acoesPaleta() {
   const escuro = document.documentElement.dataset.theme === "dark";
   const L = [
     { titulo: escuro ? "Tema claro" : "Tema escuro", sub: "alternar o tema", chaves: ["tema", "escuro", "claro", "dark", "light", "cor"], atalho: "T", acao: alternarTema },
+    { titulo: document.documentElement.dataset.paleta === "anterior" ? "Paleta nova" : "Paleta anterior", sub: "comparar as cores", chaves: ["paleta", "cores", "anterior", "nova"], atalho: "Shift+T", acao: alternarPaleta },
     { titulo: "Modo parede", sub: "tela cheia que gira a Mesa e as telas marcadas", chaves: ["parede", "quiosque", "kiosk", "tv", "tela cheia", "playlist"], atalho: "P", acao: iniciarParede },
     { titulo: "Personalizar Mesa", sub: "widgets, tamanhos, colunas da grade e layouts salvos", chaves: ["personalizar", "mesa", "layout", "colunas", "editar", "widgets", "tamanho"], atalho: "E", acao: abrirEdicao },
     { titulo: "Salvar layout da Mesa", sub: "guardar a Mesa atual com um nome", chaves: ["salvar", "layout", "mesa"], acao: () => { abrirEdicao(); setTimeout(() => { const i = $("#ed-nome"); if (i) i.focus(); }, 60); } },
@@ -1329,7 +1354,7 @@ const ATALHOS = [
   ["Caixa de alertas", "S  e  1 a 4", "Silenciar até… (1 hora, 18h, amanhã 9h, segunda 9h)"], ["Caixa de alertas", "Enter", "Abrir o alerta na função"],
   ["Mercado", "setas", "Mover na grade produto × período"], ["Mercado", "Enter", "Abrir a profundidade e os negócios do produto"],
   ["Mercado", "Espaço", "Composição do preço derivado (trimestre, semestre, ano, spread)"],
-  ["Geral", "T", "Tema claro ou escuro"], ["Geral", "P", "Modo parede (Esc sai)"],
+  ["Geral", "T", "Tema claro ou escuro"], ["Geral", "Shift+T", "Paleta nova ou anterior (para comparar)"], ["Geral", "P", "Modo parede (Esc sai)"],
   ["Geral", "em campos", "Nenhuma tecla única dispara com o foco num campo ou célula editável; Esc sai do campo"],
 ];
 function abrirAjuda(q = "") {
@@ -1421,7 +1446,8 @@ document.addEventListener("keydown", e => {
   if (k === "g" || k === "G") { SEQ.g = true; seqHint(true); SEQ.t = setTimeout(() => { SEQ.g = false; seqHint(false); }, 1500); return; }
   if (/^[0-6]$/.test(k)) { e.preventDefault(); irFuncao(k); return; }
   if (k === "a" || k === "A") { Q.ir("#alertas"); return; }
-  if (k === "t" || k === "T") { alternarTema(); return; }
+  if (k === "T" && e.shiftKey) { alternarPaleta(); return; }
+  if (k === "t") { alternarTema(); return; }
   if (k === "p" || k === "P") { iniciarParede(); return; }
   if (k === "e" || k === "E") { if (rota().tela === "mesa") { e.preventDefault(); abrirEdicao(); } return; }
 });
@@ -1466,12 +1492,19 @@ function alternarTema() {
 }
 function textoTema() { const t = $("#tema-txt"); if (t) t.textContent = document.documentElement.dataset.theme === "dark" ? "Tema claro" : "Tema escuro"; }
 Q.alternarTema = alternarTema;
+/* paleta para comparar (pedido do Arthur): "nova" (campos mais escuros, escuro profundo, ênfase) ou "anterior" (as cores
+   da versão marcada v14-antes-enfase); vale nos dois temas e fica guardada. */
+function alternarPaleta() {
+  const nova = document.documentElement.dataset.paleta === "anterior" ? "nova" : "anterior";
+  document.documentElement.dataset.paleta = nova; ls.set("quantia-14.paleta", nova); textoPaleta();
+}
+function textoPaleta() { const t = $("#paleta-txt"); if (t) t.textContent = `Paleta: ${document.documentElement.dataset.paleta === "anterior" ? "anterior" : "nova"}`; }
 function recolherLateral() { const r = !document.body.classList.contains("lat-recolhida"); document.body.classList.toggle("lat-recolhida", r); ls.set("quantia-14.lateral", r ? "recolhida" : ""); }
 Q.iniciar = function () {
   textoTema();
   if (ls.get("quantia-14.lateral") === "recolhida") document.body.classList.add("lat-recolhida");
   $("#btn-paleta").onclick = () => abrirPaleta(); $("#btn-paleta-m").onclick = () => abrirPaleta();
-  $("#btn-tema").onclick = alternarTema; $("#btn-ajuda").onclick = () => abrirAjuda(); $("#btn-parede").onclick = iniciarParede;
+  $("#btn-tema").onclick = alternarTema; if ($("#btn-cores")) { $("#btn-cores").onclick = alternarPaleta; textoPaleta(); } $("#btn-ajuda").onclick = () => abrirAjuda(); $("#btn-parede").onclick = iniciarParede;
   $("#btn-recolher").onclick = recolherLateral;
   $$("[data-insp-botao]").forEach(b => b.onclick = () => ligarInsp());
   movelAntes = movel();
