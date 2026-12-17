@@ -948,6 +948,11 @@ details.cartao.rec.leia > summary .rec-tit { color: var(--atencao-txt); }
 .tab.cvg { table-layout: fixed; min-width: 740px; }
 .tab.cvg col.c-rot { width: 108px; }
 .tab.cvg col.c-p { width: 7%; }   /* Ano, 1S e 2S mais estreitos: os trimestres ganham espaço para os 3 meses de cada um */
+/* proposta B na Compacta do Pricing: as 7 colunas com a mesma largura; os meses abertos ficam mais estreitos (derivado
+   inteiro; na cotação, letras um pouco mais juntas). A versão anterior está na marcação v14-antes-colunas-b. */
+#nen-curva.cvg col.c-p, #nen-cott.cvg col.c-p { width: auto; }
+#nen-curva tr.meses-lin.m3-lin > td, #nen-cott tr.meses-lin.m3-lin > td { padding-left: 0; padding-right: 2px; }
+#nen-cott .m3c b, #nen-cott .m3c small { letter-spacing: -0.03em; }
 .tab.cvg th, .tab.cvg td { padding: 3px 4px; }
 .tab.cvg th[scope="row"] { white-space: nowrap; font-weight: 500; color: var(--ink); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
 .tab.cvg .mini-btn { font-size: 13px; color: var(--ink-2); margin-right: 2px; }
@@ -1152,3 +1157,16 @@ input[type="text"]::placeholder, .campo::placeholder, .campo.cel::placeholder { 
 .rc-sub { min-width: 3.2em; justify-content: flex-start; }
 .rc-sub > :not(.sub-m) { display: inline-block; min-width: 2ch; text-align: left; }
 .rc-sg { display: inline-block; width: 2.1ch; text-align: left; }
+/* widget do Pricing na Mesa em visão Completa (teste): sem a largura mínima da página; 19 colunas no espaço do widget */
+.tab.wnen.cvx { min-width: 0; }
+.tab.wnen.cvx col.c-rot { width: 84px; }
+.tab.wnen.cvx td.wq { padding: 2px 1px; line-height: 1.15; }
+.tab.wnen.cvx td.wq b { font-size: 11px; letter-spacing: -0.02em; } .tab.wnen.cvx td.wq small { font-size: 10px; letter-spacing: -0.02em; }
+/* widget do Pricing na Mesa em visão Completa (teste): sem a largura mínima da página; as 19 colunas no espaço do widget */
+.tab.wnen.cvx { min-width: 0; }
+.tab.wnen.cvx col.c-rot { width: 84px; }
+.tab.wnen.cvx td.wq { padding: 2px 1px; line-height: 1.15; }
+.tab.wnen.cvx td.wq b { font-size: 11px; letter-spacing: -0.02em; } .tab.wnen.cvx td.wq small { font-size: 10px; letter-spacing: -0.02em; }
+.tab.wnen.cvx col.c-rot { width: 78px; }
+.tab.wnen.cvx .campo.cel { padding: 0 2px 0 1px; font-size: 10.5px; letter-spacing: -0.02em; }
+.tab.wnen.cvx col.c-ano { width: 46px; }   /* o Ano é onde mais se digita: cabe "100,4" em negrito */
