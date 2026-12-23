@@ -9,6 +9,11 @@ Laboratório de front-end isolado do Quantia Energia App. Responder sempre em po
   Terceira exceção (01/12/26): **leitura dos dados reais** do quant-energia-app (os JSON que o front-end lê), só
   para a variante `variantes/13-classica-hub-app/`. Em 05/12/26 o Arthur decidiu publicar a 13 inteira, com os
   dados reais, neste repositório público (escolha dele, depois do aviso). Fora da 13, dados sempre fictícios.
+  Quarta exceção (17/12/26): **escrita** no `~/projects/quantia-energia-hub` (repositório público próprio), para onde
+  a variante 14 foi levada como produto. A 14 fica congelada aqui (marcação `v14-widget-completa`); o hub evolui lá,
+  com as regras do CLAUDE.md de lá. Referência de funcionalidades é sempre o quant-energia-app (porta 8000).
+  Quinta exceção (22/12/26): **só leitura** do `~/projects/chuva-afluencia-analytics` (página `web/chuva/` e os dados que
+  ela lê), para trazer a página da chuva ao hub. Nada é escrito lá.
   `padrao/` é cópia congelada, não editar: variações vão em `variantes/<NN-nome>/tema.css`.
 - Seguir `padrao/GUIA.md` (tokens como variáveis em `:root`, com tema escuro; português com acentuação; números pt-BR).
 - Nova variante: copiar `variantes/_modelo` e registrar em `index.html`.
